@@ -75,7 +75,7 @@ export function Logo({ size = 28, className = '' }: { size?: number; className?:
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark size={size} />
-      <span className="wordmark text-white" style={{ fontSize: size * 0.56 }}>
+      <span className="wordmark" style={{ fontSize: size * 0.56 }}>
         ARACHNEX
       </span>
     </span>

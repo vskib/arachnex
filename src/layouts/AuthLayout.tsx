@@ -20,7 +20,7 @@ export function AuthLayout() {
 
   return (
     <div className="flex min-h-dvh bg-abyss">
-      <div className="landing relative hidden flex-1 overflow-hidden border-r border-line lg:block">
+      <div className="relative hidden flex-1 overflow-hidden border-r border-line lg:block">
         <RedWeb />
         <div className="absolute bottom-12 left-12 max-w-lg">
           <p className="font-display text-7xl leading-[0.9] font-extrabold text-white [font-stretch:75%]">

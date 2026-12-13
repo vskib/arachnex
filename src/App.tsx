@@ -12,6 +12,8 @@ import Login from '@/pages/Login'
 import ForgotPassword from '@/pages/ForgotPassword'
 import ResetPassword from '@/pages/ResetPassword'
 import Register from '@/pages/Register'
+import Terms from '@/pages/Terms'
+import Privacy from '@/pages/Privacy'
 import Circle from '@/pages/Circle'
 import Activity from '@/pages/Activity'
 import SOS from '@/pages/SOS'
@@ -40,6 +42,9 @@ export default function App() {
               <Route path="/forgot-password" element={<ForgotPassword />} />
             </Route>
           </Route>
+
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
 
           {/* Works signed in or out: the link may be for another account. */}
           <Route element={<AuthLayout />}>

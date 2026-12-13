@@ -7,6 +7,7 @@ const valid = {
   email: 'Alice@Example.com ',
   password: 'correct horse',
   confirmPassword: 'correct horse',
+  agree: true,
 }
 
 describe('usernameSchema', () => {

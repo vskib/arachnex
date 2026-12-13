@@ -46,6 +46,7 @@ export const registerSchema = z
     email: emailSchema,
     password: passwordSchema,
     confirmPassword: z.string(),
+    agree: z.boolean().refine((v) => v, 'Tick the box to create an account.'),
   })
   .refine((v) => v.password === v.confirmPassword, {
     path: ['confirmPassword'],

@@ -3,6 +3,7 @@ import { getSupabase } from './supabase'
 import { queryClient } from './queryClient'
 import { useAuthStore } from '@/stores/authStore'
 import { useCircleStore } from '@/stores/circleStore'
+import { LEGAL_VERSION } from '@/legal/laws'
 import { forgetAccount } from './accounts'
 import { clearPendingInvite } from './invitation'
 import { stopTracking } from './location'
@@ -49,7 +50,7 @@ export async function signUp(input: RegisterInput): Promise<{ needsConfirmation:
     email: input.email,
     password: input.password,
     options: {
-      data: { username: input.username, display_name: input.displayName },
+      data: { username: input.username, display_name: input.displayName, agreed_to: LEGAL_VERSION },
       emailRedirectTo: `${window.location.origin}/login`,
     },
   })

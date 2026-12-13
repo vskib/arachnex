@@ -49,7 +49,7 @@ describe('ProtectedRoute', () => {
 
   it('shows the landing page at "/" to signed-out visitors', () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Stay connected. Stay close.')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Know when everyone’s home.')
     expect(screen.queryByText('tracker')).not.toBeInTheDocument()
   })
 

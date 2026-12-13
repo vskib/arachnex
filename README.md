@@ -84,7 +84,7 @@ An SOS reaches people **inside ARACHNEX only**. It doesn't contact emergency ser
 
 1. Connect Supabase as above, using your real project.
 2. Push this folder to a private Git repository and import it in Vercel. It detects Vite; no build settings are needed.
-3. In Vercel, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (and `VITE_MAP_STYLE_URL` only if you use another map), then deploy.
+3. In Vercel, add `VITE_LEGAL_NAME` and `VITE_LEGAL_EMAIL`, who people can contact about their data (shown on `/terms` and `/privacy`), and `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (and `VITE_MAP_STYLE_URL` only if you use another map), then deploy.
 4. In Supabase, set the Site URL to the Vercel address and add `https://<address>/login` and `https://<address>/reset-password` to the redirect URLs.
 5. Supabase's built-in email sender only allows a few messages an hour. To invite several people at once, set up your own SMTP under *Authentication → Emails*.
 6. Check on a real phone: install it, share a location, lock the screen, and send a test SOS.

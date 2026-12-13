@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { MapPinOff } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -36,6 +37,14 @@ export function PrivacySection({ sharing }: { sharing: Record<string, SharingMod
         <li>Only people in your circles can see your name, username and photo in ARACHNEX.</li>
         <li>A photo’s web address is long and random, but anyone given that address can open it.</li>
       </ul>
+      <p className="mt-3 flex flex-wrap gap-x-5 text-sm">
+        <Link to="/privacy" className="inline-flex min-h-11 items-center text-cyan hover:underline">
+          Privacy policy
+        </Link>
+        <Link to="/terms" className="inline-flex min-h-11 items-center text-cyan hover:underline">
+          User agreement
+        </Link>
+      </p>
       {stopAll.isError && (
         <div className="mt-4">
           <Notice tone="error">Sharing may still be on in some circles. {describeError(stopAll.error)}</Notice>

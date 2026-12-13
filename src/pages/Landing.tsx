@@ -1,145 +1,206 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { Logo } from '@/components/brand/Logo'
-import { RedWeb } from '@/components/brand/webs'
-import { HangingCircle } from '@/components/landing/HangingCircle'
-import { LivingWeb, type Scene } from '@/components/landing/LivingWeb'
-import { Sunrise } from '@/components/landing/Sunrise'
+import { SiteFooter, SiteHeader } from '@/components/landing/SiteChrome'
+import { TownMap, type Time } from '@/components/landing/TownMap'
 import { FramePicker } from '@/components/profile/FramePicker'
-import { Avatar } from '@/components/ui/Avatar'
 import type { FrameId } from '@/components/ui/avatarFrames'
+import { LAWS, type LawId } from '@/legal/laws'
 import '@/styles/landing.css'
 
-const STORY: Array<{ scene: Scene; title: string; body: string; note?: string }> = [
+const DAY: Array<{ time: Time; clock: string; title: string; body: string }> = [
   {
-    scene: 'live',
-    title: 'See everyone on one map',
-    body: 'Share your location with a circle and watch each other move as it happens. When someone’s phone goes quiet, the map says how long ago they were last seen.',
+    time: 'morning',
+    clock: '7:10 am',
+    title: 'Everyone’s on the way',
+    body: 'Papa, Ana and Ben share with you, so you see them move.',
   },
   {
-    scene: 'checkin',
-    title: 'Say you’re home with one tap',
-    body: 'A check-in tells your whole circle you’re OK. It doesn’t send your location, so it works even when you’re not sharing.',
+    time: 'noon',
+    clock: '12:30 pm',
+    title: 'Ana checks in',
+    body: 'One tap tells the whole circle she’s fine. A check-in doesn’t send a location.',
   },
   {
-    scene: 'pause',
-    title: 'Step back whenever you want',
-    body: 'Sharing is off until you turn it on, and you choose for each circle. Pause it and you disappear from their map straight away.',
+    time: 'evening',
+    clock: '5:45 pm',
+    title: 'Ben pauses',
+    body: 'He’s off your map straight away. Only he can turn it back on.',
   },
   {
-    scene: 'sos',
-    title: 'Send one alert to your whole circle',
-    body: 'An SOS shows up for everyone in the circle who has ARACHNEX open, with your last shared location. You can see who has read it.',
-    note: 'It doesn’t contact emergency services. In danger, call your local emergency number first.',
+    time: 'night',
+    clock: '9:00 pm',
+    title: 'Everyone’s home',
+    body: 'And nobody had to text “where are you?”',
   },
+]
+
+const LAW_NOTES: Array<{ id: LawId; text: string }> = [
+  {
+    id: 'privacy',
+    text: 'Your personal information needs a lawful reason to be used, such as your consent. You can ask to see it, correct it and have it erased.',
+  },
+  {
+    id: 'vawc',
+    text: 'Stalking or following a woman or her child is violence when a husband, partner or ex does it.',
+  },
+  { id: 'safeSpaces', text: 'Cyberstalking is listed among the acts of gender-based online sexual harassment.' },
+  { id: 'cybercrime', text: 'Opening someone else’s account without the right to is illegal access.' },
 ]
 
 /** What signed-out visitors see at "/". */
 export default function Landing() {
-  const [scene, setScene] = useState<Scene>('live')
-  // The story's web is spun when it's first reached, not while off screen.
-  const [reached, setReached] = useState(() => !('IntersectionObserver' in window))
+  const [time, setTime] = useState<Time>('morning')
   const [frame, setFrame] = useState<FrameId>('suit')
-  const stageRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!('IntersectionObserver' in window) || !stageRef.current) return
-    // A section is "being read" when it crosses a line in the lower middle.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue
-          setReached(true)
-          setScene((e.target as HTMLElement).dataset.step as Scene)
-        }
-      },
-      { rootMargin: '-64% 0px -35% 0px' },
-    )
-    stageRef.current.querySelectorAll('[data-step]').forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
-  }, [])
+  const moment = DAY.find((d) => d.time === time)!
 
   return (
-    <div className="landing">
+    <div className="site">
+      <SiteHeader />
       <main>
         <section className="hero">
-          <RedWeb />
-          <header className="hero-header">
-            <Logo size={28} className="hero-logo" />
-            <Link to="/login" className="inline-flex min-h-11 items-center rounded-ctl px-3 font-medium hover:underline">
-              Sign in
-            </Link>
-          </header>
-          <HangingCircle myFrame={frame} />
           <div className="hero-text">
-            <h1>
-              Stay connected. <br />
-              Stay close.
-            </h1>
-            <div className="hero-row">
-              <p className="landing-lede">
-                ARACHNEX is a private map for your family and closest friends. Nobody gets in without an invitation.
+            <h1>Know when everyone’s home.</h1>
+            <p>
+              ARACHNEX is a private map for your family and close friends. You invite each person, and each person decides
+              when to be on it.
+            </p>
+            <Link to="/register" className="site-btn">
+              Create an account
+            </Link>
+          </div>
+
+          <div className="day" data-time={time}>
+            <TownMap time={time} myFrame={frame} />
+            <div className="day-panel">
+              <fieldset>
+                <legend className="sr-only">See the map at another time of day</legend>
+                {DAY.map((d) => (
+                  <label key={d.time}>
+                    <input
+                      type="radio"
+                      name="time"
+                      value={d.time}
+                      checked={d.time === time}
+                      onChange={() => setTime(d.time)}
+                      className="sr-only"
+                    />
+                    {d.clock}
+                  </label>
+                ))}
+              </fieldset>
+              <p aria-live="polite">
+                <strong>{moment.title}.</strong> {moment.body}
               </p>
-              <Link to="/register" className="landing-btn landing-btn--primary">
-                Create an account
-              </Link>
             </div>
           </div>
         </section>
 
-        <div ref={stageRef} className="stage">
-          <div className="stage-web">{reached && <LivingWeb scene={scene} myFrame={frame} />}</div>
-          <div className="stage-story">
-            {STORY.map((s) => (
-              <section key={s.scene} data-step={s.scene} className="stage-step">
-                <h2>{s.title}</h2>
-                <p className="landing-lede">{s.body}</p>
-                {s.note && <p className="stage-note">{s.note}</p>}
-              </section>
-            ))}
-          </div>
-        </div>
-
-        <section className="borders">
-          <div className="borders-preview" aria-hidden="true">
-            <Avatar name="Me" frame={frame} size={220} />
-          </div>
+        <section className="switch">
           <div>
-            <h2>Pick your border</h2>
-            <p className="landing-lede mb-6">
-              It goes around your photo or initials, and your circle sees it on the map. Try one here, then choose yours in
-              your profile.
+            <h2>You hold the switch</h2>
+            <p>
+              Sharing starts switched off, and you set it for each circle. Your family can see you while your barkada can’t.
             </p>
-            <FramePicker name="Me" value={frame} onChange={setFrame} />
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Your choice</th>
+                <th scope="col">Your circle sees</th>
+                <th scope="col">We keep</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Share</th>
+                <td>Your pin, moving as you do. If your phone goes quiet, when you were last seen.</td>
+                <td>Your latest location only. The next one replaces it.</td>
+              </tr>
+              <tr>
+                <th scope="row">Pause</th>
+                <td>That you’ve paused. You’re not on the map.</td>
+                <td>Your last location, hidden from everyone.</td>
+              </tr>
+              <tr>
+                <th scope="row">Stop</th>
+                <td>That you’re not sharing.</td>
+                <td>No location. It’s erased.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section className="sos">
+          <h2>SOS alerts your circle. Call 911 first.</h2>
+          <div>
+            <p>
+              Press SOS and everyone in the circle who has ARACHNEX open gets the alert, with your location if you’re
+              sharing it. You can see who has read it.
+            </p>
+            <p>
+              It doesn’t reach the police or an ambulance, and someone whose app is closed won’t see it until they open it.
+            </p>
           </div>
         </section>
 
-        <section className="dawn">
-          <div className="dawn-text">
+        <section className="start">
+          <div>
             <h2>Start with the people you’d call first</h2>
-            <p className="landing-lede">
-              Create a circle and send each person a private link. ARACHNEX runs in the browser, and you can add it to your
-              Home Screen on iPhone and Android.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/register" className="landing-btn landing-btn--primary">
-                Create an account
-              </Link>
-              <Link to="/login" className="landing-btn landing-btn--outline">
-                Sign in
-              </Link>
-            </div>
-            <p className="mt-6 max-w-md text-sm">
-              Been invited? Open the link you were sent, or{' '}
-              <Link to="/invite" className="underline">
-                enter your code
-              </Link>
-              . You’ll sign in first, then join that circle.
+            <p>It runs in the browser. On iPhone and Android you can add it to your Home Screen.</p>
+            <Link to="/register" className="site-btn">
+              Create an account
+            </Link>
+          </div>
+          <ol>
+            <li>
+              <h3>Make a circle</h3>
+              <p>One for family, another for friends. They never see each other.</p>
+            </li>
+            <li>
+              <h3>Send the link or the code</h3>
+              <p>
+                It stops working after the time and number of people you set. Got one already?{' '}
+                <Link to="/invite">Enter your code</Link>.
+              </p>
+            </li>
+            <li>
+              <h3>Let them choose</h3>
+              <p>Joining doesn’t share anyone’s location. Each person turns that on for themselves.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section className="pins">
+          <div>
+            <h2>Pick your pin</h2>
+            <p>Your circle sees it around your photo. The one you choose here is on the map at the top, too.</p>
+          </div>
+          <FramePicker name="Me" value={frame} onChange={setFrame} />
+        </section>
+
+        <section className="law" id="law">
+          <div>
+            <h2>Tracking someone in secret can be a crime</h2>
+            <p>
+              ARACHNEX only works when the other person agrees. These Philippine laws protect them, and you. Our{' '}
+              <Link to="/terms">user agreement</Link> and <Link to="/privacy">privacy policy</Link> explain how we follow
+              them.
             </p>
           </div>
-          <Sunrise />
+          <dl>
+            {LAW_NOTES.map(({ id, text }) => (
+              <div key={id}>
+                <dt>
+                  <a href={LAWS[id].url}>{LAWS[id].name}</a>
+                  <span>{LAWS[id].number}</span>
+                </dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       </main>
+      <SiteFooter />
     </div>
   )
 }

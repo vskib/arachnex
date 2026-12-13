@@ -17,7 +17,7 @@ export default function Register() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterInput>({ resolver: zodResolver(registerSchema) })
+  } = useForm<RegisterInput>({ resolver: zodResolver(registerSchema), defaultValues: { agree: false } })
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null)
@@ -77,6 +77,33 @@ export default function Register() {
           error={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />
+        <div>
+          <label className="flex items-start gap-3 text-sm text-silver">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-5 shrink-0 accent-signal"
+              aria-invalid={errors.agree ? true : undefined}
+              aria-describedby={errors.agree ? 'agree-error' : undefined}
+              {...register('agree')}
+            />
+            <span>
+              I’m 18 or older, or my parent or guardian agrees for me. I accept the{' '}
+              <Link to="/terms" target="_blank" className="text-cyan underline">
+                user agreement
+              </Link>{' '}
+              and the{' '}
+              <Link to="/privacy" target="_blank" className="text-cyan underline">
+                privacy policy
+              </Link>
+              .
+            </span>
+          </label>
+          {errors.agree && (
+            <p id="agree-error" className="mt-1.5 text-sm text-alert">
+              {errors.agree.message}
+            </p>
+          )}
+        </div>
         <Button type="submit" loading={isSubmitting} fullWidth className="mt-2">
           Create account
         </Button>

@@ -46,6 +46,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 - PWA: manifest, standalone display, offline app shell (Latin fonts only, 20 files / ~658 KB precached), an update prompt the user controls, no caching of API responses
 - Layouts: desktop sidebar (nav, circles section, profile); mobile header plus bottom tab bar with safe-area handling
 - Auth: register (display name, username, email, password ≥10), email confirmation by code (also offered when an unconfirmed person signs in), sign in, protected routes with a safe return path (keeps invitation hashes; only in-app paths allowed), sign-out that clears query cache, stores and sessionStorage
+- Public pages: landing page with a drawn town map (no map tiles are loaded before sign-in), `/terms` and `/privacy`. Both cite Philippine law from `src/legal/laws.ts`; sign-up requires agreeing and records the version (`agreed_to`). **Not reviewed by a lawyer.** Set `VITE_LEGAL_NAME` and `VITE_LEGAL_EMAIL`
 - Forgot password: emailed link to `/reset-password`, used up only when the new password is saved. Also works with Supabase's default email
 - Several accounts on one device: add, switch without a password, remove. Their refresh tokens are in localStorage next to the active session; signing out removes only that account
 - Landing page: signed-out visitors at `/` see `Landing.tsx`; signed-in people go straight to the tracker. Other addresses still lead to `/login`. The names on the web are illustrative
