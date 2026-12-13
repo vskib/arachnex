@@ -16,6 +16,10 @@ export const canRemoveMember = (actor: CircleRole | null | undefined, target: Ci
 
 export const canEditCircle = (role: CircleRole | null | undefined) => role === 'owner' || role === 'admin'
 
+/** Whoever added it, or the owner/an admin. Mirrors remove_place(). */
+export const canRemovePlace = (role: CircleRole | null | undefined, addedByMe: boolean) =>
+  addedByMe || role === 'owner' || role === 'admin'
+
 /** The sender, or the owner/an admin if the sender can't. Mirrors close_sos(). */
 export const canResolveAlert = (role: CircleRole | null | undefined, isSender: boolean) =>
   isSender || role === 'owner' || role === 'admin'

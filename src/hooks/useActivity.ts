@@ -1,8 +1,10 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from './useAuth'
+import { usePlaceAlerts } from './usePlaces'
 import { ACTIVITY_PAGE_SIZE, checkIn, listActivity, listNotifications, type ActivityCursor } from '@/services/activity'
 import { DEFAULT_SETTINGS, getNotificationSettings, saveNotificationSettings } from '@/services/notification'
-import type { NotificationSettings } from '@/types/activity'
+import type { ActivityEntry, NotificationSettings } from '@/types/activity'
+import type { PlaceAlert } from '@/types/place'
 
 export const activityKeys = {
   circle: (circleId: string) => ['activity', circleId] as const,
@@ -52,12 +54,22 @@ export function useSaveNotificationSettings() {
   })
 }
 
+const toEntry = (a: PlaceAlert): ActivityEntry => ({
+  id: a.key,
+  circleId: a.circleId,
+  actorId: a.userId,
+  type: a.kind === 'arrived' ? 'place_arrived' : 'place_left',
+  metadata: { actor_name: a.userName, place_name: a.placeName },
+  createdAt: a.at,
+})
+
 /** What other people did recently, filtered by the user's preferences. */
 export function useNotifications() {
   const { user } = useAuth()
   const { data: settings } = useNotificationSettings()
+  const { data: placeAlerts } = usePlaceAlerts()
   const query = useQuery({
-    queryKey: [...activityKeys.notifications, user?.id, settings?.members, settings?.checkIns, settings?.sharing],
+    queryKey: [...activityKeys.notifications, user?.id, settings?.members, settings?.checkIns, settings?.sharing, settings?.places],
     queryFn: () => listNotifications(user!.id, settings!),
     enabled: Boolean(user && settings),
     // Safety net behind realtime.
@@ -65,6 +77,9 @@ export function useNotifications() {
   })
   const seenAt = settings?.seenAt ? new Date(settings.seenAt).getTime() : 0
   const isUnread = (createdAt: string) => new Date(createdAt).getTime() > seenAt
-  const items = query.data ?? []
+  const arrivals = settings?.places ? (placeAlerts ?? []).filter((a) => a.userId !== user?.id).map(toEntry) : []
+  const items = [...(query.data ?? []), ...arrivals].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  )
   return { ...query, items, isUnread, unread: items.filter((i) => isUnread(i.createdAt)).length }
 }

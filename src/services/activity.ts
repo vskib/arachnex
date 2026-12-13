@@ -52,6 +52,7 @@ export function notifiableTypes(s: NotificationSettings): ActivityEventType[] {
     ...(s.members ? (['member_joined', 'member_left', 'member_removed', 'owner_changed'] as const) : []),
     ...(s.checkIns ? (['check_in', 'thread_tied', 'thread_extended', 'thread_released'] as const) : []),
     ...(s.sharing ? (['sharing_enabled', 'sharing_paused', 'sharing_stopped'] as const) : []),
+    ...(s.places ? (['place_added', 'place_removed'] as const) : []),
   ]
 }
 

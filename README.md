@@ -57,9 +57,10 @@ Never put the **service-role** key in any `VITE_*` variable. The build stops if 
 - **Writes** go through `SECURITY DEFINER` Postgres functions (`create_circle`, `create_invitation`, `accept_invitation`, `set_location_sharing`, …), which take the caller from `auth.uid()` and validate membership, role and consent in one transaction. The only direct client writes are your own profile fields and a circle's name/description (owner/admin).
 - **Table privileges fail closed:** `anon` has no access to any table; `authenticated` only has the specific grants each feature needs.
 - **Invitation codes** can't be guessed at speed: after 10 wrong ones a person has to wait 15 minutes. Someone who was removed needs an invitation made after that.
-- **Realtime** uses private channels `circle:{id}:locations|activity|alerts`. Joining is authorized by RLS on `realtime.messages`, and they carry Postgres Changes, which Supabase checks against each table's RLS for every subscriber. It can't check deletes, so those aren't published (don't turn them on in the publication). Polling runs behind it as a safety net (every 20 s for SOS alerts).
+- **Realtime** uses private channels `circle:{id}:locations|activity|alerts|places`. Joining is authorized by RLS on `realtime.messages`, and they carry Postgres Changes, which Supabase checks against each table's RLS for every subscriber. It can't check deletes, so those aren't published (don't turn them on in the publication). Polling runs behind it as a safety net (every 20 s for SOS alerts).
 - **SOS alerts** carry the sender's location only if they share with that circle, and the location is erased when the alert closes. An SOS that can't be sent fails visibly; it is never queued and sent later.
 - **Locations** are kept as the latest point per user per circle (no history). They are visible only while the viewer and owner are both active members, the owner's sharing for that circle is on, and the point is under 24 hours old. After 5 minutes the UI labels a point "Last seen" instead of live.
+- **Places** are saved per circle. The database compares each incoming location with them, only for people who turned on "Tell this circle when I arrive or leave" (off by default, and separate from sharing). Only each person's latest arrival or departure is kept, so this is not a history: the next one replaces it, it is hidden after 24 hours, and pausing or stopping erases it.
 - **The service worker** caches only the static app shell. API responses (locations, circles, alerts) are never cached, and sign-out clears all in-memory and cached private data.
 
 ## Map
@@ -79,6 +80,8 @@ select cron.schedule('arachnex-purge-locations', '17 * * * *', 'select private.p
 ARACHNEX is a web app. Browsers, iOS in particular, may pause location updates while the app isn't on screen or the phone is locked. The app shows "Background updates limited" in that case and never shows someone as live without a fresh update.
 
 ## SOS and notifications: what they can't do
+
+Arrival alerts have the same limits as everything below, on both ends: the traveller's phone has to have ARACHNEX open to notice an arrival (or it's noticed when they next open it), and the others see it while theirs is open or running in the background.
 
 An SOS reaches people **inside ARACHNEX only**. It doesn't contact emergency services, and someone whose app is closed won't see it until they open it. The optional device notifications come from the running app, not from Web Push, so they stop when the phone suspends it.
 

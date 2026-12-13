@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { ActivityEntry } from '@/types/activity'
+import type { ActivityEntry, PlaceEventType } from '@/types/activity'
 import type { ActivityEventType } from '@/types/database'
 import { describeActivity, groupByDay } from './describeActivity'
 
 const entry = (
-  type: ActivityEventType,
+  type: ActivityEventType | PlaceEventType,
   metadata: Record<string, unknown> = {},
   actorId: string | null = 'ben',
   createdAt = '2026-12-13T10:00:00Z',
@@ -43,6 +43,12 @@ describe('describeActivity', () => {
     const found = entry('thread_released', { actor_name: 'Ana', user_id: 'ben', display_name: 'Ben' }, 'ana')
     expect(describeActivity(found, 'cat').text).toBe('Ana checked: Ben is safe')
     expect(describeActivity(found, 'ben').text).toBe('Ana checked: you’re safe')
+  })
+
+  it('names the place someone arrived at', () => {
+    const m = { actor_name: 'Ben', place_name: 'Home' }
+    expect(describeActivity(entry('place_arrived', m), 'ana').text).toBe('Ben arrived at Home')
+    expect(describeActivity(entry('place_left', m), 'ana').text).toBe('Ben left Home')
   })
 
   it('never names someone who deleted their account', () => {

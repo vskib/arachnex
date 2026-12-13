@@ -47,6 +47,19 @@ const SECTIONS: LegalSection[] = [
             </td>
           </tr>
           <tr>
+            <th scope="row">Places your circle saves: a name, a spot on the map, a size and who added it</th>
+            <td>So the circle can be told when someone arrives</td>
+            <td>Until someone removes the place or the circle is deleted</td>
+          </tr>
+          <tr>
+            <th scope="row">Your arrival at or departure from a place, if you turn that on</th>
+            <td>To tell your circle you got there, or left</td>
+            <td>
+              Only the latest one in each circle, replaced by the next. Hidden after 24 hours. Erased when you turn it off,
+              pause or stop sharing, leave the circle or delete your account. It isn’t added to the circle’s activity.
+            </td>
+          </tr>
+          <tr>
             <th scope="row">Circles, roles and sharing choices</th>
             <td>To decide who may see what</td>
             <td>Until the circle or your account is deleted</td>
@@ -99,6 +112,10 @@ const SECTIONS: LegalSection[] = [
             <strong>An SOS</strong> includes your location only if you’re already sharing with that circle.
           </li>
         </ul>
+        <p>
+          <strong>Arrivals</strong> are a separate choice, also off until you turn it on for a circle. While it’s on, we
+          compare each location you send with the circle’s saved places, and tell the circle when you arrive at or leave one.
+        </p>
         <p>We don’t keep a history of where you’ve been.</p>
       </>
     ),

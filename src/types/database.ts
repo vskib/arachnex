@@ -29,6 +29,8 @@ export type ActivityEventType =
   | 'thread_extended'
   | 'thread_checking'
   | 'thread_released'
+  | 'place_added'
+  | 'place_removed'
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
@@ -89,6 +91,8 @@ export type LocationShareRow = {
   started_at: string | null
   /** Set while sharing is paused (location kept but hidden). */
   paused_at: string | null
+  /** The person lets this circle know when they arrive at or leave its places. */
+  announce_places: boolean
   updated_at: string
 }
 
@@ -153,11 +157,32 @@ export type SafetyThreadRow = {
   checking_by: string | null
 }
 
+export type PlaceRow = {
+  id: string
+  circle_id: string
+  created_by: string | null
+  name: string
+  latitude: number
+  longitude: number
+  radius_m: number
+  created_at: string
+}
+
+/** One per person and circle: only the latest arrival or departure is kept. */
+export type PlaceAlertRow = {
+  circle_id: string
+  user_id: string
+  place_id: string
+  kind: 'arrived' | 'left'
+  at: string
+}
+
 export type UserSettingsRow = {
   user_id: string
   notify_members: boolean
   notify_check_ins: boolean
   notify_sharing: boolean
+  notify_places: boolean
   notifications_seen_at: string | null
   updated_at: string
 }
@@ -175,6 +200,8 @@ export interface Database {
       sos_alerts: Table<SosAlertRow, never, never>
       sos_acknowledgments: Table<SosAcknowledgmentRow, never, never>
       safety_threads: Table<SafetyThreadRow, never, never>
+      places: Table<PlaceRow, never, never>
+      place_alerts: Table<PlaceAlertRow, never, never>
       user_settings: Table<UserSettingsRow, Pick<UserSettingsRow, 'user_id'> & Partial<Omit<UserSettingsRow, 'updated_at'>>>
     }
     Views: Record<string, never>
@@ -209,6 +236,12 @@ export interface Database {
       extend_thread: { Args: { p_thread: string; p_minutes: number }; Returns: undefined }
       check_on_thread: { Args: { p_thread: string }; Returns: undefined }
       release_thread: { Args: { p_thread: string }; Returns: undefined }
+      add_place: {
+        Args: { p_circle: string; p_name: string; p_latitude: number; p_longitude: number; p_radius_m?: number }
+        Returns: string
+      }
+      remove_place: { Args: { p_place: string }; Returns: undefined }
+      set_place_alerts: { Args: { p_circle: string; p_on: boolean }; Returns: undefined }
       delete_account: { Args: { p_confirm_username: string }; Returns: undefined }
     }
     Enums: Record<string, never>

@@ -45,7 +45,8 @@ export async function getCircleMembers(circleId: string): Promise<CircleMember[]
   const supabase = getSupabase()
   const [membersRes, sharesRes] = await Promise.all([
     supabase.from('circle_members').select('user_id, role, joined_at').eq('circle_id', circleId).eq('status', 'active'),
-    supabase.from('location_shares').select('user_id, enabled, started_at, paused_at').eq('circle_id', circleId),
+    // Every column, so a database without the newest one still works.
+    supabase.from('location_shares').select('*').eq('circle_id', circleId),
   ])
   if (membersRes.error) throw membersRes.error
   if (sharesRes.error) throw sharesRes.error
@@ -79,6 +80,7 @@ export async function getCircleMembers(circleId: string): Promise<CircleMember[]
         avatarFrame: p?.avatar_frame ?? null,
         sharing,
         sharingChangedAt: sharing === 'on' ? (share?.started_at ?? null) : sharing === 'paused' ? (share?.paused_at ?? null) : null,
+        announcesPlaces: share?.announce_places ?? false,
       }
     })
     .sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.displayName.localeCompare(b.displayName))

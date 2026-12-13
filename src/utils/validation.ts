@@ -60,6 +60,14 @@ export type ProfileInput = z.infer<typeof profileSchema>
 /** Mirrors check_in(). */
 export const CHECK_IN_NOTE_MAX = 140
 
+/** Mirrors add_place() and the places_name_length CHECK. */
+export const PLACE_NAME_MAX = 40
+export const placeNameSchema = z
+  .string()
+  .trim()
+  .min(1, 'Give the place a name.')
+  .max(PLACE_NAME_MAX, 'Keep it to 40 characters.')
+
 /** Coordinate validation shared with the location service. */
 export const coordinatesSchema = z.object({
   latitude: z.number().finite().min(-90).max(90),

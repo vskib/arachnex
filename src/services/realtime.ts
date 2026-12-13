@@ -2,7 +2,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import { getSupabase } from './supabase'
 
 export type RealtimeStatus = 'connecting' | 'live' | 'reconnecting' | 'off'
-export type ChannelKind = 'locations' | 'activity' | 'alerts'
+export type ChannelKind = 'locations' | 'activity' | 'alerts' | 'places'
 
 export interface TableListener {
   table: string

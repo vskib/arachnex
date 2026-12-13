@@ -15,6 +15,7 @@ const member = (userId: string, displayName: string, role: CircleRole): CircleMe
   joinedAt: '2026-12-01T00:00:00Z',
   sharing: 'off',
   sharingChangedAt: null,
+  announcesPlaces: false,
 })
 
 const members = [member('o', 'Olga', 'owner'), member('a', 'Adam', 'admin'), member('m', 'Mia', 'member')]

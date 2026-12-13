@@ -191,6 +191,17 @@ html:has(.tab-bar) {
  * me     signal-blue ring                selected  thicker ring + raised
  * ------------------------------------------------------------------------- */
 @layer components {
+  .ax-place {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-white);
+    text-shadow: 0 0 3px var(--color-abyss), 0 0 6px var(--color-abyss);
+    pointer-events: none;
+  }
   .ax-marker {
     position: relative;
     display: grid;

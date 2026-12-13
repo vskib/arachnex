@@ -4,7 +4,9 @@ import {
   Crown,
   Eye,
   Flag,
+  MapPinHouse,
   MapPinOff,
+  MapPinX,
   MessageCircleCheck,
   Pause,
   Radio,
@@ -47,6 +49,8 @@ export function describeActivity(e: ActivityEntry, myUserId: string | undefined)
 
   const threadOwner = e.metadata.user_id === myUserId ? 'you' : subject
 
+  const place = str(e.metadata.place_name) ?? 'a place'
+
   switch (e.type) {
     case 'circle_created':
       return { icon: Flag, tone: 'default', text: `${who} created the circle` }
@@ -78,6 +82,14 @@ export function describeActivity(e: ActivityEntry, myUserId: string | undefined)
       return e.metadata.user_id === e.actorId
         ? { icon: CircleCheck, tone: 'live', text: e.metadata.late === true ? `${who} let go of the thread after it snapped` : `${who} arrived and let go of the thread` }
         : { icon: CircleCheck, tone: 'live', text: `${who} checked: ${threadOwner === 'you' ? 'you’re' : `${threadOwner} is`} safe` }
+    case 'place_added':
+      return { icon: MapPinHouse, tone: 'default', text: `${who} added a place: ${place}` }
+    case 'place_removed':
+      return { icon: MapPinX, tone: 'default', text: `${who} removed a place: ${place}` }
+    case 'place_arrived':
+      return { icon: MapPinHouse, tone: 'live', text: `${who} arrived at ${place}` }
+    case 'place_left':
+      return { icon: MapPinHouse, tone: 'default', text: `${who} left ${place}` }
     case 'sos_created':
       return { icon: Siren, tone: 'alert', text: `${who} sent an SOS` }
     case 'sos_acknowledged':

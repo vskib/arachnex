@@ -7,6 +7,7 @@ import { locationKeys } from './useLocation'
 import { circleKeys } from './useCircle'
 import { activityKeys } from './useActivity'
 import { alertKeys } from './useAlerts'
+import { placeKeys } from './usePlaces'
 import { threadKeys } from './useThreads'
 
 /**
@@ -60,6 +61,7 @@ export function useFeedRealtime(circleIds: string[]) {
   useEffect(() => {
     if (!key) return
     const refreshAlerts = () => void qc.invalidateQueries({ queryKey: alertKeys.all })
+    const refreshArrivals = () => void qc.invalidateQueries({ queryKey: placeKeys.alerts })
     const refreshThreads = () => void qc.invalidateQueries({ queryKey: threadKeys.all })
 
     const cleanups = key.split(',').flatMap((circleId) => {
@@ -71,6 +73,7 @@ export function useFeedRealtime(circleIds: string[]) {
         refreshActivity()
         // Leaving takes the person's thread along.
         if (/^(thread|member)_/.test(String(row.event_type))) refreshThreads()
+        if (/^place_/.test(String(row.event_type))) void qc.invalidateQueries({ queryKey: placeKeys.circle(circleId) })
         // Joins, departures and ownership changes alter the roster.
         if (/^(member|owner)_/.test(String(row.event_type))) {
           void qc.invalidateQueries({ queryKey: circleKeys.members(circleId) })
@@ -95,6 +98,16 @@ export function useFeedRealtime(circleIds: string[]) {
             { table: 'sos_acknowledgments', event: 'INSERT', onChange: refreshAlerts },
           ],
           refreshAlerts,
+        ),
+        // Its own channel: on a database without migration 0013 only this one fails.
+        subscribeToCircle(
+          circleId,
+          'places',
+          [
+            { table: 'place_alerts', event: 'INSERT', onChange: refreshArrivals },
+            { table: 'place_alerts', event: 'UPDATE', onChange: refreshArrivals },
+          ],
+          refreshArrivals,
         ),
       ]
     })

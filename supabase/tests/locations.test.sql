@@ -179,7 +179,7 @@ select is((select count(*)::int from public.member_locations where user_id = :le
 -- ===========================================================================
 select set_eq(
   $$ select tablename::text from pg_publication_tables where pubname = 'supabase_realtime' $$,
-  array['member_locations', 'location_shares', 'activity_logs', 'sos_alerts', 'sos_acknowledgments'],
+  array['member_locations', 'location_shares', 'activity_logs', 'sos_alerts', 'sos_acknowledgments', 'place_alerts'],
   'exactly the tables the app listens to are published to Realtime');
 
 select * from finish();

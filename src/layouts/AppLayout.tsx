@@ -6,6 +6,7 @@ import { MobileHeader } from '@/components/layout/MobileHeader'
 import { OfflineBanner } from '@/components/layout/OfflineBanner'
 import { TopBar } from '@/components/layout/TopBar'
 import { SosBanner } from '@/components/alerts/SosBanner'
+import { PlaceToast } from '@/components/place/PlaceToast'
 import { ThreadBanner } from '@/components/thread/ThreadBanner'
 import { useAlertRuntime } from '@/hooks/useAlerts'
 import { useMyCircles } from '@/hooks/useCircle'
@@ -35,6 +36,7 @@ export function AppLayout() {
         <OfflineBanner />
         <SosBanner />
         <ThreadBanner />
+        <PlaceToast />
         <main className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
           {!onMap && <CornerWeb />}
           <div className={onMap ? 'h-full' : 'relative'}>

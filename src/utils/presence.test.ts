@@ -16,6 +16,7 @@ const member = (userId: string, displayName: string, sharing: CircleMember['shar
   avatarFrame: null,
   joinedAt: minsAgo(9999),
   sharingChangedAt: null,
+  announcesPlaces: false,
 })
 const loc = (userId: string, receivedMinsAgo: number): MemberLocation => ({
   userId,

@@ -1,13 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker, setWorkerUrl } from 'maplibre-gl'
-import 'maplibre-gl/dist/maplibre-gl.css'
-// MapLibre looks for its worker next to its own file, which doesn't exist
-// once Vite bundles the app. Let Vite build the worker (with its shared
-// imports) as its own asset and tell MapLibre where it is.
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { LoaderCircle, MapPinned } from 'lucide-react'
+import type { Place } from '@/types/place'
 import type { MemberPresence } from '@/utils/presence'
-import { accuracyFeatures, createMarkerElement, updateMarkerElement } from './markers'
+import { GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker } from './maplibre'
+import { accuracyFeatures, createMarkerElement, createPlaceLabel, placeFeatures, updateMarkerElement } from './markers'
 import { applyArachnexTheme, MAP_STYLE_URL } from './mapStyle'
 
 export interface MapViewHandle {
@@ -19,6 +15,7 @@ export interface MapViewHandle {
 
 interface MapViewProps {
   presences: MemberPresence[]
+  places: Place[]
   selectedUserId: string | null
   onSelect: (userId: string | null) => void
   now: Date
@@ -31,14 +28,13 @@ interface MapViewProps {
   fitPadding?: { top: number; right: number; bottom: number; left: number }
 }
 
-setWorkerUrl(maplibreWorkerUrl)
-
 const ACCURACY_SOURCE = 'ax-accuracy'
+const PLACE_SOURCE = 'ax-places'
 
 type MapPhase = 'loading' | 'ready' | 'error'
 
 export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
-  { presences, selectedUserId, onSelect, now, frameKey, fitPadding = { top: 80, right: 80, bottom: 80, left: 80 } },
+  { presences, places, selectedUserId, onSelect, now, frameKey, fitPadding = { top: 80, right: 80, bottom: 80, left: 80 } },
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -83,6 +79,21 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
 
     map.on('style.load', () => {
       applyArachnexTheme(map)
+      if (!map.getSource(PLACE_SOURCE)) {
+        map.addSource(PLACE_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+        map.addLayer({
+          id: 'ax-places-fill',
+          type: 'fill',
+          source: PLACE_SOURCE,
+          paint: { 'fill-color': '#F4F8FC', 'fill-opacity': 0.06 },
+        })
+        map.addLayer({
+          id: 'ax-places-line',
+          type: 'line',
+          source: PLACE_SOURCE,
+          paint: { 'line-color': '#F4F8FC', 'line-opacity': 0.4, 'line-width': 1 },
+        })
+      }
       if (!map.getSource(ACCURACY_SOURCE)) {
         map.addSource(ACCURACY_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
         map.addLayer({
@@ -168,6 +179,20 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
       fit(map, focused.length > 0 ? focused : withLocation, fitPadding, false)
     }
   }, [presences, selectedUserId, now, phase, fitPadding, frameKey])
+
+  // Saved places: an outline of each, with its name.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || phase !== 'ready') return
+    const source = map.getSource(PLACE_SOURCE)
+    if (source instanceof GeoJSONSource) source.setData(placeFeatures(places))
+    const labels = places.map((p) =>
+      new Marker({ element: createPlaceLabel(p.name), anchor: 'top', offset: [0, 6] })
+        .setLngLat([p.longitude, p.latitude])
+        .addTo(map),
+    )
+    return () => labels.forEach((l) => l.remove())
+  }, [places, phase])
 
   useImperativeHandle(
     ref,

@@ -39,7 +39,7 @@ export const LAWS = {
 export type LawId = keyof typeof LAWS
 
 /** Sent with each sign-up, so it's known which version a person agreed to. Change it when either document changes. */
-export const LEGAL_VERSION = '2026-12-13'
+export const LEGAL_VERSION = '2026-12-13.2'
 export const LEGAL_DATE = '13 December 2026'
 
 /**

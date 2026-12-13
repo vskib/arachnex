@@ -34,6 +34,7 @@ export function PrivacySection({ sharing }: { sharing: Record<string, SharingMod
       <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm text-silver">
         <li>Only your latest location is kept. There’s no location history.</li>
         <li>It’s hidden 24 hours after your last update, and erased when you stop sharing.</li>
+        <li>If you let a circle know when you arrive at its places, only your latest arrival or departure is kept, by the same rules.</li>
         <li>Only people in your circles can see your name, username and photo in ARACHNEX.</li>
         <li>A photo’s web address is long and random, but anyone given that address can open it.</li>
       </ul>

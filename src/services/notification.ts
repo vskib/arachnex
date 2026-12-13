@@ -1,7 +1,7 @@
 import { getSupabase } from './supabase'
 import type { NotificationSettings } from '@/types/activity'
 
-export const DEFAULT_SETTINGS: NotificationSettings = { members: true, checkIns: true, sharing: false, seenAt: null }
+export const DEFAULT_SETTINGS: NotificationSettings = { members: true, checkIns: true, sharing: false, places: true, seenAt: null }
 
 export async function getNotificationSettings(userId: string): Promise<NotificationSettings> {
   const { data, error } = await getSupabase().from('user_settings').select('*').eq('user_id', userId).maybeSingle()
@@ -11,6 +11,7 @@ export async function getNotificationSettings(userId: string): Promise<Notificat
     members: data.notify_members,
     checkIns: data.notify_check_ins,
     sharing: data.notify_sharing,
+    places: data.notify_places ?? true,
     seenAt: data.notifications_seen_at,
   }
 }
@@ -24,6 +25,7 @@ export async function saveNotificationSettings(userId: string, change: Partial<N
         ...(change.members !== undefined && { notify_members: change.members }),
         ...(change.checkIns !== undefined && { notify_check_ins: change.checkIns }),
         ...(change.sharing !== undefined && { notify_sharing: change.sharing }),
+        ...(change.places !== undefined && { notify_places: change.places }),
         ...(change.seenAt !== undefined && { notifications_seen_at: change.seenAt }),
       },
       { onConflict: 'user_id' },
@@ -32,7 +34,7 @@ export async function saveNotificationSettings(userId: string, change: Partial<N
 }
 
 // ---------------------------------------------------------------------------
-// Device notifications for SOS alerts (opt-in, per device). These are raised
+// Device notifications for SOS alerts, threads and arrivals (opt-in, per device). These are raised
 // by the running app, not by Web Push, so they only work while the browser
 // keeps ARACHNEX alive in the background. The UI says so.
 // ---------------------------------------------------------------------------

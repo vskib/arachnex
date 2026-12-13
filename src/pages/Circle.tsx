@@ -9,6 +9,7 @@ import { InvitePanel } from '@/components/circle/InvitePanel'
 import { JoinCodeForm } from '@/components/circle/JoinCodeForm'
 import { LeaveCircle } from '@/components/circle/LeaveCircle'
 import { MemberList } from '@/components/circle/MemberList'
+import { PlacesSection } from '@/components/place/PlacesSection'
 import { SharingControls } from '@/components/circle/SharingControls'
 import { useAuth } from '@/hooks/useAuth'
 import { useCircleMembers, useCreateCircle, useRenameCircle, useSelectedCircle } from '@/hooks/useCircle'
@@ -125,6 +126,16 @@ export default function Circle() {
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           {me && <SharingControls circleId={selected.id} circleName={selected.name} mode={me.sharing} />}
+          {me && members.data && (
+            <PlacesSection
+              key={selected.id}
+              circleId={selected.id}
+              circleName={selected.name}
+              members={members.data}
+              myUserId={user.id}
+              myRole={selected.myRole}
+            />
+          )}
           {members.isLoading && <p className="text-silver">Loading members…</p>}
           {members.isError && <Notice tone="error">Couldn’t load members. {describeError(members.error)}</Notice>}
           {members.data && (

@@ -20,6 +20,8 @@ export interface CircleMember {
   sharing: SharingMode
   /** When sharing was turned on (on) or paused (paused); null when off. */
   sharingChangedAt: string | null
+  /** Lets the circle know when they arrive at or leave its places. */
+  announcesPlaces: boolean
 }
 
 export interface InvitationPreview {

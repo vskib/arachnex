@@ -119,6 +119,14 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 - **Map attribution** was shown twice on desktop and hidden behind the bottom sheet on phones.
 - Three older access-rule tests only passed on the local shim, not on real Supabase.
 
+## Places (migration 0013)
+
+- Any member can save a place (name, spot, 100 to 1000 m; 20 per circle). Its creator, the owner or an admin can remove it. Both go in the activity feed, so nobody can quietly mark somewhere.
+- Being announced is each person's own switch per circle, off by default, and needs sharing on.
+- **No history, by design.** `place_alerts` has one row per person and circle; arrivals never go in `activity_logs`. Don't add them there.
+- The first location after switching on, resuming or adding a place only sets a starting point. Leaving needs 50 m of margin, vague fixes are ignored, and passing at over 30 km/h isn't an arrival.
+- Not included: address search (it would send what people type to another company), editing a place (remove and add it again), Web Push.
+
 ## Security hardening (migration 0012)
 
 - A wrong invitation code answers with a 404 the function sets itself (`response.status`) instead of a raised error, because raising would roll back the count of wrong guesses. Clients see no difference; SQL callers get `{code, message}` back.
@@ -166,6 +174,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 | `20261213000010_invitation_codes.sql` | A short code for every invitation, next to its link |
 | `20261213000011_safety_threads.sql` | Safety threads: table, access rule and functions |
 | `20261213000012_hardening.sql` | Limit on wrong invitation codes, old invitations refused after removal, limits that hold under parallel requests, no Realtime deletes, stricter profile photos |
+| `20261213000013_places.sql` | Places, arrival and departure alerts. Needs 0012 |
 
 ## Testing status
 
@@ -179,9 +188,11 @@ Verified on 2026-12-13 unless noted.
 | Browser run: production build with the production headers against local Supabase, two people (desktop and phone size) | ✅ 32 / 32 steps: sign-up, invitation, live join / location / move / pause, check-in, full SOS cycle, search, profile, photo, offline, account deletion, sign-out |
 | Separate accounts against the API and Realtime | ✅ Outsiders can't join channels or read any table; removed members stop receiving on an open channel; events can't be forged; photo folders are isolated |
 | Map with real OpenFreeMap tiles | ✅ Checked visually, desktop and mobile |
-| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009 to 0012 still need applying** |
+| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009 to 0013 were not yet applied when last checked** |
 | Migration 0011 on an in-memory Postgres with every earlier migration | ✅ Limits, who may do what, snapping, leaving, account deletion, run twice. The pgTAP suite has no thread tests yet |
 | Migration 0012: pgTAP on Postgres 16 + shim with all other suites, and over HTTP through PostgREST 13 on Supabase's Postgres 17 image | ✅ 297 / 297, races, 40 parallel guesses cut off at 10. Not run against Supabase's Storage or Realtime services |
+| Migration 0013: pgTAP on Postgres 16 + shim with all other suites | ✅ 341 / 341 |
+| Places in Chromium with a simulated server, phone and desktop size | ✅ Switch, map picker, saving, arrival message, place on the map. Not run against a real Supabase or a real phone |
 | Migration 0008 on an in-memory Postgres with the real profile policies | ✅ Own profile only, known borders only, safe to run twice |
 | Landing page and staying signed in, in Chromium with a simulated server | ✅ Three screen sizes, reduced motion, no signal, signal returning, rejected session. The 32-step run above was made before these changes and not repeated |
 | Vercel deployment | ⚠️ **Not done** |

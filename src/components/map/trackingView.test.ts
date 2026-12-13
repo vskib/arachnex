@@ -42,6 +42,7 @@ const presence = (over: Partial<MemberPresence>, sharing: 'on' | 'paused' | 'off
     joinedAt: '',
     sharing,
     sharingChangedAt: null,
+    announcesPlaces: false,
   },
   ...over,
 })

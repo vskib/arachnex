@@ -1,4 +1,5 @@
 import type { FeatureCollection, Polygon } from 'geojson'
+import type { Place } from '@/types/place'
 import type { MemberPresence } from '@/utils/presence'
 import { ownAvatarUrl } from '@/utils/avatarUrl'
 import { formatRelativeTime, initials } from '@/utils/formatting'
@@ -80,6 +81,25 @@ export function updateMarkerElement(el: HTMLButtonElement, p: MemberPresence, se
   } else if (!url) {
     face.textContent = initials(p.member.displayName)
     delete face.dataset.src
+  }
+}
+
+/** A saved place's name. textContent only, like the markers. */
+export function createPlaceLabel(name: string): HTMLElement {
+  const el = document.createElement('div')
+  el.className = 'ax-place'
+  el.textContent = name
+  return el
+}
+
+export function placeFeatures(places: Place[]): FeatureCollection<Polygon> {
+  return {
+    type: 'FeatureCollection',
+    features: places.map((p) => ({
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'Polygon', coordinates: [circleRing(p.longitude, p.latitude, p.radiusM)] },
+    })),
   }
 }
 

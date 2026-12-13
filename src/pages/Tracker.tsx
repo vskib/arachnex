@@ -12,9 +12,11 @@ import { useCircleMembers, useMySharing, useSelectedCircle } from '@/hooks/useCi
 import { useOpenAlerts } from '@/hooks/useAlerts'
 import { useIsWide } from '@/hooks/useIsDesktop'
 import { useCircleLocations, useNow } from '@/hooks/useLocation'
+import { usePlaces } from '@/hooks/usePlaces'
 import { useCircleRealtime } from '@/hooks/useRealtime'
 import { describeError } from '@/services/errors'
 import { useMapStore } from '@/stores/mapStore'
+import type { Place } from '@/types/place'
 import { useTrackingStore } from '@/stores/trackingStore'
 import { buildPresence, deviceLocation, sortPresence, type MemberPresence } from '@/utils/presence'
 
@@ -22,6 +24,8 @@ import { buildPresence, deviceLocation, sortPresence, type MemberPresence } from
 // controls sit top-right, and on smaller screens the bottom sheet covers the bottom.
 const WIDE_FIT = { top: 130, right: 120, bottom: 70, left: 70 }
 const SHEET_FIT = { top: 150, right: 80, bottom: 200, left: 50 }
+
+const NO_PLACES: Place[] = []
 
 function NoCircle() {
   return (
@@ -54,6 +58,7 @@ export default function Tracker() {
   const { selected: circle, isLoading: circlesLoading, error: circlesError } = useSelectedCircle()
   const members = useCircleMembers(circle?.id)
   const locations = useCircleLocations(circle?.id)
+  const { data: places = NO_PLACES } = usePlaces(circle?.id)
   const realtime = useCircleRealtime(circle?.id)
   const mySharing = useMySharing()
   const lastFix = useTrackingStore((s) => s.lastFix)
@@ -132,6 +137,7 @@ export default function Tracker() {
         <MapView
           ref={mapRef}
           presences={presences}
+          places={places}
           selectedUserId={selectedUserId}
           onSelect={onSelect}
           now={now}

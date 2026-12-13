@@ -73,7 +73,7 @@ export function NotificationCenter() {
                 return (
                   <li key={e.id}>
                     <Link
-                      to={e.type.startsWith('sos_') ? '/sos' : '/activity'}
+                      to={e.type.startsWith('sos_') ? '/sos' : e.type.startsWith('place_') ? '/circle' : '/activity'}
                       onClick={() => {
                         selectCircle(e.circleId)
                         setOpen(false)

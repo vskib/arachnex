@@ -1,10 +1,13 @@
 import type { ActivityEventType, SosStatus } from './database'
 
+/** Not stored as activity: see PlaceAlert. Shown next to it under the bell. */
+export type PlaceEventType = 'place_arrived' | 'place_left'
+
 export interface ActivityEntry {
   id: string
   circleId: string
   actorId: string | null
-  type: ActivityEventType
+  type: ActivityEventType | PlaceEventType
   metadata: Record<string, unknown>
   createdAt: string
 }
@@ -47,6 +50,8 @@ export interface NotificationSettings {
   members: boolean
   checkIns: boolean
   sharing: boolean
+  /** People arriving at or leaving places, and changes to those. */
+  places: boolean
   /** Entries up to this server time have been seen. */
   seenAt: string | null
 }

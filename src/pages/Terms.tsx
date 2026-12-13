@@ -40,7 +40,7 @@ const SECTIONS: LegalSection[] = [
         <ul>
           <li>turn on sharing on someone’s phone without their knowledge, or pressure them into it;</li>
           <li>sign in to someone else’s account, or make one in their name;</li>
-          <li>force anyone to share a location, check in or tie a safety thread, or punish them for being late;</li>
+          <li>force anyone to share a location, announce their arrivals, check in or tie a safety thread, or punish them for being late;</li>
           <li>use ARACHNEX to stalk, harass, threaten or control anyone;</li>
           <li>pass on a member’s location, photo or check-ins outside the circle without their permission.</li>
         </ul>

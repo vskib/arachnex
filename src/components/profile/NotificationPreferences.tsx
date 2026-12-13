@@ -37,9 +37,10 @@ export function NotificationPreferences() {
         <div className="mt-2 divide-y divide-line border-y border-line">
           <Toggle label="People joining or leaving" checked={s.members} disabled={busy} onChange={(members) => save.mutate({ members })} />
           <Toggle label="Check-ins and safety threads" checked={s.checkIns} disabled={busy} onChange={(checkIns) => save.mutate({ checkIns })} />
+          <Toggle label="People arriving at or leaving places" checked={s.places} disabled={busy} onChange={(places) => save.mutate({ places })} />
           <Toggle label="Location sharing changes" checked={s.sharing} disabled={busy} onChange={(sharing) => save.mutate({ sharing })} />
           <Toggle
-            label="Show SOS alerts and snapped threads as notifications on this device"
+            label="Show SOS alerts, snapped threads and arrivals as notifications on this device"
             hint={DEVICE_HINT[device]}
             checked={device === 'on'}
             disabled={device === 'blocked' || device === 'unsupported'}
