@@ -63,9 +63,9 @@ select is(
   '524288 image/jpeg', 'the avatars bucket limits size and type');
 select tests.as_user(:eva);
 select lives_ok(
-  format($$ insert into storage.objects (bucket_id, name) values ('avatars', %L || '/a.jpg') $$, :eva), 'you can upload to your own folder');
+  format($$ insert into storage.objects (bucket_id, name) values ('avatars', %L || '/00000000-0000-4000-8000-00000000000a.jpg') $$, :eva), 'you can upload to your own folder');
 select throws_ok(
-  format($$ insert into storage.objects (bucket_id, name) values ('avatars', %L || '/a.jpg') $$, :fay),
+  format($$ insert into storage.objects (bucket_id, name) values ('avatars', %L || '/00000000-0000-4000-8000-00000000000a.jpg') $$, :fay),
   '42501', null, 'you cannot upload to someone else''s folder');
 reset role;
 select tests.as_user(:fay);

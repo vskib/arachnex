@@ -18,6 +18,11 @@ describe('getSupabase', () => {
     expect(() => getSupabase()).toThrow(/service-role/)
   })
 
+  it('refuses a new-style secret key too', async () => {
+    const { getSupabase } = await load('sb_secret_abc123')
+    expect(() => getSupabase()).toThrow(/secret key/)
+  })
+
   it('accepts an anon key', async () => {
     const { getSupabase, isSupabaseConfigured } = await load(jwt('anon'))
     expect(isSupabaseConfigured).toBe(true)

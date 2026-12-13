@@ -2,14 +2,28 @@
 import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { isSecretKey } from './src/utils/secretKey.ts'
+
+/** Every VITE_* value ends up in the public bundle, so stop before a secret does. */
+const refuseSecrets: Plugin = {
+  name: 'arx-refuse-secrets',
+  configResolved({ env }) {
+    for (const [name, value] of Object.entries(env)) {
+      if (typeof value === 'string' && isSecretKey(value)) {
+        throw new Error(`${name} holds a secret key, which would be published to everyone. Use the anon / publishable key.`)
+      }
+    }
+  },
+}
 
 export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   plugins: [
+    refuseSecrets,
     react(),
     tailwindcss(),
     VitePWA({

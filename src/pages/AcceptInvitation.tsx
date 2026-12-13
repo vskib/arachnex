@@ -57,6 +57,9 @@ export default function AcceptInvitation() {
     enabled: Boolean(token),
     retry: false,
     staleTime: 0,
+    // Asking again about a wrong code would use up the few wrong guesses allowed.
+    refetchOnWindowFocus: (q) => errorCode(q.state.error) !== 'AX404',
+    refetchOnReconnect: (q) => errorCode(q.state.error) !== 'AX404',
   })
 
   // A link that is invalid for good shouldn't linger in pending storage.

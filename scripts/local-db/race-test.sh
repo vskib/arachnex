@@ -49,6 +49,18 @@ check() { if [ "$1" = "ok" ]; then echo "ok - $2"; else echo "not ok - $2"; fail
 [ "$MEMBERS" = "1" ] && r=ok || r=bad; check $r "exactly one racer became a member"
 [ "$USES" = "1/exhausted" ] && r=ok || r=bad; check $r "invitation counted one use ($USES)"
 
-"${PSQL[@]}" -c "delete from public.circles where id = '$CIRCLE'; delete from auth.users where id in ('$OLGA','$RACER_A','$RACER_B');" >/dev/null
+# The owned-circle limit: Olga fills 9 of her 10, then two sessions
+# try to take the last one at the same time.
+"${PSQL[@]}" -c "$(as_user $OLGA) do \$\$ begin for i in 1..8 loop perform public.create_circle('Race spare ' || i); end loop; end \$\$;" >/dev/null
+( "${PSQL[@]}" -c "begin; $(as_user $OLGA) select public.create_circle('Race spare a'); select pg_sleep(2); commit;" >/dev/null 2>&1 ) &
+sleep 0.5
+set +e
+"${PSQL[@]}" -c "begin; $(as_user $OLGA) select public.create_circle('Race spare b'); commit;" >/tmp/arx_race_c.out 2>&1
+set -e
+wait
+OWNED=$("${PSQL[@]}" -c "select count(*) from public.circle_members where user_id = '$OLGA' and role = 'owner' and status = 'active';")
+[ "$OWNED" = "10" ] && grep -q "maximum number of circles" /tmp/arx_race_c.out && r=ok || r=bad; check $r "parallel requests can't exceed the owned-circle limit ($OWNED)"
+
+"${PSQL[@]}" -c "delete from public.circles where id = '$CIRCLE' or name like 'Race spare %'; delete from auth.users where id in ('$OLGA','$RACER_A','$RACER_B');" >/dev/null
 rm -f /tmp/arx_race_*.out /tmp/arx_race_*.code
 exit $fail

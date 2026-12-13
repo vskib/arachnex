@@ -1,5 +1,6 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
+import { isSecretKey } from '@/utils/secretKey'
 
 /**
  * The only Supabase credentials the browser ever sees are the project URL
@@ -11,18 +12,12 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
 export const isSupabaseConfigured = Boolean(url && anonKey)
 
-/** Guard against a service-role key being pasted into the frontend by mistake. */
-function assertNotServiceRole(key: string) {
-  try {
-    const payload = JSON.parse(atob(key.split('.')[1] ?? '')) as { role?: string }
-    if (payload.role === 'service_role') {
-      throw new Error(
-        'VITE_SUPABASE_ANON_KEY contains a service-role key. Never ship it to the browser; use the anon key.',
-      )
-    }
-  } catch (err) {
-    // New-style publishable keys (sb_publishable_...) are not JWTs; only rethrow our own error.
-    if (err instanceof Error && err.message.includes('service-role')) throw err
+/** The build already refuses these; this covers a bundle built some other way. */
+function assertNotSecret(key: string) {
+  if (isSecretKey(key)) {
+    throw new Error(
+      'VITE_SUPABASE_ANON_KEY contains a service-role or secret key. Never ship it to the browser; use the anon key.',
+    )
   }
 }
 
@@ -60,7 +55,7 @@ export function getSupabase(): SupabaseClient<Database> {
     throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local.')
   }
   if (!client) {
-    assertNotServiceRole(anonKey)
+    assertNotSecret(anonKey)
     client = createClient<Database>(url, anonKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl, storageKey },
     })

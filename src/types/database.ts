@@ -64,6 +64,8 @@ export type CircleMemberRow = {
   role: CircleRole
   status: MemberStatus
   joined_at: string
+  /** Set while status is 'removed'; older invitations are refused. */
+  removed_at: string | null
 }
 
 export type CircleInvitationRow = {

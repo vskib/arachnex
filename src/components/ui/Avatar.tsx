@@ -1,3 +1,4 @@
+import { ownAvatarUrl } from '@/utils/avatarUrl'
 import { initials } from '@/utils/formatting'
 import { FACE_RADIUS, frameShapes, toFrameId, type FrameId } from './avatarFrames'
 
@@ -49,7 +50,8 @@ export function Avatar({ name, url, size = 36, frame }: AvatarProps) {
 function Face({ name, url, size, ring = false }: { name: string; url?: string | null; size: number; ring?: boolean }) {
   const style = { width: size, height: size }
   const border = ring ? 'ring-1 ring-line-strong' : ''
-  if (url) return <img src={url} alt="" style={style} className={`shrink-0 rounded-full object-cover ${border}`} />
+  const src = ownAvatarUrl(url)
+  if (src) return <img src={src} alt="" style={style} className={`shrink-0 rounded-full object-cover ${border}`} />
   return (
     <span
       style={{ ...style, fontSize: size * 0.38 }}

@@ -26,7 +26,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 | Creator deletion | `circles.created_by` is nullable, `on delete set null` | Deleting one account must not delete a circle for everyone |
 | Sharing states | `location_shares.paused_at` added: on = enabled; paused = disabled with `paused_at` set (location kept but hidden); off = disabled, location deleted | Pause and Stop need to mean different things |
 | Owner leaving | Blocked while others are in the circle; as the last member, leaving deletes the circle after confirmation | There's no ownership transfer yet |
-| Rejoining | Allowed with a new invitation; comes back as a plain member with sharing **off** | Consent never carries over |
+| Rejoining | Someone who was removed needs an invitation made after that; someone who left can reuse an open one. Comes back as a plain member with sharing **off** | Consent never carries over |
 | Leaving or removal | Turns sharing off, deletes the stored location, and cancels that person's open invitations | No access or links left behind |
 | Error contract | SQL functions raise `AX4xx` codes; `services/errors.ts` turns them into plain messages | One stable place for wording |
 | Limits | 10 owned circles per user, 50 members per circle, 20 open invitations per circle (`private.limits`) | A small private app; one place to change them |
@@ -55,7 +55,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 - Layout: the tracker's side panel needs 1024 px; below that members are in the bottom sheet. Checked at 320, 390, 768, 1280 and 1920 px wide, and phone landscape
 - Staying signed in: an expired token that can't be renewed for lack of signal no longer shows the login page. The saved session is used until the server renews or rejects it. Sign-out applies to the current device only
 - Profile page: shows the real profile and email; sign-out
-- Setup screen when Supabase env vars are missing; refuses to start with a service-role key
+- Setup screen when Supabase env vars are missing; refuses to build or start with a service-role or `sb_secret_` key
 - Database migrations: extensions, all 8 tables with CHECKs, FKs, partial unique indexes and `updated_at` triggers; profile created automatically at signup
 - RLS on every table plus `realtime.messages` channel policies; table privileges trimmed
 
@@ -119,6 +119,13 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 - **Map attribution** was shown twice on desktop and hidden behind the bottom sheet on phones.
 - Three older access-rule tests only passed on the local shim, not on real Supabase.
 
+## Security hardening (migration 0012)
+
+- A wrong invitation code answers with a 404 the function sets itself (`response.status`) instead of a raised error, because raising would roll back the count of wrong guesses. Clients see no difference; SQL callers get `{code, message}` back.
+- Profile photos must be `{user id}/{uuid}.jpg` in our own bucket, at most 10 files each. The app also refuses to load a photo from any other host.
+- **Not checked:** that an uploaded file really is a JPEG. Supabase goes by the declared type. The app re-encodes photos, but someone calling the API directly could store up to 10 other files of 512 KB, served as `image/jpeg`. Checking contents would need an Edge Function.
+- **SOS is deliberately not rate limited.** Only one can be open per person and circle.
+
 ## Not implemented
 
 - **Web Push** (optional in the spec). People see an SOS only while ARACHNEX is open or still running in the background.
@@ -158,6 +165,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 | `20261213000009_backfill_profiles.sql` | Creates the missing profile for accounts that signed up before the signup trigger existed |
 | `20261213000010_invitation_codes.sql` | A short code for every invitation, next to its link |
 | `20261213000011_safety_threads.sql` | Safety threads: table, access rule and functions |
+| `20261213000012_hardening.sql` | Limit on wrong invitation codes, old invitations refused after removal, limits that hold under parallel requests, no Realtime deletes, stricter profile photos |
 
 ## Testing status
 
@@ -171,8 +179,9 @@ Verified on 2026-12-13 unless noted.
 | Browser run: production build with the production headers against local Supabase, two people (desktop and phone size) | ✅ 32 / 32 steps: sign-up, invitation, live join / location / move / pause, check-in, full SOS cycle, search, profile, photo, offline, account deletion, sign-out |
 | Separate accounts against the API and Realtime | ✅ Outsiders can't join channels or read any table; removed members stop receiving on an open channel; events can't be forged; photo folders are isolated |
 | Map with real OpenFreeMap tiles | ✅ Checked visually, desktop and mobile |
-| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009, 0010 and 0011 still need applying** |
+| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009 to 0012 still need applying** |
 | Migration 0011 on an in-memory Postgres with every earlier migration | ✅ Limits, who may do what, snapping, leaving, account deletion, run twice. The pgTAP suite has no thread tests yet |
+| Migration 0012: pgTAP on Postgres 16 + shim with all other suites, and over HTTP through PostgREST 13 on Supabase's Postgres 17 image | ✅ 297 / 297, races, 40 parallel guesses cut off at 10. Not run against Supabase's Storage or Realtime services |
 | Migration 0008 on an in-memory Postgres with the real profile policies | ✅ Own profile only, known borders only, safe to run twice |
 | Landing page and staying signed in, in Chromium with a simulated server | ✅ Three screen sizes, reduced motion, no signal, signal returning, rejected session. The 32-step run above was made before these changes and not repeated |
 | Vercel deployment | ⚠️ **Not done** |

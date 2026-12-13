@@ -1,5 +1,6 @@
 import type { FeatureCollection, Polygon } from 'geojson'
 import type { MemberPresence } from '@/utils/presence'
+import { ownAvatarUrl } from '@/utils/avatarUrl'
 import { formatRelativeTime, initials } from '@/utils/formatting'
 import { circleRing } from '@/utils/geo'
 import { frameShapes, toFrameId, type FrameId } from '@/components/ui/avatarFrames'
@@ -66,7 +67,7 @@ export function updateMarkerElement(el: HTMLButtonElement, p: MemberPresence, se
   // During an SOS nothing competes with the alert, least of all a red border.
   drawFrame(el, p.sos ? 'plain' : toFrameId(p.member.avatarFrame))
   const face = el.querySelector<HTMLElement>('.ax-marker__face')!
-  const url = p.member.avatarUrl
+  const url = ownAvatarUrl(p.member.avatarUrl)
   const current = face.dataset.src ?? ''
   if (url && current !== url) {
     face.textContent = ''

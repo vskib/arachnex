@@ -131,7 +131,7 @@ select is(
   '{"circle_name":"Family","inviter_display_name":"Olga","inviter_username":"olga","member_count":3,"already_member":false}'::jsonb,
   'preview shows circle name, inviter and size');
 select throws_ok($$ select public.preview_invitation('not-a-token') $$, 'AX404', null, 'malformed token is not found');
-select throws_ok(format($$ select public.preview_invitation(%L) $$, repeat('Z', 43)), 'AX404', null, 'well-formed unknown token is not found');
+select is(public.preview_invitation(repeat('Z', 43)) ->> 'code', 'AX404', 'well-formed unknown token is not found');
 select is_empty(format($$ select 1 from public.circles where id = %L $$, :'family'), 'previewing does not grant access to the circle');
 reset role;
 
@@ -161,7 +161,7 @@ select is(
 select tests.as_user(:nina);
 select throws_ok(format($$ select public.accept_invitation(%L) $$, :'tok1'), 'AX412', null, 'a used single-use invitation is rejected');
 select throws_ok(format($$ select public.preview_invitation(%L) $$, :'tok1'), 'AX412', null, 'preview of a used invitation is rejected');
-select throws_ok(format($$ select public.accept_invitation(%L) $$, repeat('Q', 43)), 'AX404', null, 'unknown token cannot be accepted');
+select is(public.accept_invitation(repeat('Q', 43)) ->> 'code', 'AX404', 'unknown token cannot be accepted');
 reset role;
 
 -- multi-use: 2 uses
@@ -195,7 +195,7 @@ select throws_ok($$ select code_hash from public.circle_invitations $$, '42501',
 reset role;
 select tests.as_user(:oscar);
 select is(public.preview_invitation(:'code') ->> 'circle_name', 'Family', 'a code previews the invitation');
-select throws_ok($$ select public.accept_invitation('00000000') $$, 'AX404', null, 'an unknown code is not found');
+select is(public.accept_invitation('00000000') ->> 'code', 'AX404', 'an unknown code is not found');
 reset role;
 select id as code_inv_id from public.circle_invitations where code_hash = extensions.digest(:'code', 'sha256') \gset
 select tests.as_user(:olga);

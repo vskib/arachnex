@@ -30,10 +30,11 @@ Without `.env.local`, the app shows a setup screen instead of crashing.
    - **CLI:** `npx supabase init`, then `npx supabase link --project-ref <ref>`, then `npx supabase db push`; or
    - **SQL editor:** paste and run each file in `supabase/migrations/`, one at a time, in filename order.
 4. *Authentication → URL Configuration*: set the Site URL to your app's address (`http://localhost:5173` in development) and add `<address>/login` and `<address>/reset-password` to the redirect URLs, so the app's address is right in emails. Under *Authentication → Emails → Confirm sign up*, paste `supabase/templates/confirm-signup.html`: sign-up asks for the code it contains, which Supabase's default email doesn't show. Under *Reset password*, paste `supabase/templates/reset-password.html`.
-5. *Realtime → Settings*: turn **off** "Allow public access". The app only uses private channels.
-6. *Integrations → Cron*: enable **pg_cron** (see [Location retention](#location-retention)).
+5. *Authentication → Sign In / Providers → Email*: keep **Confirm email** on, set the minimum password length to **10** (the app's own check can be bypassed by calling the API directly) and the email code to 8 digits with an expiry of 10 to 60 minutes. Turn on leaked password protection if your plan has it. Under *Authentication → Rate Limits*, keep the limits on sign-ins, code checks and emails. Bot protection (*Attack Protection → CAPTCHA*) needs a widget the app doesn't have yet: turning it on now would block every sign-in.
+6. *Realtime → Settings*: turn **off** "Allow public access". The app only uses private channels.
+7. *Integrations → Cron*: enable **pg_cron** (see [Location retention](#location-retention)).
 
-Never put the **service-role** key in any `VITE_*` variable. The client refuses to start if it detects one.
+Never put the **service-role** key in any `VITE_*` variable. The build stops if it finds one (old `service_role` or new `sb_secret_` keys), and so does the app.
 
 ## Scripts
 
@@ -55,7 +56,8 @@ Never put the **service-role** key in any `VITE_*` variable. The client refuses 
 - **Reads** are protected by Row Level Security. Policies use helpers in a `private` schema, which the Supabase API doesn't expose, so they can't be called directly to probe membership.
 - **Writes** go through `SECURITY DEFINER` Postgres functions (`create_circle`, `create_invitation`, `accept_invitation`, `set_location_sharing`, …), which take the caller from `auth.uid()` and validate membership, role and consent in one transaction. The only direct client writes are your own profile fields and a circle's name/description (owner/admin).
 - **Table privileges fail closed:** `anon` has no access to any table; `authenticated` only has the specific grants each feature needs.
-- **Realtime** uses private channels `circle:{id}:locations|activity|alerts`. Joining is authorized by RLS on `realtime.messages`, and they carry Postgres Changes, which Supabase checks against each table's RLS for every subscriber. Polling runs behind it as a safety net (every 20 s for SOS alerts).
+- **Invitation codes** can't be guessed at speed: after 10 wrong ones a person has to wait 15 minutes. Someone who was removed needs an invitation made after that.
+- **Realtime** uses private channels `circle:{id}:locations|activity|alerts`. Joining is authorized by RLS on `realtime.messages`, and they carry Postgres Changes, which Supabase checks against each table's RLS for every subscriber. It can't check deletes, so those aren't published (don't turn them on in the publication). Polling runs behind it as a safety net (every 20 s for SOS alerts).
 - **SOS alerts** carry the sender's location only if they share with that circle, and the location is erased when the alert closes. An SOS that can't be sent fails visibly; it is never queued and sent later.
 - **Locations** are kept as the latest point per user per circle (no history). They are visible only while the viewer and owner are both active members, the owner's sharing for that circle is on, and the point is under 24 hours old. After 5 minutes the UI labels a point "Last seen" instead of live.
 - **The service worker** caches only the static app shell. API responses (locations, circles, alerts) are never cached, and sign-out clears all in-memory and cached private data.
