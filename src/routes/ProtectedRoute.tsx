@@ -1,0 +1,41 @@
+import { Navigate, Outlet, useLocation } from 'react-router'
+import { useAuth } from '@/hooks/useAuth'
+import { LoadingScreen } from '@/components/brand/LoadingScreen'
+import { safeRedirect } from '@/utils/validation'
+import { parseTokenFromHash, readPendingInvite, savePendingInvite } from '@/services/invitation'
+
+export interface RedirectState {
+  /** Where to return after sign-in, including any #hash (invitation tokens). */
+  from?: string
+}
+
+/** Only signed-in users pass. Others go to /login and come back afterwards. */
+export function ProtectedRoute() {
+  const { status } = useAuth()
+  const location = useLocation()
+
+  if (status === 'loading') return <LoadingScreen />
+  if (status === 'signed_out') {
+    // Keep an invitation through sign-up and email confirmation, which may
+    // finish in another tab where this URL's #token is no longer present.
+    const token = location.pathname === '/invite' ? parseTokenFromHash(location.hash) : null
+    if (token) savePendingInvite(token)
+    const from = location.pathname + location.search + location.hash
+    return <Navigate to="/login" replace state={{ from } satisfies RedirectState} />
+  }
+  return <Outlet />
+}
+
+/** Sign-in pages: a signed-in user is sent on to where they were going. */
+export function GuestRoute() {
+  const { status } = useAuth()
+  const location = useLocation()
+  const from = (location.state as RedirectState | null)?.from
+
+  if (status === 'loading') return <LoadingScreen />
+  if (status === 'signed_in') {
+    const target = from ? safeRedirect(from) : readPendingInvite() ? '/invite' : '/'
+    return <Navigate to={target} replace />
+  }
+  return <Outlet />
+}

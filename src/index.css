@@ -1,0 +1,215 @@
+@import 'tailwindcss';
+@import './styles/tokens.css';
+@import '@fontsource-variable/saira/wdth.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--color-abyss);
+    color: var(--color-white);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-stretch: 87.5%;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(25 200 229 / 0.3);
+  }
+}
+
+@layer utilities {
+  .wordmark {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Adds the notch inset on top of whatever padding the element has. */
+  .safe-top {
+    margin-top: env(safe-area-inset-top);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes ax-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Map markers (MapLibre DOM markers)
+ * live   cyan ring with one slow pulse   stale  dashed silver ring, dimmed
+ * sos    red ring, whatever the freshness
+ * me     signal-blue ring                selected  thicker ring + raised
+ * ------------------------------------------------------------------------- */
+@layer components {
+  .ax-marker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 52px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .ax-marker__face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: var(--color-panel);
+    color: var(--color-cyan);
+    font: 600 13px/1 var(--font-sans);
+    box-shadow: 0 0 0 2px var(--color-abyss), 0 0 0 4px var(--color-cyan);
+    transition: transform 150ms var(--ease-out-quart);
+  }
+  .ax-marker__face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ax-marker__tail {
+    width: 2px;
+    height: 8px;
+    margin-top: -2px;
+    background: var(--color-cyan);
+  }
+  .ax-marker[data-state='live']::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 3px;
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    border: 2px solid var(--color-cyan);
+    animation: ax-ping 2.8s var(--ease-out-quart) infinite;
+    pointer-events: none;
+  }
+  .ax-marker[data-me='true'] .ax-marker__face {
+    box-shadow: 0 0 0 2px var(--color-abyss), 0 0 0 4px var(--color-signal);
+    color: var(--color-white);
+  }
+  .ax-marker[data-me='true'] .ax-marker__tail,
+  .ax-marker[data-me='true']::before {
+    background-color: var(--color-signal);
+    border-color: var(--color-signal);
+  }
+  .ax-marker[data-me='true']::before {
+    background: none;
+  }
+  .ax-marker[data-state='stale'] .ax-marker__face {
+    color: var(--color-silver);
+    opacity: 0.8;
+    box-shadow: 0 0 0 2px var(--color-abyss), 0 0 0 4px rgb(158 175 191 / 0.55);
+    filter: grayscale(1);
+  }
+  .ax-marker[data-state='stale'] .ax-marker__tail {
+    background: var(--color-silver);
+  }
+  .ax-marker[data-sos='true'] .ax-marker__face {
+    color: var(--color-white);
+    opacity: 1;
+    filter: none;
+    box-shadow: 0 0 0 2px var(--color-abyss), 0 0 0 5px var(--color-alert);
+  }
+  .ax-marker[data-sos='true'] .ax-marker__tail {
+    background: var(--color-alert);
+  }
+  .ax-marker[data-sos='true']::before {
+    border-color: var(--color-alert);
+  }
+  .ax-marker[data-selected='true'] .ax-marker__face {
+    transform: translateY(-3px) scale(1.08);
+    box-shadow: 0 0 0 2px var(--color-abyss), 0 0 0 5px var(--color-white);
+  }
+  .ax-marker[data-sos='true'][data-selected='true'] .ax-marker__face {
+    box-shadow: 0 0 0 2px var(--color-abyss), 0 0 0 5px var(--color-alert), 0 0 0 7px var(--color-white);
+  }
+  .ax-marker:focus-visible {
+    outline: none;
+  }
+  .ax-marker:focus-visible .ax-marker__face {
+    box-shadow: 0 0 0 2px var(--color-abyss), 0 0 0 5px var(--color-white);
+  }
+
+  /* MapLibre attribution, restyled to the palette */
+  .maplibregl-ctrl-attrib {
+    background: rgb(7 17 31 / 0.8) !important;
+    color: var(--color-silver) !important;
+  }
+  .maplibregl-ctrl-attrib a {
+    color: var(--color-silver) !important;
+  }
+  .maplibregl-ctrl-attrib-button {
+    filter: invert(1) opacity(0.7);
+  }
+  /* Keep the attribution visible above the collapsed bottom sheet (9.5rem). */
+  @media (max-width: 767px) {
+    .maplibregl-ctrl-bottom-right {
+      bottom: 9.5rem !important;
+    }
+  }
+}
+
+@keyframes ax-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}

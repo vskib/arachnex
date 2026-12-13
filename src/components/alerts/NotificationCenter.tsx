@@ -1,0 +1,110 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { Bell } from 'lucide-react'
+import { describeActivity } from '@/components/activity/describeActivity'
+import { useAuth } from '@/hooks/useAuth'
+import { useNotifications, useSaveNotificationSettings } from '@/hooks/useActivity'
+import { useMyCircles } from '@/hooks/useCircle'
+import { useNow } from '@/hooks/useLocation'
+import { usePopover } from '@/hooks/usePopover'
+import { describeError } from '@/services/errors'
+import { useCircleStore } from '@/stores/circleStore'
+import { formatRelativeTime } from '@/utils/formatting'
+
+/** Bell with an unread count; opening it marks everything as seen. */
+export function NotificationCenter() {
+  const { user } = useAuth()
+  const { items, isUnread, unread, isError, error, isLoading } = useNotifications()
+  const { data: circles } = useMyCircles()
+  const save = useSaveNotificationSettings()
+  const selectCircle = useCircleStore((s) => s.selectCircle)
+  const { open, setOpen, ref } = usePopover<HTMLDivElement>()
+  const now = useNow(30_000)
+  // Keep the "new" dots visible while the panel that cleared them is open.
+  const [newIds, setNewIds] = useState<Set<string>>(new Set())
+
+  const toggle = () => {
+    if (!open) {
+      setNewIds(new Set(items.filter((i) => isUnread(i.createdAt)).map((i) => i.id)))
+      // Use the server's own time, so a wrong device clock can't hide anything.
+      if (unread > 0 && items[0]) save.mutate({ seenAt: items[0].createdAt })
+    }
+    setOpen(!open)
+  }
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        aria-label={unread > 0 ? `Notifications, ${unread} new` : 'Notifications'}
+        className="relative grid size-11 place-items-center rounded-ctl text-silver hover:bg-panel hover:text-white"
+      >
+        <Bell className="size-5" aria-hidden="true" />
+        {unread > 0 && (
+          <span className="absolute top-1 right-1 min-w-4.5 rounded-full bg-cyan px-1 text-center text-[0.6875rem] leading-4.5 font-semibold text-abyss">
+            {unread > 9 ? '9+' : unread}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <section
+          aria-label="Notifications"
+          className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+3.5rem)] z-50 flex max-h-[70dvh] flex-col rounded-panel border border-line-strong bg-deep shadow-xl md:absolute md:inset-x-auto md:top-12 md:right-0 md:w-96"
+        >
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <h2 className="font-sans text-base font-semibold">Notifications</h2>
+            <Link to="/profile#notifications" onClick={() => setOpen(false)} className="text-sm text-cyan hover:underline">
+              Settings
+            </Link>
+          </div>
+          <div className="overflow-y-auto">
+            {isLoading && <p className="p-4 text-sm text-silver">Loading…</p>}
+            {isError && <p className="p-4 text-sm text-silver">Couldn’t load notifications. {describeError(error)}</p>}
+            {!isLoading && !isError && items.length === 0 && (
+              <p className="p-4 text-sm text-silver">Nothing new in the last 7 days.</p>
+            )}
+            <ul className="divide-y divide-line">
+              {items.map((e) => {
+                const view = describeActivity(e, user?.id)
+                const Icon = view.icon
+                return (
+                  <li key={e.id}>
+                    <Link
+                      to={e.type.startsWith('sos_') ? '/sos' : '/activity'}
+                      onClick={() => {
+                        selectCircle(e.circleId)
+                        setOpen(false)
+                      }}
+                      className="flex gap-3 px-4 py-3 hover:bg-panel/60"
+                    >
+                      <Icon
+                        className={`mt-0.5 size-4 shrink-0 ${view.tone === 'alert' ? 'text-alert' : 'text-cyan'}`}
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 flex-1 text-sm">
+                        <span className="block break-words">{view.text}</span>
+                        {view.note && <span className="block break-words text-silver">“{view.note}”</span>}
+                        <span className="block text-xs text-silver">
+                          {circles?.find((c) => c.id === e.circleId)?.name ?? 'Circle'} ·{' '}
+                          {formatRelativeTime(e.createdAt, now)}
+                        </span>
+                      </span>
+                      {newIds.has(e.id) && (
+                        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-cyan">
+                          <span className="sr-only">New</span>
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,155 @@
+# ARACHNEX — implementation status
+
+_Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and the migrations have not been applied to the hosted Supabase project._
+
+## Decisions taken
+
+| Decision | Choice | Why |
+|---|---|---|
+| Server-side logic | Postgres `SECURITY DEFINER` functions over RPC; no Edge Functions are needed: `delete_account()` deletes the auth user from SQL | Atomic transactions, one place to validate, no extra runtime |
+| Authorization helpers | `private` schema | Not exposed through the Supabase API, so can't be used to probe membership |
+| Client writes | Only own profile (username, display name, avatar) and circle name/description (owner/admin) | Everything else is function-only, so it's easy to audit |
+| Realtime | Private channels `circle:{id}:locations` (joining authorized by RLS on `realtime.messages`), carrying **Postgres Changes** for `member_locations` and `location_shares` | Changed in Phase 3 from Broadcast: Postgres Changes re-checks each row against RLS for every subscriber, so someone who leaves or stops sharing stops receiving immediately, not on their next reconnect. The scale cost doesn't matter for small groups |
+| Location retention | 24 hours (`private.location_retention()`) | User did not choose; recommended default. One-line change |
+| Stale threshold (UI) | 5 minutes (`STALE_AFTER_MS`) | After this a marker reads "Last seen …" rather than live |
+| Invitation links | `/invite#<token>` | Token in the URL fragment never reaches server logs |
+| Map tiles | OpenFreeMap `styles/dark`, recoloured to the ARACHNEX palette at load (`applyArachnexTheme`) | Free and keyless; override with `VITE_MAP_STYLE_URL` |
+| Location writes | `submit_location()` only; owner from `auth.uid()`; written only to circles that are sharing; never older over newer; ≤1 accepted write per user per 5 s (serialized with an advisory lock) | Integrity and abuse limits on the server, whatever the client does |
+| Sending policy | First fix immediately; then on movement ≥ max(15 m, ½ × accuracy) but not more than every 10 s; a 60 s keep-alive asks for a **fresh** fix | Fewer writes; GPS jitter doesn't cause traffic; never re-sends old data |
+| Offline | Keep only the latest fix and send it on reconnect; nothing is replayed | No backlog, and no history is created |
+| Background | Status says "Background updates limited" when the app is hidden; fetches a fresh fix on return | PWAs can't promise background GPS; the UI says so |
+| Live vs last seen | Judged on the **server receipt time**, with a 5-minute threshold | A wrong device clock can't make someone look live |
+| Own marker | Your device's latest fix, shown only while you share with that circle | "You are here" without implying sharing when you're not |
+| Clustering | Not implemented | Circles are capped at 50 and are usually a handful; avatars stay readable. Revisit if needed |
+| Fonts | Saira (display), IBM Plex Sans (body), bundled | No third-party font requests; works offline |
+| Creator deletion | `circles.created_by` is nullable, `on delete set null` | Deleting one account must not delete a circle for everyone |
+| Sharing states | `location_shares.paused_at` added: on = enabled; paused = disabled with `paused_at` set (location kept but hidden); off = disabled, location deleted | Pause and Stop need to mean different things |
+| Owner leaving | Blocked while others are in the circle; as the last member, leaving deletes the circle after confirmation | There's no ownership transfer yet |
+| Rejoining | Allowed with a new invitation; comes back as a plain member with sharing **off** | Consent never carries over |
+| Leaving or removal | Turns sharing off, deletes the stored location, and cancels that person's open invitations | No access or links left behind |
+| Error contract | SQL functions raise `AX4xx` codes; `services/errors.ts` turns them into plain messages | One stable place for wording |
+| Limits | 10 owned circles per user, 50 members per circle, 20 open invitations per circle (`private.limits`) | A small private app; one place to change them |
+| SOS location | Only a location already shared with that circle; erased when the alert closes | Data minimisation; a paused location must never leak through an alert |
+| Closing an SOS | Sender: resolve or cancel. Owner/admin: resolve only | The sender's phone may be dead, but only the sender can call it a false alarm |
+| SOS while offline | Fails at once with "Your SOS was not sent"; never queued | A delayed SOS is worse than a clear failure |
+| Account deletion | Owned circles pass to the longest-standing admin, else member; alone means the circle is deleted; the person's activity entries are deleted | Others keep their circle; nothing still names the deleted person |
+| Profile photos | Public bucket, random file names, resized to 320 px in the browser (which strips GPS metadata) | Simple and cacheable. Anyone given a photo's exact address can open it; the Profile page says so |
+| Notification settings | `user_settings`, readable only by its owner; SOS has no off switch | Follows the user across devices |
+| Pending invitation | Token kept in localStorage for up to 24 h, then cleared on accept, decline or sign-out | Survives sign-up plus email confirmation in another tab |
+
+## Completed (Phase 1)
+
+- Vite + React 19 + TypeScript (strict, `noUncheckedIndexedAccess`), Tailwind v4, React Router, Zustand, TanStack Query, React Hook Form + Zod, Lucide
+- ARACHNEX design tokens (`src/styles/tokens.css`) from the official palette
+- Original logo: a polygonal web with sagging ring threads, a radar sweep and member nodes. One geometry module drives the React component, favicon, PWA icons (192, 512, maskable 512) and Apple touch icon
+- PWA: manifest, standalone display, offline app shell (Latin fonts only, 20 files / ~658 KB precached), an update prompt the user controls, no caching of API responses
+- Layouts: desktop sidebar (nav, circles section, profile); mobile header plus bottom tab bar with safe-area handling
+- Auth: register (display name, username, email, password ≥10), email-confirmation state, sign in, protected routes with a safe return path (keeps invitation hashes; only in-app paths allowed), sign-out that clears query cache, stores and sessionStorage
+- Profile page: shows the real profile and email; sign-out
+- Setup screen when Supabase env vars are missing; refuses to start with a service-role key
+- Database migrations: extensions, all 8 tables with CHECKs, FKs, partial unique indexes and `updated_at` triggers; profile created automatically at signup
+- RLS on every table plus `realtime.messages` channel policies; table privileges trimmed
+
+## Completed (Phase 2)
+
+- Migration `0004_circles.sql`. Postgres functions (they run with elevated rights; each takes the caller from the session and re-checks permissions): `create_circle`, `create_invitation`, `preview_invitation`, `accept_invitation`, `revoke_invitation`, `remove_member`, `leave_circle`, `set_location_sharing`. Only signed-in users can call them.
+- Invitations: 256-bit random tokens, only the SHA-256 hash stored, link shown once, configurable expiry (1 day / 7 days / 30 days in the UI; 1 hour–30 days allowed) and uses (1 / 5 / 10 in the UI; up to 50 allowed), cancellable, single-use by default. Accepting is atomic: the invitation row is locked, so two people can't both use a single-use link.
+- `/invite#token` page: shows the circle name, inviter and size, says joining doesn't share your location, and needs an explicit Join or Decline. It removes the token from the address bar and keeps the invite through sign-up and email confirmation.
+- Circle page: create, rename (owner/admin), member list with role and sharing status, invite panel with copy and the system share sheet, list of links with cancel, remove member (owner removes admins and members; admin removes members) with confirmation, leave or delete circle.
+- Circle selector in the desktop sidebar and the mobile header (native select for the platform picker); the choice is remembered and cleared on sign-out.
+- Per-circle sharing controls (Share / Pause / Stop) on the Circle page and as a list on the Profile page.
+- Activity entries for every change (with a name snapshot, so the feed in Phase 4 can still name people who left).
+- Fixed in passing: the hand-written database types were silently making every query result `never`, so Phase 1's typecheck wasn't checking database results. Row types are now `type` aliases, and `src/types/database.guard.ts` fails the typecheck if it ever happens again.
+
+## Completed (Phase 3)
+
+- Migration `0005_locations.sql`: generated `latitude`/`longitude` columns, `submit_location()`, Realtime publication of `member_locations` and `location_shares`, `private.purge_expired_locations()`, scheduled hourly with pg_cron **if** pg_cron is enabled (see README).
+- `LocationTracker` service: watches position, checks the permission state where supported, cleans up readings (drops NaN headings and impossible speeds), applies the adaptive sending policy, handles offline, retries after "too soon", reports background/denied/unavailable/unsupported, and runs a heartbeat. One tracker per tab; it runs only while you share with at least one circle and stops on sign-out.
+- Permission UX: if location is already granted, tracking starts on its own. Otherwise it waits for an explicit "Share my location" or "Allow location" tap, rather than prompting on page load.
+- Realtime hook: private channel, merges INSERT/UPDATE events (ignoring duplicates and out-of-order rows), refetches on sharing changes and after every reconnect, plus a 60 s polling fallback.
+- Tracker page (loaded on demand): MapLibre map with themed style and attribution; avatar markers (live with one slow pulse, dimmed dashed "last seen", blue for you, raised when selected; names inserted as text, never HTML); accuracy circles; zoom / centre on me / show everyone; frames everyone on first load.
+- Desktop: right panel with the member list and details (last update, accuracy, coordinates, speed, show on map, directions via OpenStreetMap). Mobile: full-screen map with a two-height bottom sheet.
+- Status indicators for your own device: Sharing active / Updating / Background updates limited / Permission required / Location blocked / Paused / Offline / Location unavailable / Not supported. Others show as Live / Last seen / Paused / Not sharing. Also shown in the sidebar and as an icon in the mobile header.
+- Loading, error ("map couldn't load", WebGL unavailable) and empty ("No one is sharing right now") states.
+
+### Bugs found and fixed while verifying Phase 3
+
+- **The map would never have loaded in production.** MapLibre 6 looks for its worker script next to its own file, which doesn't exist once Vite bundles the app. Vite now builds the worker as its own asset and the app sets its URL. Verified in the production build.
+- **Zero-height map.** MapLibre's unlayered CSS overrode Tailwind's layered positioning utilities, so the map container collapsed. It's now positioned inline.
+
+## Completed (Phase 4)
+
+- Migration `0006_activity_sos.sql`: `check_in`, `create_sos`, `acknowledge_sos`, `close_sos`, the `sos_acknowledgments` table, actor-name snapshots on activity, Realtime publication.
+- Activity page: timeline by day with "Show older", one-tap and free-text check-ins (30 s limit, never include a location).
+- SOS page: choose a circle, see who will be told and whether a location goes along, then confirm. Active alerts with acknowledge / show on tracker / directions / resolve / false alarm, and past alerts.
+- SOS banner on every page, red marker on the map, tab title, 20 s polling behind Realtime.
+- Activity and alerts are live for every circle the user is in, not only the selected one.
+
+## Completed (Phase 5)
+
+- Migration `0007_account.sql`: `user_settings`, `avatars` bucket and its policies, `delete_account`.
+- Profile: edit name and username, add / change / remove photo, notification preferences, privacy summary with "Stop sharing with every circle", account deletion (retype the username).
+- Desktop top bar: member search, notifications, profile menu. Mobile header: notifications.
+- Optional device notifications for SOS while the app is running in the background.
+- Offline banner, crash / failed-download screen, security headers and Content-Security-Policy in `vercel.json`.
+
+### Bugs found and fixed while verifying
+
+- **Moves lost (Phase 3).** Moving and then stopping within 10 s of the last send left the old position showing for up to a minute. The newest position is now kept and sent when the interval ends.
+- **Events missed while connecting (Phase 3).** Changes between the first fetch and the live feed starting were lost until the next poll. The app now refetches when the feed starts.
+- **Offline actions were silently queued** by TanStack Query and sent on reconnect. They now fail straight away.
+- **Switching circle** didn't move the map to the new circle's members.
+- **Map attribution** was shown twice on desktop and hidden behind the bottom sheet on phones.
+- Three older access-rule tests only passed on the local shim, not on real Supabase.
+
+## Not implemented
+
+- **Web Push** (optional in the spec). People see an SOS only while ARACHNEX is open or still running in the background.
+- **Notifying someone that they were invited.** Invitations are links, so the app doesn't know who will receive one.
+- **Password reset.** Not in the spec, but there is currently no "forgot password" page.
+- **Transferring ownership or promoting admins** by hand. Ownership only moves when an owner deletes their account.
+
+## Known issues
+
+- **Background GPS is best-effort.** Browsers, iOS in particular, suspend location when the app isn't on screen.
+- **pg_cron** must be enabled for expired locations to be deleted hourly. Without it they are hidden but stay stored.
+- With "Allow public access" left on in Realtime settings, an anonymous listener can tell that *some* location changed (empty row, `401`): no data, but turn the setting off.
+- The map code (~1.1 MB, ~307 kB gzipped) loads only on the Tracker, but is part of the offline cache (~2.7 MB in total). Map tiles aren't cached, so the map is blank offline.
+- `src/types/database.ts` is hand-written. It can be replaced with `npx supabase gen types typescript`.
+- Build-time `minimatch` advisories via `vite-plugin-pwa` (noted in Phase 3). Runtime dependencies: 0 vulnerabilities.
+
+## Required environment variables
+
+| Variable | Where | Notes |
+|---|---|---|
+| `VITE_SUPABASE_URL` | `.env.local` / Vercel | Public |
+| `VITE_SUPABASE_ANON_KEY` | `.env.local` / Vercel | Public anon / publishable key only |
+| `VITE_MAP_STYLE_URL` | `.env.local` / Vercel | Optional; empty uses OpenFreeMap |
+
+## Database migrations
+
+| File | Contents |
+|---|---|
+| `20261211000001_extensions.sql` | pgcrypto, PostGIS (in `extensions`), `private` schema |
+| `20261211000002_schema.sql` | Tables, constraints, indexes, triggers, signup → profile trigger |
+| `20261211000003_rls.sql` | Helpers, grants, RLS policies, Realtime channel policies |
+| `20261211000004_circles.sql` | `location_shares.paused_at`, limits, circle, invitation, membership and sharing functions |
+| `20261211000005_locations.sql` | Generated lat/lng, `submit_location`, Realtime publication, retention purge (+ pg_cron schedule if enabled) |
+| `20261213000006_activity_sos.sql` | Check-ins, SOS functions, acknowledgments, name snapshots, Realtime publication |
+| `20261213000007_account.sql` | User settings, avatars bucket, account deletion |
+
+## Testing status
+
+Verified on 2026-12-13 unless noted.
+
+| Check | Result |
+|---|---|
+| `npm run check` (types, lint, unit tests, production build) | ✅ 106 / 106 tests |
+| Database tests on a **real local Supabase** (Postgres 17, Auth, Realtime, Storage) | ✅ 257 / 257 |
+| Same tests on plain Postgres + shim, and the invitation race | ✅ 257 / 257; one winner, one use |
+| Browser run: production build with the production headers against local Supabase, two people (desktop and phone size) | ✅ 32 / 32 steps: sign-up, invitation, live join / location / move / pause, check-in, full SOS cycle, search, profile, photo, offline, account deletion, sign-out |
+| Separate accounts against the API and Realtime | ✅ Outsiders can't join channels or read any table; removed members stop receiving on an open channel; events can't be forged; photo folders are isolated |
+| Map with real OpenFreeMap tiles | ✅ Checked visually, desktop and mobile |
+| Hosted Supabase project | ⚠️ **Not run.** The project had no tables on 2026-12-13 |
+| Vercel deployment | ⚠️ **Not done** |
+| Real iPhone and Android devices (install, GPS, lock screen) | ⚠️ **Not run.** Only Chromium was used; Safari is untested |

@@ -1,0 +1,193 @@
+/**
+ * Database types, hand-written to mirror supabase/migrations.
+ * Row shapes MUST be `type` aliases, not interfaces: interfaces don't
+ * satisfy Record<string, unknown>, and supabase-js then silently types
+ * every query result as never.
+ * Once a Supabase project is linked, replace with generated types:
+ *   npx supabase gen types typescript --project-id <id> > src/types/database.ts
+ */
+
+export type CircleRole = 'owner' | 'admin' | 'member'
+export type MemberStatus = 'active' | 'left' | 'removed'
+export type InvitationStatus = 'active' | 'revoked' | 'exhausted'
+export type SosStatus = 'active' | 'acknowledged' | 'resolved' | 'cancelled'
+export type ActivityEventType =
+  | 'circle_created'
+  | 'member_joined'
+  | 'member_left'
+  | 'member_removed'
+  | 'owner_changed'
+  | 'sharing_enabled'
+  | 'sharing_paused'
+  | 'sharing_stopped'
+  | 'check_in'
+  | 'sos_created'
+  | 'sos_acknowledged'
+  | 'sos_resolved'
+  | 'sos_cancelled'
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+interface Table<Row, Insert = Partial<Row>, Update = Partial<Row>> {
+  Row: Row
+  Insert: Insert
+  Update: Update
+  Relationships: []
+}
+
+export type ProfileRow = {
+  id: string
+  username: string
+  display_name: string
+  avatar_url: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type CircleRow = {
+  id: string
+  name: string
+  description: string | null
+  created_by: string
+  created_at: string
+}
+
+export type CircleMemberRow = {
+  id: string
+  circle_id: string
+  user_id: string
+  role: CircleRole
+  status: MemberStatus
+  joined_at: string
+}
+
+export type CircleInvitationRow = {
+  id: string
+  circle_id: string
+  created_by: string
+  token_hash: string
+  expires_at: string
+  max_uses: number
+  uses: number
+  status: InvitationStatus
+  created_at: string
+}
+
+export type LocationShareRow = {
+  id: string
+  user_id: string
+  circle_id: string
+  enabled: boolean
+  started_at: string | null
+  /** Set while sharing is paused (location kept but hidden). */
+  paused_at: string | null
+  updated_at: string
+}
+
+/** Derived from location_shares: on / paused / off. */
+export type SharingMode = 'on' | 'paused' | 'off'
+
+
+export type MemberLocationRow = {
+  user_id: string
+  circle_id: string
+  /** PostGIS geography (WKB); use the generated latitude/longitude instead. */
+  location: unknown
+  /** Generated from location (read-only). */
+  latitude: number | null
+  longitude: number | null
+  accuracy_m: number | null
+  speed_mps: number | null
+  heading: number | null
+  recorded_at: string
+  received_at: string
+}
+
+export type ActivityLogRow = {
+  id: string
+  circle_id: string
+  actor_id: string | null
+  event_type: ActivityEventType
+  metadata: Json
+  created_at: string
+}
+
+export type SosAlertRow = {
+  id: string
+  circle_id: string
+  created_by: string
+  status: SosStatus
+  latitude: number | null
+  longitude: number | null
+  accuracy_m: number | null
+  /** When the server received the attached location; can predate the alert. */
+  location_received_at: string | null
+  created_at: string
+  resolved_at: string | null
+  closed_by: string | null
+}
+
+export type SosAcknowledgmentRow = {
+  alert_id: string
+  user_id: string
+  circle_id: string
+  acknowledged_at: string
+}
+
+export type UserSettingsRow = {
+  user_id: string
+  notify_members: boolean
+  notify_check_ins: boolean
+  notify_sharing: boolean
+  notifications_seen_at: string | null
+  updated_at: string
+}
+
+export interface Database {
+  public: {
+    Tables: {
+      profiles: Table<ProfileRow, never, Partial<Pick<ProfileRow, 'username' | 'display_name' | 'avatar_url'>>>
+      circles: Table<CircleRow, Pick<CircleRow, 'name'> & Partial<Pick<CircleRow, 'description'>>>
+      circle_members: Table<CircleMemberRow, never>
+      circle_invitations: Table<CircleInvitationRow, never>
+      location_shares: Table<LocationShareRow>
+      member_locations: Table<MemberLocationRow, never, never>
+      activity_logs: Table<ActivityLogRow, never, never>
+      sos_alerts: Table<SosAlertRow, never, never>
+      sos_acknowledgments: Table<SosAcknowledgmentRow, never, never>
+      user_settings: Table<UserSettingsRow, Pick<UserSettingsRow, 'user_id'> & Partial<Omit<UserSettingsRow, 'updated_at'>>>
+    }
+    Views: Record<string, never>
+    Functions: {
+      create_circle: { Args: { p_name: string; p_description?: string | null }; Returns: string }
+      create_invitation: {
+        Args: { p_circle: string; p_expires_in_hours?: number; p_max_uses?: number }
+        Returns: Json
+      }
+      preview_invitation: { Args: { p_token: string }; Returns: Json }
+      accept_invitation: { Args: { p_token: string }; Returns: Json }
+      revoke_invitation: { Args: { p_invitation: string }; Returns: undefined }
+      remove_member: { Args: { p_circle: string; p_user: string }; Returns: undefined }
+      leave_circle: { Args: { p_circle: string }; Returns: Json }
+      set_location_sharing: { Args: { p_circle: string; p_mode: SharingMode }; Returns: string }
+      submit_location: {
+        Args: {
+          p_latitude: number
+          p_longitude: number
+          p_accuracy_m: number
+          p_recorded_at: string
+          p_speed_mps?: number | null
+          p_heading?: number | null
+        }
+        Returns: Json
+      }
+      check_in: { Args: { p_circle: string; p_note?: string | null }; Returns: string }
+      create_sos: { Args: { p_circle: string }; Returns: Json }
+      acknowledge_sos: { Args: { p_alert: string }; Returns: undefined }
+      close_sos: { Args: { p_alert: string; p_outcome: 'resolved' | 'cancelled' }; Returns: undefined }
+      delete_account: { Args: { p_confirm_username: string }; Returns: undefined }
+    }
+    Enums: Record<string, never>
+    CompositeTypes: Record<string, never>
+  }
+}

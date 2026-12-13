@@ -1,0 +1,41 @@
+/*
+ * ARACHNEX design tokens.
+ * Tailwind v4 reads @theme and generates utilities from these names,
+ * e.g. bg-abyss, text-cyan, border-line, font-display.
+ */
+@theme {
+  /* Official palette */
+  --color-abyss: #07111f;   /* main background */
+  --color-deep: #0b1d33;    /* secondary background */
+  --color-panel: #102a46;   /* cards and panels */
+  --color-cyan: #19c8e5;    /* primary highlights, live signal */
+  --color-signal: #2878ff;  /* interactive elements */
+  --color-alert: #f04452;   /* emergency only */
+  --color-silver: #9eafbf;  /* secondary text */
+  --color-white: #f4f8fc;   /* primary text */
+
+  /* Derived structural tones (from the palette, not new hues) */
+  --color-line: rgb(25 200 229 / 0.14);       /* hairline borders */
+  --color-line-strong: rgb(25 200 229 / 0.32);
+  --color-signal-hover: #4a8fff;
+
+  --font-display: 'Saira Variable', 'Saira', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Type scale (1.2 minor third, 16px base) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.62rem;
+  --text-3xl: 2.33rem;
+
+  /* Radius hierarchy: controls are tight, containers tighter still */
+  --radius-ctl: 0.375rem;
+  --radius-panel: 0.25rem;
+
+  --shadow-glow: 0 0 0 1px rgb(25 200 229 / 0.35), 0 0 18px -6px rgb(25 200 229 / 0.55);
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}

@@ -1,0 +1,63 @@
+import { getSupabase } from './supabase'
+import type { NotificationSettings } from '@/types/activity'
+
+export const DEFAULT_SETTINGS: NotificationSettings = { members: true, checkIns: true, sharing: false, seenAt: null }
+
+export async function getNotificationSettings(userId: string): Promise<NotificationSettings> {
+  const { data, error } = await getSupabase().from('user_settings').select('*').eq('user_id', userId).maybeSingle()
+  if (error) throw error
+  if (!data) return DEFAULT_SETTINGS
+  return {
+    members: data.notify_members,
+    checkIns: data.notify_check_ins,
+    sharing: data.notify_sharing,
+    seenAt: data.notifications_seen_at,
+  }
+}
+
+export async function saveNotificationSettings(userId: string, change: Partial<NotificationSettings>): Promise<void> {
+  const { error } = await getSupabase()
+    .from('user_settings')
+    .upsert(
+      {
+        user_id: userId,
+        ...(change.members !== undefined && { notify_members: change.members }),
+        ...(change.checkIns !== undefined && { notify_check_ins: change.checkIns }),
+        ...(change.sharing !== undefined && { notify_sharing: change.sharing }),
+        ...(change.seenAt !== undefined && { notifications_seen_at: change.seenAt }),
+      },
+      { onConflict: 'user_id' },
+    )
+  if (error) throw error
+}
+
+// ---------------------------------------------------------------------------
+// Device notifications for SOS alerts (opt-in, per device). These are raised
+// by the running app, not by Web Push, so they only work while the browser
+// keeps ARACHNEX alive in the background. The UI says so.
+// ---------------------------------------------------------------------------
+const DEVICE_KEY = 'arx-device-notifications'
+
+export type DeviceNotificationState = 'on' | 'off' | 'blocked' | 'unsupported'
+
+export function deviceNotificationState(): DeviceNotificationState {
+  if (!('Notification' in window)) return 'unsupported'
+  if (Notification.permission === 'denied') return 'blocked'
+  return Notification.permission === 'granted' && localStorage.getItem(DEVICE_KEY) === 'on' ? 'on' : 'off'
+}
+
+export async function setDeviceNotifications(on: boolean): Promise<DeviceNotificationState> {
+  if (on && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission()
+  if (on) localStorage.setItem(DEVICE_KEY, 'on')
+  else localStorage.removeItem(DEVICE_KEY)
+  return deviceNotificationState()
+}
+
+export async function showDeviceNotification(title: string, body: string, tag: string): Promise<void> {
+  if (deviceNotificationState() !== 'on') return
+  const options = { body, tag, icon: '/icons/icon-192.png', requireInteraction: true }
+  // Android only allows notifications through the service worker.
+  const registration = await navigator.serviceWorker?.getRegistration()
+  if (registration) await registration.showNotification(title, options)
+  else new Notification(title, options)
+}

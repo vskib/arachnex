@@ -1,0 +1,72 @@
+import type { AuthError } from '@supabase/supabase-js'
+import { getSupabase } from './supabase'
+import { queryClient } from './queryClient'
+import { useAuthStore } from '@/stores/authStore'
+import { useCircleStore } from '@/stores/circleStore'
+import { clearPendingInvite } from './invitation'
+import { stopTracking } from './location'
+import type { LoginInput, RegisterInput } from '@/utils/validation'
+import type { ProfileRow } from '@/types/database'
+
+/** Map Supabase auth errors to messages that tell the user what to do. */
+export function describeAuthError(error: AuthError | Error): string {
+  const msg = error.message.toLowerCase()
+  if (msg.includes('invalid login credentials')) return 'Email or password is incorrect.'
+  if (msg.includes('email not confirmed')) return 'Confirm your email first. Check your inbox for the link.'
+  if (msg.includes('already registered') || msg.includes('already been registered'))
+    return 'An account with this email already exists. Sign in instead.'
+  if (msg.includes('username') && msg.includes('taken')) return 'That username is taken. Try another.'
+  if (msg.includes('database error saving new user'))
+    return 'That username is taken or invalid. Try another.'
+  if (msg.includes('rate limit')) return 'Too many attempts. Wait a minute and try again.'
+  if (msg.includes('failed to fetch') || msg.includes('network'))
+    return 'Can’t reach the server. Check your connection and try again.'
+  return error.message
+}
+
+export async function signIn({ email, password }: LoginInput) {
+  const { error } = await getSupabase().auth.signInWithPassword({ email, password })
+  if (error) throw error
+}
+
+/**
+ * Creates the auth user. The handle_new_user() trigger creates the
+ * profiles row from the metadata in the same transaction, so a taken
+ * username fails the whole signup instead of leaving a half-made account.
+ * Returns whether the user must confirm their email before signing in.
+ */
+export async function signUp(input: RegisterInput): Promise<{ needsConfirmation: boolean }> {
+  const { data, error } = await getSupabase().auth.signUp({
+    email: input.email,
+    password: input.password,
+    options: {
+      data: { username: input.username, display_name: input.displayName },
+      emailRedirectTo: `${window.location.origin}/login`,
+    },
+  })
+  if (error) throw error
+  return { needsConfirmation: !data.session }
+}
+
+/**
+ * Signs out and removes every piece of private state held in the tab:
+ * cached queries (profiles, circles, locations), stores, the remembered
+ * circle selection and any pending invitation.
+ */
+export async function signOut(scope: 'global' | 'local' = 'global') {
+  // Stop sending this device's location before the session goes away.
+  stopTracking()
+  const { error } = await getSupabase().auth.signOut({ scope })
+  queryClient.clear()
+  useAuthStore.getState().reset()
+  useCircleStore.getState().reset()
+  clearPendingInvite()
+  sessionStorage.clear()
+  if (error) throw error
+}
+
+export async function fetchOwnProfile(userId: string): Promise<ProfileRow> {
+  const { data, error } = await getSupabase().from('profiles').select('*').eq('id', userId).single()
+  if (error) throw error
+  return data
+}

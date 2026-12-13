@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+import type { ActivityEntry } from '@/types/activity'
+import type { ActivityEventType } from '@/types/database'
+import { describeActivity, groupByDay } from './describeActivity'
+
+const entry = (
+  type: ActivityEventType,
+  metadata: Record<string, unknown> = {},
+  actorId: string | null = 'ben',
+  createdAt = '2026-12-13T10:00:00Z',
+): ActivityEntry => ({ id: type + createdAt, circleId: 'c', actorId, type, metadata, createdAt })
+
+describe('describeActivity', () => {
+  it('names the actor from the snapshot, and says "You" for my own entries', () => {
+    const e = entry('member_left', { actor_name: 'Ben' })
+    expect(describeActivity(e, 'ana').text).toBe('Ben left the circle')
+    expect(describeActivity(e, 'ben').text).toBe('You left the circle')
+  })
+
+  it('does not say "You" when both ids are missing', () => {
+    expect(describeActivity(entry('check_in', {}, null), undefined).text).toBe('Someone checked in')
+  })
+
+  it('shows a check-in note', () => {
+    expect(describeActivity(entry('check_in', { actor_name: 'Ben', note: 'Home safe' }), 'ana').note).toBe('Home safe')
+  })
+
+  it('tells apart closing your own SOS and an owner closing someone else’s', () => {
+    expect(describeActivity(entry('sos_resolved', { actor_name: 'Ben', sender_name: 'Ben' }), 'ana').text).toBe(
+      'Ben marked their SOS as resolved',
+    )
+    expect(describeActivity(entry('sos_resolved', { actor_name: 'Ana', sender_name: 'Ben' }, 'ana'), 'ana').text).toBe(
+      'You marked Ben’s SOS as resolved',
+    )
+    expect(describeActivity(entry('sos_cancelled', { actor_name: 'Ben', sender_name: 'Ben' }), 'ben').text).toBe(
+      'You cancelled your SOS',
+    )
+  })
+
+  it('never names someone who deleted their account', () => {
+    expect(describeActivity(entry('member_left', { account_deleted: true }, null), 'ana').text).toBe(
+      'A member deleted their account',
+    )
+  })
+})
+
+describe('groupByDay', () => {
+  it('groups newest-first entries under day headings', () => {
+    const now = new Date(2026, 11, 13, 12)
+    const at = (day: number, hour: number) => new Date(2026, 11, day, hour).toISOString()
+    const days = groupByDay(
+      [
+        entry('check_in', {}, 'ben', at(13, 11)),
+        entry('check_in', {}, 'ben', at(13, 1)),
+        entry('check_in', {}, 'ben', at(12, 23)),
+        entry('check_in', {}, 'ben', at(1, 9)),
+      ],
+      now,
+    )
+    expect(days.map((d) => d.entries.length)).toEqual([2, 1, 1])
+    expect(days.slice(0, 2).map((d) => d.label)).toEqual(['Today', 'Yesterday'])
+  })
+})

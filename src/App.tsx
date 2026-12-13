@@ -1,0 +1,63 @@
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router'
+import { useAuthListener } from '@/hooks/useAuth'
+import { isSupabaseConfigured } from '@/services/supabase'
+import { AppLayout } from '@/layouts/AppLayout'
+import { AuthLayout } from '@/layouts/AuthLayout'
+import { GuestRoute, ProtectedRoute } from '@/routes/ProtectedRoute'
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
+import { UpdatePrompt } from '@/components/ui/UpdatePrompt'
+import Login from '@/pages/Login'
+import Register from '@/pages/Register'
+import Circle from '@/pages/Circle'
+import Activity from '@/pages/Activity'
+import SOS from '@/pages/SOS'
+import Profile from '@/pages/Profile'
+import AcceptInvitation from '@/pages/AcceptInvitation'
+import NotFound from '@/pages/NotFound'
+import SetupRequired from '@/pages/SetupRequired'
+import { LoadingScreen } from '@/components/brand/LoadingScreen'
+
+// MapLibre is large; load it only when the Tracker is opened.
+const Tracker = lazy(() => import('@/pages/Tracker'))
+
+export default function App() {
+  useAuthListener()
+
+  if (!isSupabaseConfigured) return <SetupRequired />
+
+  return (
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<GuestRoute />}>
+            <Route element={<AuthLayout />}>
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+            </Route>
+          </Route>
+  
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AppLayout />}>
+              <Route
+                index
+                element={
+                  <Suspense fallback={<LoadingScreen label="Loading map" />}>
+                    <Tracker />
+                  </Suspense>
+                }
+              />
+              <Route path="/circle" element={<Circle />} />
+              <Route path="/activity" element={<Activity />} />
+              <Route path="/sos" element={<SOS />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/invite" element={<AcceptInvitation />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Route>
+        </Routes>
+        <UpdatePrompt />
+      </BrowserRouter>
+    </ErrorBoundary>
+  )
+}

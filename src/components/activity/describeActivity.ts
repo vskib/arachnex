@@ -1,0 +1,99 @@
+import {
+  CircleCheck,
+  CircleX,
+  Crown,
+  Eye,
+  Flag,
+  MapPinOff,
+  MessageCircleCheck,
+  Pause,
+  Radio,
+  Siren,
+  UserMinus,
+  UserPlus,
+  type LucideIcon,
+} from 'lucide-react'
+import type { ActivityEntry } from '@/types/activity'
+
+export interface ActivityView {
+  icon: LucideIcon
+  tone: 'default' | 'live' | 'alert'
+  text: string
+  /** Free text written by the person (a check-in note). */
+  note?: string
+}
+
+const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined)
+
+/** Turns a log entry into one sentence, from the reader's point of view. */
+export function describeActivity(e: ActivityEntry, myUserId: string | undefined): ActivityView {
+  const isMe = e.actorId !== null && e.actorId === myUserId
+  const actorName = str(e.metadata.actor_name)
+  const who = isMe ? 'You' : (actorName ?? 'Someone')
+  const subject = str(e.metadata.display_name) ?? 'a member'
+
+  // Whose SOS: the actor's own, or another member's.
+  const sender = str(e.metadata.sender_name)
+  const whoseSos = sender && sender !== actorName ? `${sender}’s SOS` : isMe ? 'your SOS' : 'their SOS'
+
+  switch (e.type) {
+    case 'circle_created':
+      return { icon: Flag, tone: 'default', text: `${who} created the circle` }
+    case 'member_joined':
+      return { icon: UserPlus, tone: 'default', text: `${who} joined the circle` }
+    case 'member_left':
+      return e.metadata.account_deleted === true
+        ? { icon: UserMinus, tone: 'default', text: 'A member deleted their account' }
+        : { icon: UserMinus, tone: 'default', text: `${who} left the circle` }
+    case 'member_removed':
+      return { icon: UserMinus, tone: 'default', text: `${who} removed ${subject}` }
+    case 'owner_changed':
+      return { icon: Crown, tone: 'default', text: `${subject} is now the circle owner` }
+    case 'sharing_enabled':
+      return { icon: Radio, tone: 'live', text: `${who} turned on location sharing` }
+    case 'sharing_paused':
+      return { icon: Pause, tone: 'default', text: `${who} paused location sharing` }
+    case 'sharing_stopped':
+      return { icon: MapPinOff, tone: 'default', text: `${who} stopped location sharing` }
+    case 'check_in':
+      return { icon: MessageCircleCheck, tone: 'live', text: `${who} checked in`, note: str(e.metadata.note) }
+    case 'sos_created':
+      return { icon: Siren, tone: 'alert', text: `${who} sent an SOS` }
+    case 'sos_acknowledged':
+      return { icon: Eye, tone: 'default', text: `${who} acknowledged ${sender ?? 'a member'}’s SOS` }
+    case 'sos_resolved':
+      return { icon: CircleCheck, tone: 'default', text: `${who} marked ${whoseSos} as resolved` }
+    case 'sos_cancelled':
+      return { icon: CircleX, tone: 'default', text: `${who} cancelled ${whoseSos}` }
+  }
+}
+
+export interface ActivityDay {
+  label: string
+  entries: ActivityEntry[]
+}
+
+/** Groups newest-first entries under Today / Yesterday / date headings. */
+export function groupByDay(entries: ActivityEntry[], now: Date): ActivityDay[] {
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  const days: ActivityDay[] = []
+  for (const e of entries) {
+    const d = new Date(e.createdAt)
+    const label =
+      d.toDateString() === now.toDateString()
+        ? 'Today'
+        : d.toDateString() === yesterday.toDateString()
+          ? 'Yesterday'
+          : d.toLocaleDateString(undefined, {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'long',
+              ...(d.getFullYear() !== now.getFullYear() && { year: 'numeric' }),
+            })
+    const current = days[days.length - 1]
+    if (current?.label === label) current.entries.push(e)
+    else days.push({ label, entries: [e] })
+  }
+  return days
+}

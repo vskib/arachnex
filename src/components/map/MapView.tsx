@@ -1,0 +1,227 @@
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker, setWorkerUrl } from 'maplibre-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
+// MapLibre looks for its worker next to its own file, which doesn't exist
+// once Vite bundles the app. Let Vite build the worker (with its shared
+// imports) as its own asset and tell MapLibre where it is.
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+import { LoaderCircle, MapPinned } from 'lucide-react'
+import type { MemberPresence } from '@/utils/presence'
+import { accuracyFeatures, createMarkerElement, updateMarkerElement } from './markers'
+import { applyArachnexTheme, MAP_STYLE_URL } from './mapStyle'
+
+export interface MapViewHandle {
+  zoomIn: () => void
+  zoomOut: () => void
+  flyTo: (lng: number, lat: number, zoom?: number) => void
+  fitAll: () => void
+}
+
+interface MapViewProps {
+  presences: MemberPresence[]
+  selectedUserId: string | null
+  onSelect: (userId: string | null) => void
+  now: Date
+  /**
+   * Frames the selected member, or everyone, once each time this changes.
+   * Null until the circle's locations are known.
+   */
+  frameKey: string | null
+  /** Extra padding so fitAll keeps markers clear of overlays (e.g. bottom sheet). */
+  fitPadding?: { top: number; right: number; bottom: number; left: number }
+}
+
+setWorkerUrl(maplibreWorkerUrl)
+
+const ACCURACY_SOURCE = 'ax-accuracy'
+
+type MapPhase = 'loading' | 'ready' | 'error'
+
+export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
+  { presences, selectedUserId, onSelect, now, frameKey, fitPadding = { top: 80, right: 80, bottom: 80, left: 80 } },
+  ref,
+) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<MapLibreMap | null>(null)
+  const markersRef = useRef(new Map<string, { marker: Marker; el: HTMLButtonElement }>())
+  const framedKey = useRef<string | null>(null)
+  const onSelectRef = useRef(onSelect)
+  const [phase, setPhase] = useState<MapPhase>('loading')
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    onSelectRef.current = onSelect
+  }, [onSelect])
+
+  // Create the map once.
+  useEffect(() => {
+    if (!containerRef.current) return
+    let map: MapLibreMap
+    try {
+      map = new MapLibreMap({
+        container: containerRef.current,
+        style: MAP_STYLE_URL,
+        center: [0, 20],
+        zoom: 1.4,
+        // The style's sources declare their own attribution, which MapLibre shows.
+        attributionControl: { compact: true },
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+      })
+    } catch (err) {
+      // Typically: WebGL unavailable or disabled.
+      console.error('[map] failed to start', err)
+      queueMicrotask(() => {
+        setPhase('error')
+        setError('This device or browser can’t display the map (WebGL is unavailable).')
+      })
+      return
+    }
+    map.touchZoomRotate.disableRotation()
+    mapRef.current = map
+
+    map.on('style.load', () => {
+      applyArachnexTheme(map)
+      if (!map.getSource(ACCURACY_SOURCE)) {
+        map.addSource(ACCURACY_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+        map.addLayer({
+          id: 'ax-accuracy-fill',
+          type: 'fill',
+          source: ACCURACY_SOURCE,
+          paint: {
+            'fill-color': ['case', ['get', 'me'], '#2878FF', ['==', ['get', 'state'], 'live'], '#19C8E5', '#9EAFBF'],
+            'fill-opacity': 0.1,
+          },
+        })
+        map.addLayer({
+          id: 'ax-accuracy-line',
+          type: 'line',
+          source: ACCURACY_SOURCE,
+          paint: {
+            'line-color': ['case', ['get', 'me'], '#2878FF', ['==', ['get', 'state'], 'live'], '#19C8E5', '#9EAFBF'],
+            'line-opacity': 0.35,
+            'line-width': 1,
+            'line-dasharray': ['case', ['==', ['get', 'state'], 'stale'], ['literal', [2, 2]], ['literal', [1, 0]]],
+          },
+        })
+      }
+    })
+    map.on('load', () => setPhase('ready'))
+    map.on('error', (e) => {
+      // Before first load, an error means the style itself failed.
+      if (!map.loaded() && !map.isStyleLoaded()) {
+        console.error('[map] style failed to load', e.error)
+        setPhase('error')
+        setError('The map couldn’t load. Check your connection; member details are still listed.')
+      }
+    })
+    map.on('click', () => onSelectRef.current(null))
+
+    const markers = markersRef.current
+    return () => {
+      markers.forEach(({ marker }) => marker.remove())
+      markers.clear()
+      map.remove()
+      mapRef.current = null
+    }
+  }, [])
+
+  // Sync markers and accuracy circles with presences.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const markers = markersRef.current
+    const withLocation = presences.filter((p) => p.location)
+    const keep = new Set(withLocation.map((p) => p.member.userId))
+
+    for (const [id, { marker }] of markers) {
+      if (!keep.has(id)) {
+        marker.remove()
+        markers.delete(id)
+      }
+    }
+    for (const p of withLocation) {
+      const id = p.member.userId
+      let entry = markers.get(id)
+      if (!entry) {
+        const el = createMarkerElement(() => onSelectRef.current(id))
+        const marker = new Marker({ element: el, anchor: 'bottom' })
+          .setLngLat([p.location!.longitude, p.location!.latitude])
+          .addTo(map)
+        entry = { marker, el }
+        markers.set(id, entry)
+      } else {
+        entry.marker.setLngLat([p.location!.longitude, p.location!.latitude])
+      }
+      updateMarkerElement(entry.el, p, id === selectedUserId, now)
+      // Selected and own markers render above the others.
+      entry.el.style.zIndex = id === selectedUserId ? '3' : p.isMe ? '2' : '1'
+    }
+
+    const source = map.getSource(ACCURACY_SOURCE)
+    if (source instanceof GeoJSONSource) source.setData(accuracyFeatures(withLocation))
+
+    if (frameKey !== null && framedKey.current !== frameKey && withLocation.length > 0 && phase === 'ready') {
+      framedKey.current = frameKey
+      const focused = withLocation.filter((p) => p.member.userId === selectedUserId)
+      fit(map, focused.length > 0 ? focused : withLocation, fitPadding, false)
+    }
+  }, [presences, selectedUserId, now, phase, fitPadding, frameKey])
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      zoomIn: () => mapRef.current?.zoomIn(),
+      zoomOut: () => mapRef.current?.zoomOut(),
+      flyTo: (lng, lat, zoom) =>
+        mapRef.current?.flyTo({ center: [lng, lat], zoom: Math.max(zoom ?? 15, mapRef.current.getZoom()), essential: true }),
+      fitAll: () => {
+        const map = mapRef.current
+        const withLocation = presences.filter((p) => p.location)
+        if (map && withLocation.length > 0) fit(map, withLocation, fitPadding, true)
+      },
+    }),
+    [presences, fitPadding],
+  )
+
+  return (
+    <div className="relative size-full bg-abyss">
+      {/* Inline position: MapLibre's unlayered CSS (.maplibregl-map { position: relative })
+          would otherwise override Tailwind's layered utilities and collapse the height. */}
+      <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} aria-label="Map of circle members" role="region" />
+      {phase === 'loading' && (
+        <div className="pointer-events-none absolute inset-0 grid place-items-center" role="status">
+          <span className="inline-flex items-center gap-2 text-sm text-silver">
+            <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+            Loading map…
+          </span>
+        </div>
+      )}
+      {phase === 'error' && (
+        <div className="absolute inset-0 grid place-items-center p-6" role="alert">
+          <div className="max-w-xs text-center">
+            <MapPinned className="mx-auto size-6 text-silver" aria-hidden="true" />
+            <p className="mt-3 text-sm text-silver">{error}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+})
+
+function fit(
+  map: MapLibreMap,
+  list: MemberPresence[],
+  padding: { top: number; right: number; bottom: number; left: number },
+  animate: boolean,
+) {
+  if (list.length === 1) {
+    const l = list[0]!.location!
+    map.jumpTo({ center: [l.longitude, l.latitude], zoom: 15 })
+    return
+  }
+  const bounds = new LngLatBounds()
+  list.forEach((p) => bounds.extend([p.location!.longitude, p.location!.latitude]))
+  map.fitBounds(bounds, { padding, maxZoom: 16, animate })
+}
