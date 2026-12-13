@@ -12,9 +12,12 @@ import { ThreadPanel } from './ThreadPanel'
 
 vi.mock('@/services/thread')
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' }, status: 'signed_in' }) }))
+const app = vi.hoisted(() => ({ sharing: 'on', places: [] as object[] }))
 vi.mock('@/services/circle', () => ({
-  listMyCircles: vi.fn(async () => [{ id: 'c1', name: 'Family', description: null, myRole: 'member' }]),
+  listMyCircles: async () => [{ id: 'c1', name: 'Family', description: null, myRole: 'member' }],
+  getMySharing: async () => ({ c1: app.sharing }),
 }))
+vi.mock('@/services/place', () => ({ listPlaces: async () => app.places }))
 
 const inMinutes = (m: number) => new Date(Date.now() + m * 60_000).toISOString()
 const thread = (over: Partial<SafetyThread> = {}): SafetyThread => ({
@@ -24,6 +27,7 @@ const thread = (over: Partial<SafetyThread> = {}): SafetyThread => ({
   ownerName: 'Ben',
   ownerAvatarUrl: null,
   note: 'Walking home',
+  place: null,
   tiedAt: inMinutes(-60),
   dueAt: inMinutes(-5),
   checkingBy: null,
@@ -43,6 +47,8 @@ beforeEach(() => {
   queryClient.clear()
   vi.resetAllMocks()
   given()
+  app.sharing = 'on'
+  app.places = []
 })
 
 describe('ThreadPanel', () => {
@@ -96,6 +102,71 @@ describe('ThreadPanel', () => {
     show(panel)
     await userEvent.click(await screen.findByRole('button', { name: 'Ben is safe' }))
     expect(service.releaseThread).toHaveBeenCalledWith('t1')
+  })
+})
+
+describe('a thread headed for a saved place', () => {
+  const home = { id: 'p1', circleId: 'c1', createdBy: 'ben', name: 'Home', latitude: 14.5, longitude: 121, radiusM: 150 }
+  const choose = async (name: string) => userEvent.selectOptions(await screen.findByRole('combobox', { name: /Where to/ }), name)
+  const tie = () => userEvent.click(screen.getByRole('button', { name: 'Tie a thread' }))
+  const sent = () => vi.mocked(service.tieThread).mock.calls[0]![0]
+
+  it('lets go by itself unless told otherwise', async () => {
+    app.places = [home]
+    show(panel)
+    await choose('Home')
+    expect(screen.getByRole('switch', { name: /Let go by itself/ })).toBeChecked()
+    await tie()
+    expect(sent()).toMatchObject({ circleId: 'c1', placeId: 'p1' })
+    expect(sent().note).toBeUndefined()
+  })
+
+  it('can be let go by hand instead', async () => {
+    app.places = [home]
+    show(panel)
+    await choose('Home')
+    await userEvent.click(screen.getByRole('switch', { name: /Let go by itself/ }))
+    await tie()
+    expect(sent()).toMatchObject({ note: 'Home' })
+    expect(sent().placeId).toBeUndefined()
+  })
+
+  it('needs sharing, and says so', async () => {
+    app.places = [home]
+    app.sharing = 'paused'
+    show(panel)
+    await choose('Home')
+    expect(screen.getByRole('switch', { name: /Let go by itself/ })).toBeDisabled()
+    expect(screen.getByText('Share your location with Family first.')).toBeInTheDocument()
+    await tie()
+    expect(sent().placeId).toBeUndefined()
+  })
+
+  it('still takes somewhere that isn’t saved', async () => {
+    app.places = [home]
+    show(panel)
+    await screen.findByRole('combobox', { name: /Where to/ })
+    await userEvent.type(screen.getByRole('textbox', { name: 'Somewhere else' }), 'Gym')
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+    await tie()
+    expect(sent()).toMatchObject({ note: 'Gym' })
+  })
+
+  it('tells its owner whether it will let go by itself', async () => {
+    given(thread({ ownerId: 'me', note: null, place: 'Home', dueAt: inMinutes(20) }))
+    const { unmount } = show(panel)
+    expect(await screen.findByText(/It lets go by itself when you get to Home/)).toBeInTheDocument()
+    unmount()
+    queryClient.clear()
+    app.sharing = 'paused'
+    show(panel)
+    expect(await screen.findByText(/You’re not sharing your location with Family, so let go yourself/)).toBeInTheDocument()
+  })
+
+  it('shows others where it is headed', async () => {
+    given(thread({ note: null, place: 'Home', dueAt: inMinutes(20) }))
+    show(panel)
+    expect(await screen.findByText('Headed for Home')).toBeInTheDocument()
   })
 })
 

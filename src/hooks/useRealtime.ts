@@ -71,8 +71,8 @@ export function useFeedRealtime(circleIds: string[]) {
       }
       const onActivity = (row: Record<string, unknown>) => {
         refreshActivity()
-        // Leaving takes the person's thread along.
-        if (/^(thread|member)_/.test(String(row.event_type))) refreshThreads()
+        // Leaving takes the person's thread along; a removed place, its destination.
+        if (/^(thread_|member_|place_removed)/.test(String(row.event_type))) refreshThreads()
         if (/^place_/.test(String(row.event_type))) void qc.invalidateQueries({ queryKey: placeKeys.circle(circleId) })
         // Joins, departures and ownership changes alter the roster.
         if (/^(member|owner)_/.test(String(row.event_type))) {

@@ -41,6 +41,8 @@ export interface SafetyThread {
   ownerAvatarUrl: string | null
   /** Where they're headed, in their words. */
   note: string | null
+  /** The saved place where it lets go by itself; null if there is none. */
+  place: string | null
   tiedAt: string
   dueAt: string
   checkingBy: { userId: string; name: string } | null

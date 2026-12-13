@@ -101,6 +101,7 @@ _Last updated: 2026-12-14 · Phases 1–5 implemented. **Not yet deployed**, and
 - Never holds a location. The row is deleted when the thread is let go; the activity feed keeps what happened.
 - Only the person who tied it can extend it. Someone else can close it only after it snaps and after saying they'll check.
 - On the Activity page, with a banner on every page. With push set up (0014), it also reaches closed apps.
+- **Letting go on arrival** (migration `0015_thread_arrival.sql`): a thread can be headed for a saved place, and the first good location inside it lets go. Needs sharing, not arrival alerts. Ignored: vague locations, over 30 km/h, and anything recorded before the thread was tied. The feed says it let go by itself, and never where: don't add the place there. It can't notice while the app is closed, but opening it from the "Are you there yet?" reminder is enough.
 
 ## Completed (Phase 5)
 
@@ -188,6 +189,7 @@ _Last updated: 2026-12-14 · Phases 1–5 implemented. **Not yet deployed**, and
 | `20261213000012_hardening.sql` | Limit on wrong invitation codes, old invitations refused after removal, limits that hold under parallel requests, no Realtime deletes, stricter profile photos |
 | `20261213000013_places.sql` | Places, arrival and departure alerts. Needs 0012 |
 | `20261214000014_push.sql` | Push devices, queue and minute job. Needs 0013 |
+| `20261214000015_thread_arrival.sql` | Safety threads that let go on reaching a saved place. Needs 0011 and 0013 |
 
 ## Testing status
 
@@ -195,20 +197,21 @@ Verified on 2026-12-13 unless noted.
 
 | Check | Result |
 |---|---|
-| `npm run check` (types, lint, unit tests, production build) | ✅ 177 / 177 tests (2026-12-14) |
+| `npm run check` (types, lint, unit tests, production build) | ✅ 184 / 184 tests (2026-12-14) |
 | Database tests on a **real local Supabase** (Postgres 17, Auth, Realtime, Storage) | ✅ 257 / 257 |
 | Same tests on plain Postgres + shim, and the invitation race | ✅ 257 / 257; one winner, one use |
 | Browser run: production build with the production headers against local Supabase, two people (desktop and phone size) | ✅ 32 / 32 steps: sign-up, invitation, live join / location / move / pause, check-in, full SOS cycle, search, profile, photo, offline, account deletion, sign-out |
 | Separate accounts against the API and Realtime | ✅ Outsiders can't join channels or read any table; removed members stop receiving on an open channel; events can't be forged; photo folders are isolated |
 | Map with real OpenFreeMap tiles | ✅ Checked visually, desktop and mobile |
-| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009 to 0014 were not yet applied when last checked** |
-| Migration 0011 on an in-memory Postgres with every earlier migration | ✅ Limits, who may do what, snapping, leaving, account deletion, run twice. The pgTAP suite has no thread tests yet |
+| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009 to 0014 were not yet applied when last checked, and 0015 is new** |
+| Migration 0011 on an in-memory Postgres with every earlier migration | ✅ Limits, who may do what, snapping, leaving, account deletion, run twice. The pgTAP suite covers only letting go on arrival (0015) so far |
 | Migration 0012: pgTAP on Postgres 16 + shim with all other suites, and over HTTP through PostgREST 13 on Supabase's Postgres 17 image | ✅ 297 / 297, races, 40 parallel guesses cut off at 10. Not run against Supabase's Storage or Realtime services |
 | Migration 0013: pgTAP on Postgres 16 + shim with all other suites | ✅ 341 / 341 |
 | Places in Chromium with a simulated server, phone and desktop size | ✅ Switch, map picker, saving, arrival message, place on the map. Not run against a real Supabase or a real phone |
 | Migration 0014 (2026-12-14): pgTAP on Postgres 16 + shim with all other suites, and races | ✅ 374 / 374 |
 | Push from SOS to device: Supabase's Postgres 17 image with pg_net and pg_cron, PostgREST, the function in Deno, and a stand-in push service that decrypts | ✅ Arrived within a second, signed and encrypted; dead device removed; failed device retried; thread reminder and snap sent by the minute job |
 | Push in Chromium, built service worker, with no page open | ✅ Shown, and once when sent twice. **Not tested with Google's or Apple's real push services, or on a phone** |
+| Migration 0015 (2026-12-14): pgTAP on Postgres 16 + shim with all other suites, run twice, and races | ✅ 400 / 400. Not run in a browser, against a real Supabase, or on a phone |
 | Migration 0008 on an in-memory Postgres with the real profile policies | ✅ Own profile only, known borders only, safe to run twice |
 | Landing page and staying signed in, in Chromium with a simulated server | ✅ Three screen sizes, reduced motion, no signal, signal returning, rejected session. The 32-step run above was made before these changes and not repeated |
 | Vercel deployment | ⚠️ **Not done** |

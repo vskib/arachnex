@@ -155,6 +155,8 @@ export type SafetyThreadRow = {
   created_at: string
   due_at: string
   checking_by: string | null
+  /** Missing on a database without migration 0015. */
+  place_id?: string | null
 }
 
 export type PlaceRow = {
@@ -232,7 +234,10 @@ export interface Database {
       create_sos: { Args: { p_circle: string }; Returns: Json }
       acknowledge_sos: { Args: { p_alert: string }; Returns: undefined }
       close_sos: { Args: { p_alert: string; p_outcome: 'resolved' | 'cancelled' }; Returns: undefined }
-      tie_thread: { Args: { p_circle: string; p_minutes: number; p_note?: string | null }; Returns: string }
+      tie_thread: {
+        Args: { p_circle: string; p_minutes: number; p_note?: string | null; p_place?: string }
+        Returns: string
+      }
       extend_thread: { Args: { p_thread: string; p_minutes: number }; Returns: undefined }
       check_on_thread: { Args: { p_thread: string }; Returns: undefined }
       release_thread: { Args: { p_thread: string }; Returns: undefined }

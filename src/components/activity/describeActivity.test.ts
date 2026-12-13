@@ -45,6 +45,14 @@ describe('describeActivity', () => {
     expect(describeActivity(found, 'ben').text).toBe('Ana checked: you’re safe')
   })
 
+  it('says when a thread let go by itself, so it isn’t taken for their own word', () => {
+    const m = { actor_name: 'Ben', user_id: 'ben', display_name: 'Ben', auto: true }
+    expect(describeActivity(entry('thread_released', m), 'ana').text).toBe('Ben’s thread let go by itself on arrival')
+    expect(describeActivity(entry('thread_released', { ...m, late: true }), 'ben').text).toBe(
+      'Your thread let go by itself on arrival, after it snapped',
+    )
+  })
+
   it('names the place someone arrived at', () => {
     const m = { actor_name: 'Ben', place_name: 'Home' }
     expect(describeActivity(entry('place_arrived', m), 'ana').text).toBe('Ben arrived at Home')

@@ -9,12 +9,15 @@ export async function listThreads(): Promise<SafetyThread[]> {
   if (rows.length === 0) return []
 
   const ids = [...new Set(rows.flatMap((r) => (r.checking_by ? [r.created_by, r.checking_by] : [r.created_by])))]
-  const { data: profiles, error: profilesError } = await supabase
-    .from('profiles')
-    .select('id, display_name, avatar_url')
-    .in('id', ids)
-  if (profilesError) throw profilesError
-  const byId = new Map(profiles.map((p) => [p.id, p]))
+  const placeIds = [...new Set(rows.flatMap((r) => r.place_id ?? []))]
+  const [profiles, places] = await Promise.all([
+    supabase.from('profiles').select('id, display_name, avatar_url').in('id', ids),
+    placeIds.length > 0 ? supabase.from('places').select('id, name').in('id', placeIds) : { data: [], error: null },
+  ])
+  if (profiles.error) throw profiles.error
+  if (places.error) throw places.error
+  const byId = new Map(profiles.data.map((p) => [p.id, p]))
+  const placeName = new Map(places.data.map((p) => [p.id, p.name]))
   const nameOf = (id: string) => byId.get(id)?.display_name ?? 'A member'
 
   return rows.map((r) => ({
@@ -24,17 +27,28 @@ export async function listThreads(): Promise<SafetyThread[]> {
     ownerName: nameOf(r.created_by),
     ownerAvatarUrl: byId.get(r.created_by)?.avatar_url ?? null,
     note: r.note,
+    place: (r.place_id && placeName.get(r.place_id)) || null,
     tiedAt: r.created_at,
     dueAt: r.due_at,
     checkingBy: r.checking_by ? { userId: r.checking_by, name: nameOf(r.checking_by) } : null,
   }))
 }
 
-export async function tieThread(input: { circleId: string; minutes: number; note?: string }): Promise<void> {
+export interface NewThread {
+  circleId: string
+  minutes: number
+  note?: string
+  /** Let go by itself on reaching this saved place. */
+  placeId?: string
+}
+
+export async function tieThread(input: NewThread): Promise<void> {
   const { error } = await getSupabase().rpc('tie_thread', {
     p_circle: input.circleId,
     p_minutes: input.minutes,
     p_note: input.note ?? null,
+    // Left out when unused, so plain threads work without migration 0015.
+    ...(input.placeId && { p_place: input.placeId }),
   })
   if (error) throw error
 }

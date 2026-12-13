@@ -76,7 +76,11 @@ const SECTIONS: LegalSection[] = [
           </tr>
           <tr>
             <th scope="row">Safety threads: when you’re due, where you’re headed if you say so, and who is checking on you</th>
-            <td>So your circle knows to check on you if you’re late. A thread doesn’t hold your location.</td>
+            <td>
+              So your circle knows to check on you if you’re late.
+              A thread doesn’t hold your location. If you have it let go at a saved place, the locations you share with that
+              circle are compared with the place, and the circle is told when you arrive.
+            </td>
             <td>
               Until you let go, someone confirms you’re safe, or you leave the circle. What happened stays in the circle’s
               activity, like check-ins.

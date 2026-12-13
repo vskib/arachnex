@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
+import { Toggle } from '@/components/ui/Toggle'
+import { useMySharing } from '@/hooks/useCircle'
 import { useNow } from '@/hooks/useLocation'
+import { usePlaces } from '@/hooks/usePlaces'
 import { useCheckOnThread, useExtendThread, useReleaseThread, useThreads, useTieThread } from '@/hooks/useThreads'
 import { describeError } from '@/services/errors'
 import type { SafetyThread } from '@/types/activity'
@@ -41,6 +44,7 @@ interface ThreadPanelProps {
 export function ThreadPanel({ circleId, circleName, myUserId }: ThreadPanelProps) {
   const threads = useThreads()
   const now = useNow(10_000)
+  const sharing = useMySharing().data?.[circleId] === 'on'
   const here = threads.data?.filter((t) => t.circleId === circleId) ?? []
   const mine = here.find((t) => t.ownerId === myUserId)
   const others = here.filter((t) => t.ownerId !== myUserId)
@@ -68,9 +72,9 @@ export function ThreadPanel({ circleId, circleName, myUserId }: ThreadPanelProps
             <Notice tone="error">Couldn’t load safety threads. {describeError(threads.error)}</Notice>
           </div>
         ) : mine ? (
-          <MyThread thread={mine} circleName={circleName} now={now} />
+          <MyThread thread={mine} circleName={circleName} sharing={sharing} now={now} />
         ) : (
-          threads.data && <TieForm circleId={circleId} circleName={circleName} now={now} />
+          threads.data && <TieForm circleId={circleId} circleName={circleName} sharing={sharing} now={now} />
         )}
       </div>
       {list(others.filter((t) => !isLate(t)), 'border-t')}
@@ -78,12 +82,26 @@ export function ThreadPanel({ circleId, circleName, myUserId }: ThreadPanelProps
   )
 }
 
-function TieForm({ circleId, circleName, now }: { circleId: string; circleName: string; now: Date }) {
+interface TieFormProps {
+  circleId: string
+  circleName: string
+  /** Whether I share my location with this circle. */
+  sharing: boolean
+  now: Date
+}
+
+function TieForm({ circleId, circleName, sharing, now }: TieFormProps) {
   const tie = useTieThread()
+  const places = usePlaces(circleId).data ?? []
+  const [placeId, setPlaceId] = useState('')
+  const [auto, setAuto] = useState(true)
   const [note, setNote] = useState('')
   const [time, setTime] = useState(() => timeFieldIn(60, new Date()))
   const due = nextOccurrence(time, now)
   const tooSoon = due !== null && minutesUntil(due, now) < THREAD_MIN_MINUTES
+  // Undefined again if someone removes the place meanwhile.
+  const place = places.find((p) => p.id === placeId)
+  const letsGo = auto && sharing
   const tomorrow = due !== null && due.getDate() !== now.getDate()
 
   const onSubmit = (e: FormEvent) => {
@@ -91,7 +109,9 @@ function TieForm({ circleId, circleName, now }: { circleId: string; circleName: 
     // The time may have passed while the form was open.
     const at = new Date()
     const target = nextOccurrence(time, at)
-    if (target) tie.mutate({ circleId, minutes: minutesUntil(target, at), note: note.trim() || undefined })
+    if (!target) return
+    const where = place ? (letsGo ? { placeId: place.id } : { note: place.name }) : { note: note.trim() || undefined }
+    tie.mutate({ circleId, minutes: minutesUntil(target, at), ...where })
   }
 
   return (
@@ -101,16 +121,24 @@ function TieForm({ circleId, circleName, now }: { circleId: string; circleName: 
         even if your phone has died.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_9rem]">
-        <label className="text-sm">
-          Where to? <span className="text-silver">(optional)</span>
-          <input
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            maxLength={THREAD_NOTE_MAX}
-            placeholder="Walking home from work"
-            className={`mt-1.5 ${FIELD}`}
-          />
-        </label>
+        <div>
+          <label className="text-sm">
+            Where to? <span className="text-silver">(optional)</span>
+            {places.length > 0 ? (
+              <select value={place?.id ?? ''} onChange={(e) => setPlaceId(e.target.value)} className={`mt-1.5 ${FIELD}`}>
+                <option value="">Somewhere else</option>
+                {places.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <NoteField value={note} onChange={setNote} />
+            )}
+          </label>
+          {places.length > 0 && !place && <NoteField value={note} onChange={setNote} label="Somewhere else" />}
+        </div>
         <label className="text-sm">
           There by
           <input
@@ -122,6 +150,21 @@ function TieForm({ circleId, circleName, now }: { circleId: string; circleName: 
           />
         </label>
       </div>
+      {place && (
+        <div className="mt-2">
+          <Toggle
+            label="Let go by itself when I get there"
+            hint={
+              sharing
+                ? 'Keep ARACHNEX open, or open it when you arrive. It can’t notice while it’s closed.'
+                : `Share your location with ${circleName} first.`
+            }
+            checked={letsGo}
+            disabled={!sharing}
+            onChange={setAuto}
+          />
+        </div>
+      )}
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Set the time from now">
         {QUICK.map((q) => (
           <button
@@ -156,7 +199,34 @@ function TieForm({ circleId, circleName, now }: { circleId: string; circleName: 
   )
 }
 
-function MyThread({ thread, circleName, now }: { thread: SafetyThread; circleName: string; now: Date }) {
+interface NoteFieldProps {
+  value: string
+  onChange: (value: string) => void
+  /** Only when no label is wrapped around it. */
+  label?: string
+}
+
+function NoteField({ value, onChange, label }: NoteFieldProps) {
+  return (
+    <input
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      maxLength={THREAD_NOTE_MAX}
+      aria-label={label}
+      placeholder="Walking home from work"
+      className={`mt-1.5 ${FIELD}`}
+    />
+  )
+}
+
+interface MyThreadProps {
+  thread: SafetyThread
+  circleName: string
+  sharing: boolean
+  now: Date
+}
+
+function MyThread({ thread, circleName, sharing, now }: MyThreadProps) {
   const release = useReleaseThread()
   const extend = useExtendThread()
   const snapped = hasSnapped(thread, now)
@@ -173,6 +243,13 @@ function MyThread({ thread, circleName, now }: { thread: SafetyThread; circleNam
             ? `It snapped. ${thread.checkingBy.name} is checking on you, so let them know you’re OK.`
             : `It snapped, and ${circleName} can see you’re late. Let go if you’re safe.`}
       </p>
+      {thread.place && (
+        <p className="mt-2 text-sm text-silver">
+          {sharing
+            ? `It lets go by itself when you get to ${thread.place}, if ARACHNEX is open.`
+            : `You’re not sharing your location with ${circleName}, so let go yourself when you get to ${thread.place}.`}
+        </p>
+      )}
       {error && (
         <div className="mt-3">
           <Notice tone="error">{describeError(error)}</Notice>
@@ -268,6 +345,7 @@ function Line({ thread, snapped, now }: { thread: SafetyThread; snapped: boolean
   const waiting = !snapped && hasSnapped(thread, now)
   return (
     <div className="mt-3">
+      {thread.place && <p className="text-sm break-words text-silver">Headed for {thread.place}</p>}
       {thread.note && <p className="text-sm break-words text-silver">{thread.note}</p>}
       <ThreadLine progress={threadProgress(thread, now)} snapped={snapped} />
       <div className="flex items-baseline justify-between gap-3 text-sm">

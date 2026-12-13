@@ -79,6 +79,10 @@ export function describeActivity(e: ActivityEntry, myUserId: string | undefined)
     case 'thread_checking':
       return { icon: Eye, tone: 'default', text: `${who} went to check on ${threadOwner}` }
     case 'thread_released':
+      if (e.metadata.auto === true) {
+        const late = e.metadata.late === true ? ', after it snapped' : ''
+        return { icon: CircleCheck, tone: 'live', text: `${isMe ? 'Your' : `${who}’s`} thread let go by itself on arrival${late}` }
+      }
       return e.metadata.user_id === e.actorId
         ? { icon: CircleCheck, tone: 'live', text: e.metadata.late === true ? `${who} let go of the thread after it snapped` : `${who} arrived and let go of the thread` }
         : { icon: CircleCheck, tone: 'live', text: `${who} checked: ${threadOwner === 'you' ? 'you’re' : `${threadOwner} is`} safe` }

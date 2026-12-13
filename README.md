@@ -62,6 +62,7 @@ Never put the **service-role** key in any `VITE_*` variable. The build stops if 
 - **SOS alerts** carry the sender's location only if they share with that circle, and the location is erased when the alert closes. An SOS that can't be sent fails visibly; it is never queued and sent later.
 - **Locations** are kept as the latest point per user per circle (no history). They are visible only while the viewer and owner are both active members, the owner's sharing for that circle is on, and the point is under 24 hours old. After 5 minutes the UI labels a point "Last seen" instead of live.
 - **Places** are saved per circle. The database compares each incoming location with them, only for people who turned on "Tell this circle when I arrive or leave" (off by default, and separate from sharing). Only each person's latest arrival or departure is kept, so this is not a history: the next one replaces it, it is hidden after 24 hours, and pausing or stopping erases it.
+- **Safety threads** can be headed for a saved place. The database then lets go of the thread on arrival, if the person shares with that circle and has ARACHNEX open. The circle's feed says it happened by itself, not where.
 - **The service worker** caches only the static app shell. API responses (locations, circles, alerts) are never cached, and sign-out clears all in-memory and cached private data.
 
 ## Map

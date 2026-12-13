@@ -17,6 +17,7 @@ const thread: SafetyThread = {
   ownerId: 'ben',
   ownerName: 'Ben',
   ownerAvatarUrl: null,
+  place: null,
   note: null,
   tiedAt: at(20, 0).toISOString(),
   dueAt: at(21, 0).toISOString(),
