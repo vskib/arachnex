@@ -6,11 +6,13 @@ import { MobileHeader } from '@/components/layout/MobileHeader'
 import { OfflineBanner } from '@/components/layout/OfflineBanner'
 import { TopBar } from '@/components/layout/TopBar'
 import { SosBanner } from '@/components/alerts/SosBanner'
+import { ThreadBanner } from '@/components/thread/ThreadBanner'
 import { useAlertRuntime } from '@/hooks/useAlerts'
 import { useMyCircles } from '@/hooks/useCircle'
 import { useIsDesktop } from '@/hooks/useIsDesktop'
 import { useLocationRuntime } from '@/hooks/useLocation'
 import { useFeedRealtime } from '@/hooks/useRealtime'
+import { useThreadRuntime } from '@/hooks/useThreads'
 
 /**
  * Desktop: sidebar | top bar + content (the Tracker adds its own right panel).
@@ -19,6 +21,7 @@ import { useFeedRealtime } from '@/hooks/useRealtime'
 export function AppLayout() {
   useLocationRuntime()
   useAlertRuntime()
+  useThreadRuntime()
   const { data: circles } = useMyCircles()
   useFeedRealtime(circles?.map((c) => c.id) ?? [])
   const desktop = useIsDesktop()
@@ -31,6 +34,7 @@ export function AppLayout() {
         {desktop ? <TopBar /> : <MobileHeader />}
         <OfflineBanner />
         <SosBanner />
+        <ThreadBanner />
         <main className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
           {!onMap && <CornerWeb />}
           <div className={onMap ? 'h-full' : 'relative'}>

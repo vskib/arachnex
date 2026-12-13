@@ -9,11 +9,14 @@ import {
   Pause,
   Radio,
   Siren,
+  Spline,
+  Timer,
   UserMinus,
   UserPlus,
   type LucideIcon,
 } from 'lucide-react'
 import type { ActivityEntry } from '@/types/activity'
+import { formatClock } from '@/utils/thread'
 
 export interface ActivityView {
   icon: LucideIcon
@@ -25,6 +28,12 @@ export interface ActivityView {
 
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined)
 
+/** ", due 9:30 PM", in the reader's own time zone. */
+function until(e: ActivityEntry): string {
+  const due = new Date(str(e.metadata.due_at) ?? '')
+  return Number.isNaN(due.getTime()) ? '' : `, due ${formatClock(due)}`
+}
+
 /** Turns a log entry into one sentence, from the reader's point of view. */
 export function describeActivity(e: ActivityEntry, myUserId: string | undefined): ActivityView {
   const isMe = e.actorId !== null && e.actorId === myUserId
@@ -35,6 +44,8 @@ export function describeActivity(e: ActivityEntry, myUserId: string | undefined)
   // Whose SOS: the actor's own, or another member's.
   const sender = str(e.metadata.sender_name)
   const whoseSos = sender && sender !== actorName ? `${sender}’s SOS` : isMe ? 'your SOS' : 'their SOS'
+
+  const threadOwner = e.metadata.user_id === myUserId ? 'you' : subject
 
   switch (e.type) {
     case 'circle_created':
@@ -57,6 +68,16 @@ export function describeActivity(e: ActivityEntry, myUserId: string | undefined)
       return { icon: MapPinOff, tone: 'default', text: `${who} stopped location sharing` }
     case 'check_in':
       return { icon: MessageCircleCheck, tone: 'live', text: `${who} checked in`, note: str(e.metadata.note) }
+    case 'thread_tied':
+      return { icon: Spline, tone: 'default', text: `${who} tied a thread${until(e)}`, note: str(e.metadata.note) }
+    case 'thread_extended':
+      return { icon: Timer, tone: 'default', text: `${who} needed more time${until(e)}` }
+    case 'thread_checking':
+      return { icon: Eye, tone: 'default', text: `${who} went to check on ${threadOwner}` }
+    case 'thread_released':
+      return e.metadata.user_id === e.actorId
+        ? { icon: CircleCheck, tone: 'live', text: e.metadata.late === true ? `${who} let go of the thread after it snapped` : `${who} arrived and let go of the thread` }
+        : { icon: CircleCheck, tone: 'live', text: `${who} checked: ${threadOwner === 'you' ? 'you’re' : `${threadOwner} is`} safe` }
     case 'sos_created':
       return { icon: Siren, tone: 'alert', text: `${who} sent an SOS` }
     case 'sos_acknowledged':

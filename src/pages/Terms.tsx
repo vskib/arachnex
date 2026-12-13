@@ -40,6 +40,7 @@ const SECTIONS: LegalSection[] = [
         <ul>
           <li>turn on sharing on someone’s phone without their knowledge, or pressure them into it;</li>
           <li>sign in to someone else’s account, or make one in their name;</li>
+          <li>force anyone to share a location, check in or tie a safety thread, or punish them for being late;</li>
           <li>use ARACHNEX to stalk, harass, threaten or control anyone;</li>
           <li>pass on a member’s location, photo or check-ins outside the circle without their permission.</li>
         </ul>
@@ -70,7 +71,7 @@ const SECTIONS: LegalSection[] = [
   },
   {
     id: 'emergencies',
-    title: 'SOS is not an emergency service',
+    title: 'SOS and safety threads are not emergency services',
     body: (
       <>
         <p>
@@ -82,6 +83,10 @@ const SECTIONS: LegalSection[] = [
         <p>
           An SOS needs an internet connection. If it can’t be sent, the app tells you, and it won’t send it later by
           itself. Don’t rely on ARACHNEX as your only way to get help.
+        </p>
+        <p>
+          A safety thread works the same way. When it snaps, your circle sees it only in ARACHNEX, when they have it open.
+          Nobody else is contacted, and we can’t promise that anyone will check on you.
         </p>
       </>
     ),
@@ -141,7 +146,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         We provide ARACHNEX with reasonable care, but as it is, without promising it will always work. As far as the law
-        allows, we aren’t responsible for harm that comes from relying on a late or wrong location, or on an SOS nobody saw.
+        allows, we aren’t responsible for harm that comes from relying on a late or wrong location, or on an SOS or a snapped thread nobody saw.
         Nothing here takes away rights that Philippine law gives you, or our responsibility for fraud, gross negligence or
         misuse of your personal information.
       </p>

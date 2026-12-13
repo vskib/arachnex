@@ -20,7 +20,9 @@ const MESSAGES: Record<string, string> = {
   AX429: '', // limits; server message names the limit
   '23505': 'That username is taken. Try another.', // the only unique value people type
   '42501': 'You don’t have permission to do that.',
+  PGRST202: 'The database is missing its latest update, so this doesn’t work yet.',
   PGRST204: 'The database is missing its latest update, so this can’t be saved yet.',
+  PGRST205: 'The database is missing its latest update, so this doesn’t work yet.',
   PGRST301: 'Your session has ended. Sign in again.',
 }
 

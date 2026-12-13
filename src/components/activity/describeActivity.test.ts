@@ -37,6 +37,14 @@ describe('describeActivity', () => {
     )
   })
 
+  it('tells apart arriving and being found safe by someone else', () => {
+    const own = entry('thread_released', { actor_name: 'Ben', user_id: 'ben', display_name: 'Ben' })
+    expect(describeActivity(own, 'ana').text).toBe('Ben arrived and let go of the thread')
+    const found = entry('thread_released', { actor_name: 'Ana', user_id: 'ben', display_name: 'Ben' }, 'ana')
+    expect(describeActivity(found, 'cat').text).toBe('Ana checked: Ben is safe')
+    expect(describeActivity(found, 'ben').text).toBe('Ana checked: you’re safe')
+  })
+
   it('never names someone who deleted their account', () => {
     expect(describeActivity(entry('member_left', { account_deleted: true }, null), 'ana').text).toBe(
       'A member deleted their account',

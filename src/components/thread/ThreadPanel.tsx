@@ -1,0 +1,282 @@
+import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router'
+import { Avatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
+import { Notice } from '@/components/ui/Notice'
+import { useNow } from '@/hooks/useLocation'
+import { useCheckOnThread, useExtendThread, useReleaseThread, useThreads, useTieThread } from '@/hooks/useThreads'
+import { describeError } from '@/services/errors'
+import type { SafetyThread } from '@/types/activity'
+import {
+  confirmedSnapped,
+  formatClock,
+  hasSnapped,
+  minutesUntil,
+  nextOccurrence,
+  THREAD_MIN_MINUTES,
+  THREAD_NOTE_MAX,
+  threadProgress,
+  threadTiming,
+  timeFieldIn,
+} from '@/utils/thread'
+import { ThreadLine } from './ThreadLine'
+
+const QUICK = [
+  { minutes: 30, label: '30 min' },
+  { minutes: 60, label: '1 hour' },
+  { minutes: 120, label: '2 hours' },
+  { minutes: 240, label: '4 hours' },
+]
+
+const FIELD =
+  'min-h-11 w-full rounded-ctl border border-line-strong bg-abyss px-3 text-white placeholder:text-silver/70 focus:border-cyan focus:outline-none'
+
+interface ThreadPanelProps {
+  circleId: string
+  circleName: string
+  myUserId: string
+}
+
+/** This circle's safety threads: mine, or the form to tie one, then everyone else's. */
+export function ThreadPanel({ circleId, circleName, myUserId }: ThreadPanelProps) {
+  const threads = useThreads()
+  const now = useNow(10_000)
+  const here = threads.data?.filter((t) => t.circleId === circleId) ?? []
+  const mine = here.find((t) => t.ownerId === myUserId)
+  const others = here.filter((t) => t.ownerId !== myUserId)
+  const isLate = (t: SafetyThread) => confirmedSnapped(t, threads.dataUpdatedAt, now)
+
+  const list = (items: SafetyThread[], edge: 'border-t' | 'border-b') =>
+    items.length > 0 && (
+      <ul className={`divide-y divide-line ${edge} border-line`}>
+        {items.map((t) => (
+          <TheirThread key={t.id} thread={t} myUserId={myUserId} snapped={isLate(t)} now={now} />
+        ))}
+      </ul>
+    )
+
+  return (
+    <section aria-labelledby="thread-heading" className="rounded-panel border border-line bg-deep">
+      {/* Someone who is late comes before anything else. */}
+      {list(others.filter(isLate), 'border-b')}
+      <div className="p-4 sm:p-5">
+        <h2 id="thread-heading" className="font-sans text-base font-semibold">
+          {mine ? 'Your safety thread' : 'Heading out?'}
+        </h2>
+        {threads.isError && !threads.data ? (
+          <div className="mt-3">
+            <Notice tone="error">Couldn’t load safety threads. {describeError(threads.error)}</Notice>
+          </div>
+        ) : mine ? (
+          <MyThread thread={mine} circleName={circleName} now={now} />
+        ) : (
+          threads.data && <TieForm circleId={circleId} circleName={circleName} now={now} />
+        )}
+      </div>
+      {list(others.filter((t) => !isLate(t)), 'border-t')}
+    </section>
+  )
+}
+
+function TieForm({ circleId, circleName, now }: { circleId: string; circleName: string; now: Date }) {
+  const tie = useTieThread()
+  const [note, setNote] = useState('')
+  const [time, setTime] = useState(() => timeFieldIn(60, new Date()))
+  const due = nextOccurrence(time, now)
+  const tooSoon = due !== null && minutesUntil(due, now) < THREAD_MIN_MINUTES
+  const tomorrow = due !== null && due.getDate() !== now.getDate()
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    // The time may have passed while the form was open.
+    const at = new Date()
+    const target = nextOccurrence(time, at)
+    if (target) tie.mutate({ circleId, minutes: minutesUntil(target, at), note: note.trim() || undefined })
+  }
+
+  return (
+    <form onSubmit={onSubmit}>
+      <p className="mt-1 text-sm text-silver">
+        Tie a thread to {circleName} and let go when you arrive. If you don’t, it snaps and they’re told to check on you,
+        even if your phone has died.
+      </p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_9rem]">
+        <label className="text-sm">
+          Where to? <span className="text-silver">(optional)</span>
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={THREAD_NOTE_MAX}
+            placeholder="Walking home from work"
+            className={`mt-1.5 ${FIELD}`}
+          />
+        </label>
+        <label className="text-sm">
+          There by
+          <input
+            type="time"
+            required
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+            className={`mt-1.5 ${FIELD}`}
+          />
+        </label>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Set the time from now">
+        {QUICK.map((q) => (
+          <button
+            key={q.minutes}
+            type="button"
+            onClick={() => setTime(timeFieldIn(q.minutes, new Date()))}
+            className="min-h-11 rounded-ctl border border-line px-3 text-sm text-silver hover:border-cyan hover:text-white"
+          >
+            {q.label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button type="submit" loading={tie.isPending} disabled={!due || tooSoon}>
+          Tie a thread
+        </Button>
+        <p className="text-sm text-silver" aria-live="polite">
+          {tooSoon
+            ? `Pick a time at least ${THREAD_MIN_MINUTES} minutes away.`
+            : due && `Snaps at ${formatClock(due)}${tomorrow ? ' tomorrow' : ''}.`}
+        </p>
+      </div>
+      <p className="mt-4 text-xs text-silver">
+        They see it when they have ARACHNEX open. It doesn’t send your location or call for help. In danger, call 911.
+      </p>
+      {tie.isError && (
+        <div className="mt-3">
+          <Notice tone="error">{describeError(tie.error)}</Notice>
+        </div>
+      )}
+    </form>
+  )
+}
+
+function MyThread({ thread, circleName, now }: { thread: SafetyThread; circleName: string; now: Date }) {
+  const release = useReleaseThread()
+  const extend = useExtendThread()
+  const snapped = hasSnapped(thread, now)
+  const error = release.error ?? extend.error
+  const busy = release.isPending || extend.isPending
+
+  return (
+    <>
+      <Line thread={thread} snapped={snapped} now={now} />
+      <p className="mt-4 text-sm" aria-live="polite">
+        {!snapped
+          ? `If you haven’t let go by ${formatClock(thread.dueAt)}, ${circleName} is told to check on you.`
+          : thread.checkingBy
+            ? `It snapped. ${thread.checkingBy.name} is checking on you, so let them know you’re OK.`
+            : `It snapped, and ${circleName} can see you’re late. Let go if you’re safe.`}
+      </p>
+      {error && (
+        <div className="mt-3">
+          <Notice tone="error">{describeError(error)}</Notice>
+        </div>
+      )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button loading={release.isPending} disabled={busy} onClick={() => release.mutate(thread.id)}>
+          I’m safe, let go
+        </Button>
+        {[15, 60].map((minutes) => (
+          <Button
+            key={minutes}
+            variant="secondary"
+            disabled={busy}
+            onClick={() => extend.mutate({ threadId: thread.id, minutes })}
+          >
+            {minutes === 60 ? '1 more hour' : `${minutes} more min`}
+          </Button>
+        ))}
+      </div>
+    </>
+  )
+}
+
+interface TheirThreadProps {
+  thread: SafetyThread
+  myUserId: string
+  snapped: boolean
+  now: Date
+}
+
+function TheirThread({ thread, myUserId, snapped, now }: TheirThreadProps) {
+  const navigate = useNavigate()
+  const check = useCheckOnThread()
+  const release = useReleaseThread()
+  const iCheck = thread.checkingBy?.userId === myUserId
+  const error = check.error ?? release.error
+  const name = thread.ownerName
+
+  return (
+    <li className={`p-4 sm:p-5 ${snapped ? 'border-l-2 border-l-alert' : ''}`}>
+      <div className="flex items-center gap-3">
+        <Avatar name={name} url={thread.ownerAvatarUrl} size={38} />
+        <h3 className="min-w-0 flex-1 font-sans text-base font-semibold break-words">
+          {snapped ? `${name}’s thread snapped` : `${name} is on the way`}
+        </h3>
+      </div>
+      <Line thread={thread} snapped={snapped} now={now} />
+      {snapped && (
+        <>
+          <p className="mt-4 text-sm" aria-live="polite">
+            {iCheck
+              ? `You’re checking on ${name}. Call or message them. Once you know they’re safe, close the thread.`
+              : thread.checkingBy
+                ? `${thread.checkingBy.name} is checking on them.`
+                : `They haven’t let go or asked for more time. Nobody is checking on them yet.`}
+          </p>
+          {error && (
+            <div className="mt-3">
+              <Notice tone="error">{describeError(error)}</Notice>
+            </div>
+          )}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {iCheck ? (
+              <Button loading={release.isPending} onClick={() => release.mutate(thread.id)}>
+                {name} is safe
+              </Button>
+            ) : (
+              <Button
+                variant={thread.checkingBy ? 'secondary' : 'primary'}
+                loading={check.isPending}
+                onClick={() => check.mutate(thread.id)}
+              >
+                {thread.checkingBy ? 'I’ll check instead' : 'I’ll check on them'}
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              onClick={() => void navigate('/', { state: { focusUserId: thread.ownerId } })}
+            >
+              Show on tracker
+            </Button>
+          </div>
+        </>
+      )}
+    </li>
+  )
+}
+
+/** The drawing, with the same facts in words under each end. */
+function Line({ thread, snapped, now }: { thread: SafetyThread; snapped: boolean; now: Date }) {
+  // Not confirmed yet: due, but the server hasn't been asked since.
+  const waiting = !snapped && hasSnapped(thread, now)
+  return (
+    <div className="mt-3">
+      {thread.note && <p className="text-sm break-words text-silver">{thread.note}</p>}
+      <ThreadLine progress={threadProgress(thread, now)} snapped={snapped} />
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="text-silver">Tied {formatClock(thread.tiedAt)}</span>
+        <strong className={`font-semibold ${snapped ? 'text-alert' : ''}`}>
+          {waiting ? 'Due now' : threadTiming(thread, now)}
+        </strong>
+        <span className="text-silver">Due {formatClock(thread.dueAt)}</span>
+      </div>
+    </div>
+  )
+}

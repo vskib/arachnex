@@ -48,8 +48,9 @@ export function notifiableTypes(s: NotificationSettings): ActivityEventType[] {
     'sos_acknowledged',
     'sos_resolved',
     'sos_cancelled',
+    'thread_checking',
     ...(s.members ? (['member_joined', 'member_left', 'member_removed', 'owner_changed'] as const) : []),
-    ...(s.checkIns ? (['check_in'] as const) : []),
+    ...(s.checkIns ? (['check_in', 'thread_tied', 'thread_extended', 'thread_released'] as const) : []),
     ...(s.sharing ? (['sharing_enabled', 'sharing_paused', 'sharing_stopped'] as const) : []),
   ]
 }

@@ -335,6 +335,7 @@
 
 /* ------------------------------------------------------------- sections */
 .switch,
+.tie,
 .sos,
 .start,
 .pins,
@@ -375,6 +376,36 @@
 }
 .switch td {
   width: 39%;
+}
+
+/* Night, like the end of the map's day: this is for the walk home. */
+.tie {
+  display: grid;
+  gap: 3rem;
+  background: var(--color-abyss);
+  color: #fff;
+}
+.tie > div > p {
+  margin-top: 1rem;
+  color: #c3d0db;
+}
+.tie-ends {
+  display: grid;
+  gap: 2.5rem;
+}
+.tie svg {
+  --color-thread: #e8283f;
+}
+.tie figcaption {
+  max-width: 30rem;
+  margin-top: 1rem;
+  color: #c3d0db;
+}
+.tie figcaption strong {
+  display: block;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .sos {
@@ -477,6 +508,19 @@
   .switch table,
   .law dl {
     margin-top: 0.25rem;
+  }
+  .tie {
+    gap: 4.5rem;
+  }
+  .tie > div:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(3rem, 7vw, 7rem);
+    align-items: end;
+  }
+  .tie-ends {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(3rem, 7vw, 7rem);
   }
   .sos {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);

@@ -7,6 +7,7 @@ import { locationKeys } from './useLocation'
 import { circleKeys } from './useCircle'
 import { activityKeys } from './useActivity'
 import { alertKeys } from './useAlerts'
+import { threadKeys } from './useThreads'
 
 /**
  * Live locations for the circle on the map. Only consented locations of
@@ -59,6 +60,7 @@ export function useFeedRealtime(circleIds: string[]) {
   useEffect(() => {
     if (!key) return
     const refreshAlerts = () => void qc.invalidateQueries({ queryKey: alertKeys.all })
+    const refreshThreads = () => void qc.invalidateQueries({ queryKey: threadKeys.all })
 
     const cleanups = key.split(',').flatMap((circleId) => {
       const refreshActivity = () => {
@@ -67,6 +69,8 @@ export function useFeedRealtime(circleIds: string[]) {
       }
       const onActivity = (row: Record<string, unknown>) => {
         refreshActivity()
+        // Leaving takes the person's thread along.
+        if (/^(thread|member)_/.test(String(row.event_type))) refreshThreads()
         // Joins, departures and ownership changes alter the roster.
         if (/^(member|owner)_/.test(String(row.event_type))) {
           void qc.invalidateQueries({ queryKey: circleKeys.members(circleId) })
@@ -78,7 +82,10 @@ export function useFeedRealtime(circleIds: string[]) {
           circleId,
           'activity',
           [{ table: 'activity_logs', event: 'INSERT', onChange: onActivity }],
-          refreshActivity,
+          () => {
+            refreshActivity()
+            refreshThreads()
+          },
         ),
         subscribeToCircle(
           circleId,

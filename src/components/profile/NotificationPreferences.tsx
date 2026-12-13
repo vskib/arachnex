@@ -26,7 +26,7 @@ export function NotificationPreferences() {
         Notifications
       </h2>
       <p className="mt-1 text-sm text-silver">
-        These appear under the bell. SOS alerts always show and can’t be turned off.
+        These appear under the bell. SOS alerts and snapped threads always show and can’t be turned off.
       </p>
       {settings.isError && (
         <div className="mt-3">
@@ -36,10 +36,10 @@ export function NotificationPreferences() {
       {s && (
         <div className="mt-2 divide-y divide-line border-y border-line">
           <Toggle label="People joining or leaving" checked={s.members} disabled={busy} onChange={(members) => save.mutate({ members })} />
-          <Toggle label="Check-ins" checked={s.checkIns} disabled={busy} onChange={(checkIns) => save.mutate({ checkIns })} />
+          <Toggle label="Check-ins and safety threads" checked={s.checkIns} disabled={busy} onChange={(checkIns) => save.mutate({ checkIns })} />
           <Toggle label="Location sharing changes" checked={s.sharing} disabled={busy} onChange={(sharing) => save.mutate({ sharing })} />
           <Toggle
-            label="Show SOS alerts as notifications on this device"
+            label="Show SOS alerts and snapped threads as notifications on this device"
             hint={DEVICE_HINT[device]}
             checked={device === 'on'}
             disabled={device === 'blocked' || device === 'unsupported'}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { SiteFooter, SiteHeader } from '@/components/landing/SiteChrome'
 import { TownMap, type Time } from '@/components/landing/TownMap'
+import { ThreadLine } from '@/components/thread/ThreadLine'
 import { FramePicker } from '@/components/profile/FramePicker'
 import type { FrameId } from '@/components/ui/avatarFrames'
 import { LAWS, type LawId } from '@/legal/laws'
@@ -128,6 +129,31 @@ export default function Landing() {
               </tr>
             </tbody>
           </table>
+        </section>
+
+        <section className="tie">
+          <div>
+            <h2>Tie a thread before you go</h2>
+            <p>
+              Walking home late? Say when you’ll be there, and where if you like. Let go of the thread when you arrive. Your
+              circle sees what you typed, not your location.
+            </p>
+          </div>
+          <div className="tie-ends">
+            <figure>
+              <ThreadLine progress={0.72} snapped={false} />
+              <figcaption>
+                <strong>You arrive at 9:12.</strong> You let go, and your circle sees you’re safe.
+              </figcaption>
+            </figure>
+            <figure>
+              <ThreadLine progress={1} snapped />
+              <figcaption>
+                <strong>It’s 9:30 and you haven’t.</strong> The thread snaps, and their apps tell them to check on you, even
+                if your phone has died. They need ARACHNEX open to see it.
+              </figcaption>
+            </figure>
+          </div>
         </section>
 
         <section className="sos">

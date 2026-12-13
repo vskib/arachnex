@@ -3,12 +3,13 @@ import { notifiableTypes } from './activity'
 import { DEFAULT_SETTINGS } from './notification'
 
 describe('notifiableTypes', () => {
-  it('always includes SOS alerts, even with everything switched off', () => {
+  it('always includes SOS alerts and checks on a snapped thread, even with everything switched off', () => {
     expect(notifiableTypes({ members: false, checkIns: false, sharing: false, seenAt: null })).toEqual([
       'sos_created',
       'sos_acknowledged',
       'sos_resolved',
       'sos_cancelled',
+      'thread_checking',
     ])
   })
   it('leaves sharing changes out by default', () => {

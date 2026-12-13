@@ -94,6 +94,14 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 - SOS banner on every page, red marker on the map, tab title, 20 s polling behind Realtime.
 - Activity and alerts are live for every circle the user is in, not only the selected one.
 
+## Safety threads (after Phase 5)
+
+- Migration `0011_safety_threads.sql`: `tie_thread`, `extend_thread`, `check_on_thread`, `release_thread`. You tie a thread to a circle with a time and let go when you arrive. If the time passes first it has "snapped", and the circle sees who is late and who is checking on them.
+- A thread past its time *is* a snapped thread: no job, cron or message from the sender's phone is needed, so it works when that phone is dead. Each app notices by itself, and only raises the alarm once the server has confirmed the thread was still open after it was due.
+- Never holds a location. The row is deleted when the thread is let go; the activity feed keeps what happened.
+- Only the person who tied it can extend it. Someone else can close it only after it snaps and after saying they'll check.
+- On the Activity page, with a banner on every page. **Same limit as SOS: people see it only while ARACHNEX is open or running in the background.** Web Push would remove that limit.
+
 ## Completed (Phase 5)
 
 - Migration `0007_account.sql`: `user_settings`, `avatars` bucket and its policies, `delete_account`.
@@ -149,6 +157,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 | `20261213000008_avatar_frame.sql` | `profiles.avatar_frame`: the border people choose for their circle |
 | `20261213000009_backfill_profiles.sql` | Creates the missing profile for accounts that signed up before the signup trigger existed |
 | `20261213000010_invitation_codes.sql` | A short code for every invitation, next to its link |
+| `20261213000011_safety_threads.sql` | Safety threads: table, access rule and functions |
 
 ## Testing status
 
@@ -156,13 +165,14 @@ Verified on 2026-12-13 unless noted.
 
 | Check | Result |
 |---|---|
-| `npm run check` (types, lint, unit tests, production build) | ✅ 118 / 118 tests |
+| `npm run check` (types, lint, unit tests, production build) | ✅ 153 / 153 tests |
 | Database tests on a **real local Supabase** (Postgres 17, Auth, Realtime, Storage) | ✅ 257 / 257 |
 | Same tests on plain Postgres + shim, and the invitation race | ✅ 257 / 257; one winner, one use |
 | Browser run: production build with the production headers against local Supabase, two people (desktop and phone size) | ✅ 32 / 32 steps: sign-up, invitation, live join / location / move / pause, check-in, full SOS cycle, search, profile, photo, offline, account deletion, sign-out |
 | Separate accounts against the API and Realtime | ✅ Outsiders can't join channels or read any table; removed members stop receiving on an open channel; events can't be forged; photo folders are isolated |
 | Map with real OpenFreeMap tiles | ✅ Checked visually, desktop and mobile |
-| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009 and 0010 still need applying** |
+| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009, 0010 and 0011 still need applying** |
+| Migration 0011 on an in-memory Postgres with every earlier migration | ✅ Limits, who may do what, snapping, leaving, account deletion, run twice. The pgTAP suite has no thread tests yet |
 | Migration 0008 on an in-memory Postgres with the real profile policies | ✅ Own profile only, known borders only, safe to run twice |
 | Landing page and staying signed in, in Chromium with a simulated server | ✅ Three screen sizes, reduced motion, no signal, signal returning, rejected session. The 32-step run above was made before these changes and not repeated |
 | Vercel deployment | ⚠️ **Not done** |

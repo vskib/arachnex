@@ -29,6 +29,20 @@ export interface SosAlert {
   acknowledgments: SosAcknowledgment[]
 }
 
+/** An open safety thread. Past dueAt, it has snapped. */
+export interface SafetyThread {
+  id: string
+  circleId: string
+  ownerId: string
+  ownerName: string
+  ownerAvatarUrl: string | null
+  /** Where they're headed, in their words. */
+  note: string | null
+  tiedAt: string
+  dueAt: string
+  checkingBy: { userId: string; name: string } | null
+}
+
 export interface NotificationSettings {
   members: boolean
   checkIns: boolean

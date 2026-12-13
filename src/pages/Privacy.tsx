@@ -62,6 +62,14 @@ const SECTIONS: LegalSection[] = [
             <td>The location in an alert is erased when the alert closes. The rest stays until the circle or account is deleted.</td>
           </tr>
           <tr>
+            <th scope="row">Safety threads: when you’re due, where you’re headed if you say so, and who is checking on you</th>
+            <td>So your circle knows to check on you if you’re late. A thread doesn’t hold your location.</td>
+            <td>
+              Until you let go, someone confirms you’re safe, or you leave the circle. What happened stays in the circle’s
+              activity, like check-ins.
+            </td>
+          </tr>
+          <tr>
             <th scope="row">Invitations</th>
             <td>To let the right people in. We keep a fingerprint of each link and code, not the link or code itself.</td>
             <td>Until the circle or the account that made them is deleted</td>

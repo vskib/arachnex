@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { ActivityTimeline } from '@/components/activity/ActivityTimeline'
 import { CheckInForm } from '@/components/activity/CheckInForm'
+import { ThreadPanel } from '@/components/thread/ThreadPanel'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
 import { useAuth } from '@/hooks/useAuth'
@@ -35,6 +36,11 @@ export default function Activity() {
       )}
       {circle && (
         <>
+          {user && (
+            <div className="mt-6">
+              <ThreadPanel key={circle.id} circleId={circle.id} circleName={circle.name} myUserId={user.id} />
+            </div>
+          )}
           <div className="mt-6">
             <CheckInForm key={circle.id} circleId={circle.id} circleName={circle.name} />
           </div>

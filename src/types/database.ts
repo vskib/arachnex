@@ -25,6 +25,10 @@ export type ActivityEventType =
   | 'sos_acknowledged'
   | 'sos_resolved'
   | 'sos_cancelled'
+  | 'thread_tied'
+  | 'thread_extended'
+  | 'thread_checking'
+  | 'thread_released'
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
@@ -136,6 +140,17 @@ export type SosAcknowledgmentRow = {
   acknowledged_at: string
 }
 
+/** Only open threads have a row; letting go deletes it. */
+export type SafetyThreadRow = {
+  id: string
+  circle_id: string
+  created_by: string
+  note: string | null
+  created_at: string
+  due_at: string
+  checking_by: string | null
+}
+
 export type UserSettingsRow = {
   user_id: string
   notify_members: boolean
@@ -157,6 +172,7 @@ export interface Database {
       activity_logs: Table<ActivityLogRow, never, never>
       sos_alerts: Table<SosAlertRow, never, never>
       sos_acknowledgments: Table<SosAcknowledgmentRow, never, never>
+      safety_threads: Table<SafetyThreadRow, never, never>
       user_settings: Table<UserSettingsRow, Pick<UserSettingsRow, 'user_id'> & Partial<Omit<UserSettingsRow, 'updated_at'>>>
     }
     Views: Record<string, never>
@@ -187,6 +203,10 @@ export interface Database {
       create_sos: { Args: { p_circle: string }; Returns: Json }
       acknowledge_sos: { Args: { p_alert: string }; Returns: undefined }
       close_sos: { Args: { p_alert: string; p_outcome: 'resolved' | 'cancelled' }; Returns: undefined }
+      tie_thread: { Args: { p_circle: string; p_minutes: number; p_note?: string | null }; Returns: string }
+      extend_thread: { Args: { p_thread: string; p_minutes: number }; Returns: undefined }
+      check_on_thread: { Args: { p_thread: string }; Returns: undefined }
+      release_thread: { Args: { p_thread: string }; Returns: undefined }
       delete_account: { Args: { p_confirm_username: string }; Returns: undefined }
     }
     Enums: Record<string, never>
