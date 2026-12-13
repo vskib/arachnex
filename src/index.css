@@ -91,6 +91,11 @@
     padding-bottom: max(0px, env(safe-area-inset-bottom) * 0.45 - (100vh - 100cqh));
   }
 
+  .code-field input {
+    font-size: 1.5rem !important;
+    letter-spacing: 0.3em;
+  }
+
   /* Adds the notch inset on top of whatever padding the element has. */
   .safe-top {
     margin-top: env(safe-area-inset-top);

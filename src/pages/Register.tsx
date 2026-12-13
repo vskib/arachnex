@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { MailCheck } from 'lucide-react'
+import { ConfirmCode } from '@/components/auth/ConfirmCode'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
 import { Notice } from '@/components/ui/Notice'
@@ -30,25 +30,7 @@ export default function Register() {
     }
   })
 
-  if (sentTo) {
-    return (
-      <>
-        <MailCheck className="size-8 text-cyan" aria-hidden="true" />
-        <h1 className="mt-4 text-3xl">Confirm your email</h1>
-        <p className="mt-3 text-silver">
-          We sent a confirmation link to <span className="text-white">{sentTo}</span>. Open it on this device, then
-          sign in.
-        </p>
-        <Link
-          to="/login"
-          state={location.state}
-          className="mt-8 inline-flex min-h-11 items-center text-sm text-cyan hover:underline"
-        >
-          Go to sign in
-        </Link>
-      </>
-    )
-  }
+  if (sentTo) return <ConfirmCode email={sentTo} justSent onBack={() => setSentTo(null)} />
 
   return (
     <>

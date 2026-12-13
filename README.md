@@ -29,7 +29,7 @@ Without `.env.local`, the app shows a setup screen instead of crashing.
 3. Apply the migrations. Nothing works until this is done. Either:
    - **CLI:** `npx supabase init`, then `npx supabase link --project-ref <ref>`, then `npx supabase db push`; or
    - **SQL editor:** paste and run each file in `supabase/migrations/`, one at a time, in filename order.
-4. *Authentication → URL Configuration*: set the Site URL to your app's address (`http://localhost:5173` in development) and add `<address>/login` to the redirect URLs, so confirmation emails link back correctly.
+4. *Authentication → URL Configuration*: set the Site URL to your app's address (`http://localhost:5173` in development) and add `<address>/login` to the redirect URLs, so the app's address is right in emails. Under *Authentication → Emails → Confirm sign up*, paste `supabase/templates/confirm-signup.html`: sign-up asks for the code it contains, which Supabase's default email doesn't show.
 5. *Realtime → Settings*: turn **off** "Allow public access". The app only uses private channels.
 6. *Integrations → Cron*: enable **pg_cron** (see [Location retention](#location-retention)).
 

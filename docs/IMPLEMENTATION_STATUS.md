@@ -44,7 +44,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 - Original logo: a polygonal web with sagging ring threads, a radar sweep and member nodes. One geometry module drives the React component, favicon, PWA icons (192, 512, maskable 512) and Apple touch icon
 - PWA: manifest, standalone display, offline app shell (Latin fonts only, 20 files / ~658 KB precached), an update prompt the user controls, no caching of API responses
 - Layouts: desktop sidebar (nav, circles section, profile); mobile header plus bottom tab bar with safe-area handling
-- Auth: register (display name, username, email, password ≥10), email-confirmation state, sign in, protected routes with a safe return path (keeps invitation hashes; only in-app paths allowed), sign-out that clears query cache, stores and sessionStorage
+- Auth: register (display name, username, email, password ≥10), email confirmation by code (also offered when an unconfirmed person signs in), sign in, protected routes with a safe return path (keeps invitation hashes; only in-app paths allowed), sign-out that clears query cache, stores and sessionStorage
 - Landing page: signed-out visitors at `/` see `Landing.tsx`; signed-in people go straight to the tracker. Other addresses still lead to `/login`. The names on the web are illustrative
 - Borders: eight to choose from under Profile, drawn around the photo or initials on the map and in lists. On the map the live / last-seen ring stays visible inside the border, and an open SOS removes it. Without migration 0008 everyone is shown plain and saving a border explains why it failed
 - Phones: the signed-in app is a fixed shell (only its content scrolls), fields are 16 px so iPhones don't zoom in, and the tab bar uses under half of the home-bar inset. `apple-mobile-web-app-status-bar-style` must stay `black`: with `black-translucent` iOS draws the page 48 px short of the screen, and sizing to 100vh then cuts off the tabs
@@ -150,7 +150,7 @@ Verified on 2026-12-13 unless noted.
 
 | Check | Result |
 |---|---|
-| `npm run check` (types, lint, unit tests, production build) | ✅ 114 / 114 tests |
+| `npm run check` (types, lint, unit tests, production build) | ✅ 118 / 118 tests |
 | Database tests on a **real local Supabase** (Postgres 17, Auth, Realtime, Storage) | ✅ 257 / 257 |
 | Same tests on plain Postgres + shim, and the invitation race | ✅ 257 / 257; one winner, one use |
 | Browser run: production build with the production headers against local Supabase, two people (desktop and phone size) | ✅ 32 / 32 steps: sign-up, invitation, live join / location / move / pause, check-in, full SOS cycle, search, profile, photo, offline, account deletion, sign-out |

@@ -2,15 +2,17 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { ConfirmCode } from '@/components/auth/ConfirmCode'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
 import { Notice } from '@/components/ui/Notice'
-import { describeAuthError, signIn } from '@/services/auth'
+import { describeAuthError, isEmailUnconfirmed, signIn } from '@/services/auth'
 import { loginSchema, type LoginInput } from '@/utils/validation'
 
 export default function Login() {
   const location = useLocation()
   const [error, setError] = useState<string | null>(null)
+  const [unconfirmed, setUnconfirmed] = useState<string | null>(null)
   const {
     register,
     handleSubmit,
@@ -23,9 +25,14 @@ export default function Login() {
     try {
       await signIn(values)
     } catch (err) {
-      setError(describeAuthError(err as Error))
+      if (isEmailUnconfirmed(err)) setUnconfirmed(values.email)
+      else setError(describeAuthError(err as Error))
     }
   })
+
+  if (unconfirmed) {
+    return <ConfirmCode email={unconfirmed} justSent={false} onBack={() => setUnconfirmed(null)} />
+  }
 
   return (
     <>

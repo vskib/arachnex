@@ -12,7 +12,8 @@ import type { ProfileRow } from '@/types/database'
 export function describeAuthError(error: AuthError | Error): string {
   const msg = error.message.toLowerCase()
   if (msg.includes('invalid login credentials')) return 'Email or password is incorrect.'
-  if (msg.includes('email not confirmed')) return 'Confirm your email first. Check your inbox for the link.'
+  if (msg.includes('token has expired or is invalid')) return 'That code is wrong or has expired. Check it, or send a new one.'
+  if (msg.includes('you can only request this after')) return 'Wait a minute before asking for another code.'
   if (msg.includes('already registered') || msg.includes('already been registered'))
     return 'An account with this email already exists. Sign in instead.'
   if (msg.includes('username') && msg.includes('taken')) return 'That username is taken. Try another.'
@@ -22,6 +23,11 @@ export function describeAuthError(error: AuthError | Error): string {
   if (msg.includes('failed to fetch') || msg.includes('network'))
     return 'Can’t reach the server. Check your connection and try again.'
   return error.message
+}
+
+/** Signed up, but the emailed code was never entered. */
+export function isEmailUnconfirmed(error: unknown): boolean {
+  return error instanceof Error && /email not confirmed/i.test(error.message)
 }
 
 export async function signIn({ email, password }: LoginInput) {
@@ -46,6 +52,17 @@ export async function signUp(input: RegisterInput): Promise<{ needsConfirmation:
   })
   if (error) throw error
   return { needsConfirmation: !data.session }
+}
+
+/** Checks the emailed code. Success also signs the person in. */
+export async function confirmEmail(email: string, code: string): Promise<void> {
+  const { error } = await getSupabase().auth.verifyOtp({ email, token: code, type: 'email' })
+  if (error) throw error
+}
+
+export async function resendCode(email: string): Promise<void> {
+  const { error } = await getSupabase().auth.resend({ type: 'signup', email })
+  if (error) throw error
 }
 
 /**
