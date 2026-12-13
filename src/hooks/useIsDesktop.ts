@@ -1,13 +1,17 @@
 import { useSyncExternalStore } from 'react'
 
-const QUERY = '(min-width: 768px)' // Tailwind's md
-
-function subscribe(onChange: () => void) {
-  const mql = window.matchMedia?.(QUERY)
-  mql?.addEventListener('change', onChange)
-  return () => mql?.removeEventListener('change', onChange)
+function mediaHook(query: string) {
+  const subscribe = (onChange: () => void) => {
+    const mql = window.matchMedia?.(query)
+    mql?.addEventListener('change', onChange)
+    return () => mql?.removeEventListener('change', onChange)
+  }
+  const matches = () => window.matchMedia?.(query).matches ?? true
+  return () => useSyncExternalStore(subscribe, matches)
 }
 
-export function useIsDesktop(): boolean {
-  return useSyncExternalStore(subscribe, () => window.matchMedia?.(QUERY).matches ?? true)
-}
+/** Tailwind's md: the sidebar replaces the tab bar. */
+export const useIsDesktop = mediaHook('(min-width: 768px)')
+
+/** Tailwind's lg: room for the map between the sidebar and a member panel. */
+export const useIsWide = mediaHook('(min-width: 1024px)')

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { polar, ringPath } from '@/components/brand/logoGeometry'
+import { FrameArt } from '@/components/ui/Avatar'
+import type { FrameId } from '@/components/ui/avatarFrames'
 import { initials } from '@/utils/formatting'
 
 /** What the web is acting out; follows the section being read. */
-export type Scene = 'idle' | 'live' | 'checkin' | 'pause' | 'sos'
+export type Scene = 'live' | 'checkin' | 'pause' | 'sos'
 
 const C = 500
 const RINGS = [90, 170, 250, 330, 410, 490]
@@ -16,14 +18,15 @@ interface Person {
   /** Null: at the centre. */
   spoke: number | null
   radius: number
+  frame: FrameId
 }
 
 const PEOPLE: Person[] = [
-  { name: 'You', spoke: null, radius: 0 },
-  { name: 'Mama', spoke: 0, radius: 410 },
-  { name: 'Papa', spoke: 2, radius: 410 },
-  { name: 'Ana', spoke: 4, radius: 330 },
-  { name: 'Ben', spoke: 6, radius: 410 },
+  { name: 'You', spoke: null, radius: 0, frame: 'suit' },
+  { name: 'Mama', spoke: 0, radius: 410, frame: 'burst' },
+  { name: 'Papa', spoke: 2, radius: 410, frame: 'midnight' },
+  { name: 'Ana', spoke: 4, radius: 280, frame: 'glitch' },
+  { name: 'Ben', spoke: 6, radius: 410, frame: 'legs' },
 ]
 
 /** Who sets off a signal in a scene. It runs to you, then out to the others. */
@@ -44,7 +47,7 @@ function lookOf(name: string, scene: Scene): Look {
 const at = (p: Person, scene: Scene) => {
   if (p.spoke === null) return { x: C, y: C }
   // Ana is the one on the move.
-  return polar(C, C, p.name === 'Ana' && scene !== 'idle' ? 250 : p.radius, p.spoke)
+  return polar(C, C, p.name === 'Ana' && scene !== 'live' ? 370 : p.radius, p.spoke)
 }
 
 /** A spoke as a curve, pushed sideways by `bend` like a plucked string. */
@@ -90,7 +93,7 @@ function usePluck() {
   return { paths, pluck }
 }
 
-export function LivingWeb({ scene }: { scene: Scene }) {
+export function LivingWeb({ scene, myFrame }: { scene: Scene; myFrame: FrameId }) {
   const { paths, pluck } = usePluck()
   const source = PEOPLE.find((p) => p.name === SOURCE[scene])
 
@@ -167,6 +170,9 @@ export function LivingWeb({ scene }: { scene: Scene }) {
             data-state={look.state}
             style={{ left: `${x / 10}%`, top: `${y / 10}%`, animationDelay: `${1150 + i * 110}ms` }}
           >
+            {look.state === 'live' && (
+              <FrameArt frame={p.name === 'You' ? myFrame : p.frame} className="lw-frame" />
+            )}
             <span className="lw-face">{p.name === 'You' ? 'You' : initials(p.name)}</span>
             <span className="lw-tag">
               {p.name !== 'You' && <span>{p.name}</span>}

@@ -45,7 +45,7 @@ export function MemberList({ circleId, circleName, members, myUserId, myRole }: 
           const isMe = m.userId === myUserId
           return (
             <li key={m.userId} className="flex items-center gap-3 py-3">
-              <Avatar name={m.displayName} url={m.avatarUrl} size={40} />
+              <Avatar name={m.displayName} url={m.avatarUrl} frame={m.avatarFrame} size={40} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-white">
                   {m.displayName}

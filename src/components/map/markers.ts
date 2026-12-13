@@ -2,6 +2,9 @@ import type { FeatureCollection, Polygon } from 'geojson'
 import type { MemberPresence } from '@/utils/presence'
 import { formatRelativeTime, initials } from '@/utils/formatting'
 import { circleRing } from '@/utils/geo'
+import { frameShapes, toFrameId, type FrameId } from '@/components/ui/avatarFrames'
+
+const SVG = 'http://www.w3.org/2000/svg'
 
 /**
  * Marker DOM for MapLibre. Built with DOM APIs and textContent only, so
@@ -11,6 +14,11 @@ export function createMarkerElement(onSelect: () => void): HTMLButtonElement {
   const el = document.createElement('button')
   el.type = 'button'
   el.className = 'ax-marker'
+  const frame = document.createElementNS(SVG, 'svg')
+  frame.setAttribute('viewBox', '-50 -50 100 100')
+  frame.setAttribute('class', 'ax-marker__frame')
+  frame.setAttribute('aria-hidden', 'true')
+  el.appendChild(frame)
   const face = document.createElement('span')
   face.className = 'ax-marker__face'
   el.appendChild(face)
@@ -23,6 +31,21 @@ export function createMarkerElement(onSelect: () => void): HTMLButtonElement {
     onSelect()
   })
   return el
+}
+
+function drawFrame(el: HTMLButtonElement, frame: FrameId) {
+  if (el.dataset.frame === frame) return
+  el.dataset.frame = frame
+  const paths = frameShapes(frame).map((s) => {
+    const path = document.createElementNS(SVG, 'path')
+    path.setAttribute('d', s.d)
+    path.setAttribute('fill', s.fill ?? 'none')
+    path.setAttribute('stroke-linejoin', 'round')
+    if (s.stroke) path.setAttribute('stroke', s.stroke)
+    if (s.width) path.setAttribute('stroke-width', String(s.width))
+    return path
+  })
+  el.querySelector('.ax-marker__frame')?.replaceChildren(...paths)
 }
 
 export function markerLabel(p: MemberPresence, now: Date): string {
@@ -40,7 +63,9 @@ export function updateMarkerElement(el: HTMLButtonElement, p: MemberPresence, se
   el.dataset.selected = String(selected)
   el.setAttribute('aria-label', markerLabel(p, now))
   el.setAttribute('aria-pressed', String(selected))
-  const face = el.firstElementChild as HTMLElement
+  // During an SOS nothing competes with the alert, least of all a red border.
+  drawFrame(el, p.sos ? 'plain' : toFrameId(p.member.avatarFrame))
+  const face = el.querySelector<HTMLElement>('.ax-marker__face')!
   const url = p.member.avatarUrl
   const current = face.dataset.src ?? ''
   if (url && current !== url) {

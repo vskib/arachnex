@@ -83,7 +83,7 @@ export function MemberSearch() {
               onClick={() => pick(m)}
               className={`flex cursor-pointer items-center gap-3 px-3 py-2.5 ${i === active ? 'bg-panel' : ''}`}
             >
-              <Avatar name={m.displayName} url={m.avatarUrl} size={28} />
+              <Avatar name={m.displayName} url={m.avatarUrl} frame={m.avatarFrame} size={28} />
               <span className="min-w-0 text-sm">
                 <span className="block truncate">{m.displayName}</span>
                 <span className="block truncate text-xs text-silver">@{m.username}</span>

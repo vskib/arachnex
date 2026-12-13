@@ -11,6 +11,7 @@ const member = (userId: string, displayName: string, role: CircleRole): CircleMe
   role,
   username: displayName.toLowerCase(),
   avatarUrl: null,
+  avatarFrame: null,
   joinedAt: '2026-12-01T00:00:00Z',
   sharing: 'off',
   sharingChangedAt: null,

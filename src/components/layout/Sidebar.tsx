@@ -15,8 +15,8 @@ export function Sidebar() {
   const now = useNow(30_000)
 
   return (
-    <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-deep md:flex">
-      <div className="flex h-16 items-center px-5">
+    <aside className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-deep md:flex">
+      <div className="flex h-16 shrink-0 items-center px-5">
         <Logo size={26} />
       </div>
 
@@ -53,7 +53,7 @@ export function Sidebar() {
         to="/profile"
         className="mt-auto flex items-center gap-3 border-t border-line px-5 py-4 hover:bg-panel/60"
       >
-        <Avatar name={profile?.display_name ?? '?'} url={profile?.avatar_url} size={34} />
+        <Avatar name={profile?.display_name ?? '?'} url={profile?.avatar_url} frame={profile?.avatar_frame} size={34} />
         <span className="min-w-0">
           <span className="block truncate text-sm text-white">{profile?.display_name ?? 'Loading…'}</span>
           <span className="block truncate text-xs text-silver">

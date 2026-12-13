@@ -49,9 +49,10 @@ export async function signUp(input: RegisterInput): Promise<{ needsConfirmation:
 }
 
 /**
- * Signs out on this device only (other devices stay signed in) and removes every piece of private state held in the tab:
- * cached queries (profiles, circles, locations), stores, the remembered
- * circle selection and any pending invitation.
+ * Signs out on this device only (other devices stay signed in) and removes
+ * every piece of private state held in the tab: cached queries (profiles,
+ * circles, locations), stores, the remembered circle selection and any
+ * pending invitation.
  */
 export async function signOut() {
   // Stop sending this device's location before the session goes away.

@@ -46,7 +46,7 @@ export function ProfileEditor({ profile }: { profile: ProfileRow }) {
   return (
     <section aria-label="Your profile" className="border-b border-line pb-8">
       <div className="flex items-center gap-4">
-        <Avatar name={profile.display_name} url={profile.avatar_url} size={72} />
+        <Avatar name={profile.display_name} url={profile.avatar_url} frame={profile.avatar_frame} size={72} />
         <div className="min-w-0">
           <p className="truncate text-xl">{profile.display_name}</p>
           <div className="mt-1 flex flex-wrap gap-1">

@@ -53,7 +53,8 @@ export async function getCircleMembers(circleId: string): Promise<CircleMember[]
 
   const { data: profiles, error } = await supabase
     .from('profiles')
-    .select('id, username, display_name, avatar_url')
+    // Every column, so a database without the newest one still works.
+    .select('*')
     .in(
       'id',
       membersRes.data.map((m) => m.user_id),
@@ -75,6 +76,7 @@ export async function getCircleMembers(circleId: string): Promise<CircleMember[]
         displayName: p?.display_name ?? 'Unknown member',
         username: p?.username ?? '',
         avatarUrl: p?.avatar_url ?? null,
+        avatarFrame: p?.avatar_frame ?? null,
         sharing,
         sharingChangedAt: sharing === 'on' ? (share?.started_at ?? null) : sharing === 'paused' ? (share?.paused_at ?? null) : null,
       }

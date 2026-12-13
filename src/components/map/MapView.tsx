@@ -185,8 +185,9 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
     [presences, fitPadding],
   )
 
+  // isolate: markers have z-indexes and must stay below the controls over the map.
   return (
-    <div className="relative size-full bg-abyss">
+    <div className="relative isolate size-full bg-abyss">
       {/* Inline position: MapLibre's unlayered CSS (.maplibregl-map { position: relative })
           would otherwise override Tailwind's layered utilities and collapse the height. */}
       <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} aria-label="Map of circle members" role="region" />
@@ -223,5 +224,14 @@ function fit(
   }
   const bounds = new LngLatBounds()
   list.forEach((p) => bounds.extend([p.location!.longitude, p.location!.latitude]))
-  map.fitBounds(bounds, { padding, maxZoom: 16, animate })
+  // On a small map the usual margins would leave no room, and MapLibre would
+  // give up. Keep at least 40% of each side for the people.
+  const { clientWidth: w, clientHeight: h } = map.getContainer()
+  const kx = Math.min(1, (0.6 * w) / (padding.left + padding.right))
+  const ky = Math.min(1, (0.6 * h) / (padding.top + padding.bottom))
+  map.fitBounds(bounds, {
+    padding: { left: padding.left * kx, right: padding.right * kx, top: padding.top * ky, bottom: padding.bottom * ky },
+    maxZoom: 16,
+    animate,
+  })
 }

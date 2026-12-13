@@ -22,7 +22,7 @@ export function ProfileMenu() {
         aria-label="Profile menu"
         className="flex min-h-11 items-center gap-1.5 rounded-ctl px-2 text-silver hover:bg-panel hover:text-white"
       >
-        <Avatar name={profile?.display_name ?? '?'} url={profile?.avatar_url} size={30} />
+        <Avatar name={profile?.display_name ?? '?'} url={profile?.avatar_url} frame={profile?.avatar_frame} size={30} />
         <ChevronDown className="size-4" aria-hidden="true" />
       </button>
       {open && (

@@ -1,114 +1,355 @@
 /*
- * Landing page. Phones: the web is pinned to the top and the story scrolls
- * beneath it. Wide screens: the web is pinned on the right, and its outer
- * threads run on faintly behind the text.
+ * Landing page. This red, blue and black belong to this page and to the
+ * borders people pick; inside the app red still means an emergency.
  */
 .landing {
-  --web-h: 46svh;
-  position: relative;
+  --suit-red: #cf1329;
+  --suit-blue: #1a45cf;
+  --suit-ink: #0a0b14;
+  --stitch: #4d0410;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
   overflow-x: clip; /* not hidden: that would stop position: sticky */
-  background: var(--color-abyss);
-}
-.landing-header {
-  position: absolute; /* scrolls away, so it never sits on top of the story */
-  inset: 0 0 auto;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem 0.5rem 1.25rem;
+  background: var(--suit-ink);
 }
 .landing h1,
 .landing h2 {
-  font-stretch: 108%;
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .landing h1 {
-  font-size: clamp(2.375rem, 4.4vw, 5rem);
-  line-height: 1.02;
+  font-size: min(19vw, 15svh);
+  line-height: 0.88;
 }
 .landing h2 {
-  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
-  line-height: 1.1;
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  line-height: 0.94;
 }
 .landing-lede {
-  max-width: 29rem;
+  max-width: 30rem;
   margin-top: 1rem;
   font-size: 1.0625rem;
-  line-height: 1.6;
-  color: #c3d0dc;
+  line-height: 1.55;
 }
-.landing-web {
+.landing-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-ctl);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+.landing-btn--light {
+  background: #fff;
+  color: var(--suit-ink);
+}
+.landing-btn--light:hover,
+.landing-btn--outline:hover {
+  background: var(--suit-ink);
+  color: #fff;
+}
+.landing-btn--red {
+  background: var(--suit-red);
+  color: #fff;
+}
+.landing-btn--red:hover {
+  background: #a90d20;
+}
+.landing-btn--outline {
+  border: 2px solid var(--suit-ink);
+}
+.landing :focus-visible {
+  outline-color: currentcolor;
+}
+
+/* Hero: the suit, with the circle hanging in front of it */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--suit-red);
+}
+.suit-web {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.suit-web path {
+  fill: none;
+  stroke: var(--stitch);
+  stroke-width: 2px;
+  stroke-dasharray: 1 1;
+  vector-effect: non-scaling-stroke;
+  animation: lw-spin 900ms var(--ease-out-quart) backwards;
+}
+.hero-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 0.75rem) calc(var(--gutter) - 0.75rem) 0 var(--gutter);
+}
+.hero-logo svg {
+  filter: brightness(0) invert(1);
+}
+.sc {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40%;
+}
+.sc-thread {
+  position: absolute;
+  top: 0;
+  left: var(--nx);
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  transform-origin: 50% 0;
+}
+.sc-bob {
+  --bob: clamp(4.25rem, min(8vw, 15svh), 8rem);
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--bob);
+  height: var(--bob);
+  margin: calc(var(--bob) * -0.5) 0 0 calc(var(--bob) * -0.5);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+/* A white edge, like a sticker, so red borders show up on red. */
+.sc-bob svg,
+.lw-frame {
+  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff);
+}
+.sc-bob:active {
+  cursor: grabbing;
+}
+.sc-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68%;
+  height: 68%;
+  border-radius: 9999px;
+  background: var(--color-panel);
+  font-size: calc(var(--bob) * 0.22);
+  font-weight: 600;
+}
+.sc-thread[data-name='You'] {
+  z-index: 1;
+}
+.sc-thread[data-name='You'] .sc-bob {
+  --bob: clamp(5.75rem, min(11vw, 20svh), 11rem);
+}
+.hero-text {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding: 38svh var(--gutter) calc(env(safe-area-inset-bottom) + 1.75rem);
+  pointer-events: none; /* the circle behind it can still be grabbed */
+}
+.hero-text a {
+  pointer-events: auto;
+}
+.hero-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+@media (max-width: 639px) {
+  /* Four is plenty on a phone. */
+  .sc-thread[data-name='Ana'] {
+    display: none;
+  }
+}
+
+/* Story: one pinned web; the whole screen takes the colour of the moment */
+.stage {
+  --web-h: 46svh;
+  --stage: var(--suit-blue);
+  position: relative;
+}
+.stage[data-scene='checkin'] {
+  --stage: #0d1c58;
+}
+.stage[data-scene='pause'] {
+  --stage: #14151d;
+}
+.stage[data-scene='sos'] {
+  --stage: #b30d21;
+}
+.stage,
+.stage-web {
+  background-color: var(--stage);
+  transition: background-color 600ms;
+}
+.stage-web {
   position: sticky;
   top: 0;
   z-index: 10;
   display: grid;
   place-items: center;
   height: var(--web-h);
-  padding-top: calc(env(safe-area-inset-top) + 2.25rem);
+  padding-top: calc(env(safe-area-inset-top) + 0.5rem);
   overflow: hidden;
-  background: var(--color-abyss);
-  border-bottom: 1px solid var(--color-line);
 }
-.landing-story {
-  padding: 0 1.25rem;
-}
-.landing-hero {
-  min-height: calc(100svh - var(--web-h));
-  padding: 1.75rem 0 2.5rem;
-}
-.landing-step {
+.stage-step {
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-height: calc(100svh - var(--web-h));
-  padding: 2rem 0;
+  padding: 2rem var(--gutter);
 }
-.landing-end {
-  position: relative;
-  z-index: 11;
-  padding: 5rem 1.25rem calc(env(safe-area-inset-bottom) + 5rem);
-  background: var(--color-deep);
-  border-top: 1px solid var(--color-line-strong);
+.stage-note {
+  max-width: 28rem;
+  margin-top: 1rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 
-@media (min-width: 900px) {
-  .landing-header {
-    padding-inline: clamp(1.5rem, 5vw, 5rem);
-    padding-top: 1.25rem;
+.borders {
+  position: relative;
+  z-index: 11;
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding: 5rem var(--gutter);
+  background: var(--suit-ink);
+}
+.borders-preview {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+/* A new day */
+.dawn {
+  position: relative;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #d3e2ff;
+  color: var(--suit-ink);
+}
+.dawn-text {
+  position: relative;
+  z-index: 1;
+  padding: 5rem var(--gutter) 2rem;
+}
+.dawn h2 {
+  max-width: 13ch;
+}
+.sunrise {
+  display: block;
+  width: 100%;
+  height: 44svh;
+  margin-top: 9svh; /* the sun rises this far above the picture */
+  overflow: visible;
+}
+.sunrise-sun {
+  transition: transform 2.4s var(--ease-out-quart);
+}
+.sunrise[data-up='false'] .sunrise-sun {
+  transform: translateY(300px);
+}
+.sunrise-sun circle {
+  fill: var(--suit-red);
+}
+.sunrise-sun path {
+  fill: none;
+  stroke: var(--stitch);
+  stroke-width: 2.5;
+}
+.sunrise-far {
+  fill: var(--suit-blue);
+}
+.sunrise-near {
+  fill: var(--suit-ink);
+}
+
+@media (min-width: 900px), (min-width: 640px) and (max-height: 500px) {
+  .landing h1 {
+    font-size: min(13vw, 19svh);
   }
-  .landing-stage {
+  .hero-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.25rem;
+  }
+  .hero-row .landing-lede {
+    margin-top: 0;
+  }
+  .sc-thread {
+    left: var(--x);
+  }
+  .sc {
+    height: 46%;
+  }
+  .hero-text {
+    padding-top: 44svh;
+    padding-bottom: 2.5rem;
+  }
+  .stage {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
-  .landing-web {
+  .stage-web {
     grid-area: 1 / 2;
+    z-index: 0;
     height: 100vh;
     padding-top: 0;
     overflow: visible;
     background: none;
-    border: 0;
-    z-index: 0;
   }
-  .landing-story {
+  .stage-story {
     grid-area: 1 / 1;
     z-index: 1;
-    padding: 0 0 0 clamp(1.5rem, 5vw, 5rem);
     pointer-events: none; /* threads behind the text can still be plucked */
   }
-  .landing-story a {
-    pointer-events: auto;
-  }
-  .landing-hero,
-  .landing-step {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  .stage-step {
     min-height: 100vh;
-    padding: 0;
+    padding: 0 0 0 var(--gutter);
   }
-  .landing-end {
-    padding: 8rem clamp(1.5rem, 5vw, 5rem);
+  .borders {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    min-height: 100vh;
+  }
+  .dawn-text {
+    padding-top: 5.5rem;
+  }
+}
+
+/* Short screens: keep the sign-up button in view, and the sun off the text. */
+@media (max-height: 600px) {
+  .hero-text {
+    padding-top: 32svh;
+    padding-bottom: 1.25rem;
+  }
+}
+@media (max-height: 500px) {
+  .sunrise {
+    margin-top: 24svh;
   }
 }
 
@@ -120,7 +361,7 @@
   aspect-ratio: 1;
   height: min(100%, 92vw);
 }
-@media (min-width: 900px) {
+@media (min-width: 900px), (min-width: 640px) and (max-height: 500px) {
   .lw {
     height: auto;
     width: min(88vh, 52vw);
@@ -135,8 +376,8 @@
 }
 .lw-web path {
   fill: none;
-  stroke: var(--color-cyan);
-  stroke-width: 1.25px;
+  stroke: #fff;
+  stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
 .lw-far {
@@ -175,13 +416,6 @@
   opacity: 0;
   animation: lw-signal 2.8s ease-in-out infinite;
 }
-.lw[data-scene='sos'] .lw-signals path {
-  stroke: var(--color-alert);
-}
-.lw[data-scene='sos'] .lw-rings path,
-.lw[data-scene='sos'] .lw-spokes path {
-  stroke: color-mix(in srgb, var(--color-alert) 60%, var(--color-cyan));
-}
 .lw-web .lw-touch path {
   stroke: transparent;
   stroke-width: 22px;
@@ -199,64 +433,57 @@
     top 1.8s var(--ease-out-quart);
   animation: lw-land 500ms var(--ease-out-quart) backwards;
 }
+.lw-frame {
+  inset: -23.5%;
+  width: 147%;
+  height: 147%;
+}
 .lw-face {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
   border-radius: 9999px;
   background: var(--color-panel);
-  color: var(--color-white);
   font-size: 0.8125rem;
   font-weight: 600;
-  box-shadow:
-    0 0 0 3px var(--color-abyss),
-    0 0 0 5px var(--color-cyan);
-  transition:
-    box-shadow 400ms,
-    color 400ms;
-}
-.lw-person:first-of-type .lw-face {
-  box-shadow:
-    0 0 0 3px var(--color-abyss),
-    0 0 0 5px var(--color-signal);
 }
 .lw-person[data-state='stale'] .lw-face {
   color: var(--color-silver);
-  box-shadow:
-    0 0 0 3px var(--color-abyss),
-    0 0 0 5px #5c6f80;
+  outline: 2px dashed rgb(255 255 255 / 0.6);
+  outline-offset: 4px;
 }
 .lw-person[data-state='sos'] .lw-face {
   box-shadow:
-    0 0 0 3px var(--color-abyss),
-    0 0 0 7px var(--color-alert);
+    0 0 0 4px var(--color-alert),
+    0 0 0 8px #fff;
 }
 .lw-tag {
   position: absolute;
-  top: calc(100% + 9px);
+  top: calc(100% + 13px);
   left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 0 5px;
   border-radius: 3px;
-  background: rgb(7 17 31 / 0.82);
+  background: rgb(7 11 24 / 0.78);
   font-size: 0.8125rem;
   line-height: 1.35;
   white-space: nowrap;
   transform: translateX(-50%);
 }
 .lw-label {
-  color: var(--color-cyan);
+  color: #ffd23f;
   animation: lw-appear 500ms ease-out;
 }
 .lw-person[data-state='stale'] .lw-label {
   color: var(--color-silver);
 }
 .lw-person[data-state='sos'] .lw-label {
-  font-weight: 600;
-  color: var(--color-alert);
+  font-weight: 700;
+  color: #fff;
 }
 
 @keyframes lw-spin {
@@ -291,11 +518,11 @@
   }
 }
 
-/* The finished web straight away: the global rule shortens animations but
+/* The finished webs straight away: the global rule shortens animations but
    leaves their delays. */
 @media (prefers-reduced-motion: reduce) {
   .lw *,
-  .lw-person {
+  .suit-web path {
     animation: none !important;
   }
 }

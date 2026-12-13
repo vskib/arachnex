@@ -10,7 +10,7 @@ import { Notice } from '@/components/ui/Notice'
 import { useAuth } from '@/hooks/useAuth'
 import { useCircleMembers, useMySharing, useSelectedCircle } from '@/hooks/useCircle'
 import { useOpenAlerts } from '@/hooks/useAlerts'
-import { useIsDesktop } from '@/hooks/useIsDesktop'
+import { useIsWide } from '@/hooks/useIsDesktop'
 import { useCircleLocations, useNow } from '@/hooks/useLocation'
 import { useCircleRealtime } from '@/hooks/useRealtime'
 import { describeError } from '@/services/errors'
@@ -19,9 +19,9 @@ import { useTrackingStore } from '@/stores/trackingStore'
 import { buildPresence, deviceLocation, sortPresence, type MemberPresence } from '@/utils/presence'
 
 // Padding when framing everyone: markers hang ~52px above their point, the
-// controls sit top-right, and on mobile the bottom sheet covers the bottom.
-const DESKTOP_FIT = { top: 130, right: 120, bottom: 70, left: 70 }
-const MOBILE_FIT = { top: 150, right: 80, bottom: 200, left: 50 }
+// controls sit top-right, and on smaller screens the bottom sheet covers the bottom.
+const WIDE_FIT = { top: 130, right: 120, bottom: 70, left: 70 }
+const SHEET_FIT = { top: 150, right: 80, bottom: 200, left: 50 }
 
 function NoCircle() {
   return (
@@ -60,7 +60,7 @@ export default function Tracker() {
   const { selectedUserId, select } = useMapStore()
   const now = useNow(15_000)
   const mapRef = useRef<MapViewHandle>(null)
-  const desktop = useIsDesktop()
+  const wide = useIsWide()
   const [sheetOpen, setSheetOpen] = useState(false)
   const route = useLocation()
   const focusUserId = (route.state as TrackerState | null)?.focusUserId ?? null
@@ -108,11 +108,11 @@ export default function Tracker() {
 
   const showOnMap = (p: MemberPresence) => {
     if (p.location) mapRef.current?.flyTo(p.location.longitude, p.location.latitude)
-    if (!desktop) setSheetOpen(false)
+    if (!wide) setSheetOpen(false)
   }
   const onSelect = (id: string | null) => {
     select(id)
-    if (id && !desktop) setSheetOpen(true)
+    if (id && !wide) setSheetOpen(true)
   }
 
   const panel = (
@@ -136,7 +136,7 @@ export default function Tracker() {
           onSelect={onSelect}
           now={now}
           frameKey={members.isSuccess && locations.isSuccess ? `${circle.id}:${focusUserId ? route.key : ''}` : null}
-          fitPadding={desktop ? DESKTOP_FIT : MOBILE_FIT}
+          fitPadding={wide ? WIDE_FIT : SHEET_FIT}
         />
 
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3">
@@ -161,11 +161,11 @@ export default function Tracker() {
           />
         </div>
 
-        {/* Mobile bottom sheet */}
-        {!desktop && (
+        {/* Phones and tablets: bottom sheet */}
+        {!wide && (
           <div
             className={`absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-xl border-t border-line-strong bg-deep transition-[max-height] duration-200 ${
-              sheetOpen ? 'max-h-[72%]' : 'max-h-[9.5rem]'
+              sheetOpen ? 'max-h-[72%]' : 'max-h-[9.5rem] [@media(max-height:500px)]:max-h-[5rem]'
             }`}
           >
             <button
@@ -186,7 +186,7 @@ export default function Tracker() {
         )}
       </section>
 
-      {desktop && (
+      {wide && (
         <aside className="w-80 shrink-0 overflow-y-auto border-l border-line bg-deep" aria-label="Circle members">
           {panel}
         </aside>

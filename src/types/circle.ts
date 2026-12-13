@@ -15,6 +15,8 @@ export interface CircleMember {
   displayName: string
   username: string
   avatarUrl: string | null
+  /** Chosen border, as stored. See toFrameId(). */
+  avatarFrame: string | null
   sharing: SharingMode
   /** When sharing was turned on (on) or paused (paused); null when off. */
   sharingChangedAt: string | null

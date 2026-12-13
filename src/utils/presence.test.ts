@@ -13,6 +13,7 @@ const member = (userId: string, displayName: string, sharing: CircleMember['shar
   role: 'member',
   username: userId,
   avatarUrl: null,
+  avatarFrame: null,
   joinedAt: minsAgo(9999),
   sharingChangedAt: null,
 })

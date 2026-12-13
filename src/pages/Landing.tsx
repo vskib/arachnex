@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { LivingWeb, type Scene } from '@/components/landing/LivingWeb'
+import { Sunrise, SuitWeb } from '@/components/landing/scenery'
+import { SwingingCircle } from '@/components/landing/SwingingCircle'
+import { FramePicker } from '@/components/profile/FramePicker'
+import { Avatar } from '@/components/ui/Avatar'
+import type { FrameId } from '@/components/ui/avatarFrames'
 import '@/styles/landing.css'
 
 const STORY: Array<{ scene: Scene; title: string; body: string; note?: string }> = [
@@ -28,88 +33,106 @@ const STORY: Array<{ scene: Scene; title: string; body: string; note?: string }>
   },
 ]
 
-const PRIMARY =
-  'inline-flex min-h-12 items-center rounded-ctl bg-signal px-6 font-medium text-white transition-colors hover:bg-signal-hover'
-const SECONDARY =
-  'inline-flex min-h-12 items-center rounded-ctl border border-line-strong bg-abyss/70 px-6 font-medium text-white transition-colors hover:border-cyan'
-
-/** What signed-out visitors see at "/". One web, which acts out each section. */
+/** What signed-out visitors see at "/". */
 export default function Landing() {
-  const [scene, setScene] = useState<Scene>('idle')
-  const storyRef = useRef<HTMLDivElement>(null)
+  const [scene, setScene] = useState<Scene>('live')
+  // The story's web is spun when it's first reached, not while off screen.
+  const [reached, setReached] = useState(() => !('IntersectionObserver' in window))
+  const [frame, setFrame] = useState<FrameId>('suit')
+  const stageRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!('IntersectionObserver' in window) || !storyRef.current) return
+    if (!('IntersectionObserver' in window) || !stageRef.current) return
     // A section is "being read" when it crosses a line in the lower middle.
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setScene((e.target as HTMLElement).dataset.scene as Scene)
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          setReached(true)
+          setScene((e.target as HTMLElement).dataset.step as Scene)
+        }
       },
       { rootMargin: '-64% 0px -35% 0px' },
     )
-    storyRef.current.querySelectorAll('[data-scene]').forEach((el) => observer.observe(el))
+    stageRef.current.querySelectorAll('[data-step]').forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [])
 
   return (
     <div className="landing">
-      <header className="landing-header">
-        <Logo size={28} />
-        <Link to="/login" className="inline-flex min-h-11 items-center rounded-ctl px-3 text-sm font-medium hover:text-cyan">
-          Sign in
-        </Link>
-      </header>
-
       <main>
-        <div className="landing-stage">
-          <div className="landing-web">
-            <LivingWeb scene={scene} />
-          </div>
-
-          <div ref={storyRef} className="landing-story">
-            <section data-scene="idle" className="landing-hero">
-              <h1>
-                Stay connected. <br />
-                Stay close.
-              </h1>
+        <section className="hero">
+          <SuitWeb />
+          <header className="hero-header">
+            <Logo size={28} className="hero-logo" />
+            <Link to="/login" className="inline-flex min-h-11 items-center rounded-ctl px-3 font-medium hover:underline">
+              Sign in
+            </Link>
+          </header>
+          <SwingingCircle myFrame={frame} />
+          <div className="hero-text">
+            <h1>
+              Stay connected. <br />
+              Stay close.
+            </h1>
+            <div className="hero-row">
               <p className="landing-lede">
                 ARACHNEX is a private map for your family and closest friends. Nobody gets in without an invitation.
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link to="/register" className={PRIMARY}>
-                  Create an account
-                </Link>
-                <Link to="/login" className={SECONDARY}>
-                  Sign in
-                </Link>
-              </div>
-            </section>
+              <Link to="/register" className="landing-btn landing-btn--light">
+                Create an account
+              </Link>
+            </div>
+          </div>
+        </section>
 
+        <div ref={stageRef} className="stage" data-scene={scene}>
+          <div className="stage-web">{reached && <LivingWeb scene={scene} myFrame={frame} />}</div>
+          <div className="stage-story">
             {STORY.map((s) => (
-              <section key={s.scene} data-scene={s.scene} className="landing-step">
+              <section key={s.scene} data-step={s.scene} className="stage-step">
                 <h2>{s.title}</h2>
                 <p className="landing-lede">{s.body}</p>
-                {s.note && <p className="mt-4 max-w-md border-l-2 border-alert pl-3 text-sm">{s.note}</p>}
+                {s.note && <p className="stage-note">{s.note}</p>}
               </section>
             ))}
           </div>
         </div>
 
-        <section className="landing-end">
-          <h2>Start with the people you’d call first</h2>
-          <p className="landing-lede">
-            Create a circle and send each person a private link. ARACHNEX runs in the browser, and you can add it to your
-            Home Screen on iPhone and Android.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/register" className={PRIMARY}>
-              Create an account
-            </Link>
-            <Link to="/login" className={SECONDARY}>
-              Sign in
-            </Link>
+        <section className="borders">
+          <div className="borders-preview" aria-hidden="true">
+            <Avatar name="Me" frame={frame} size={220} />
           </div>
-          <p className="mt-6 text-sm text-silver">Been invited? Open the link you were sent, and we’ll take you straight to that circle.</p>
+          <div>
+            <h2>Pick your border</h2>
+            <p className="landing-lede mb-6">
+              It goes around your photo or initials, and your circle sees it on the map. Try one here, then choose yours in
+              your profile.
+            </p>
+            <FramePicker name="Me" value={frame} onChange={setFrame} />
+          </div>
+        </section>
+
+        <section className="dawn">
+          <div className="dawn-text">
+            <h2>Start with the people you’d call first</h2>
+            <p className="landing-lede">
+              Create a circle and send each person a private link. ARACHNEX runs in the browser, and you can add it to your
+              Home Screen on iPhone and Android.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link to="/register" className="landing-btn landing-btn--red">
+                Create an account
+              </Link>
+              <Link to="/login" className="landing-btn landing-btn--outline">
+                Sign in
+              </Link>
+            </div>
+            <p className="mt-6 max-w-md text-sm">
+              Been invited? Open the link you were sent, and we’ll take you straight to that circle.
+            </p>
+          </div>
+          <Sunrise />
         </section>
       </main>
     </div>

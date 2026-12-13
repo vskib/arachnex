@@ -113,7 +113,7 @@ export default function Circle() {
         </div>
       </header>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           {me && <SharingControls circleId={selected.id} circleName={selected.name} mode={me.sharing} />}
           {members.isLoading && <p className="text-silver">Loading members…</p>}

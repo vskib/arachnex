@@ -37,6 +37,7 @@ const presence = (over: Partial<MemberPresence>, sharing: 'on' | 'paused' | 'off
     displayName: 'Ben',
     username: 'ben',
     avatarUrl: null,
+    avatarFrame: null,
     role: 'member',
     joinedAt: '',
     sharing,

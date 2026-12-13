@@ -43,7 +43,7 @@ export function MemberPanel({ presences, selected, onSelect, onShowOnMap, now, r
               className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-panel/60"
             >
               <span className="relative">
-                <Avatar name={p.member.displayName} url={p.member.avatarUrl} size={38} />
+                <Avatar name={p.member.displayName} url={p.member.avatarUrl} frame={p.member.avatarFrame} size={38} />
                 <span
                   className={`absolute -right-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-deep ${DOT[p.freshness]}`}
                   aria-hidden="true"
@@ -97,13 +97,18 @@ function MemberDetails({
         All members
       </button>
       <div className="mt-3 flex items-center gap-3">
-        <Avatar name={p.member.displayName} url={p.member.avatarUrl} size={48} />
+        <Avatar name={p.member.displayName} url={p.member.avatarUrl} frame={p.member.avatarFrame} size={48} />
         <div className="min-w-0">
           <h2 className="truncate text-xl">
             {p.member.displayName}
             {p.isMe && <span className="font-sans text-base font-normal text-silver"> (you)</span>}
           </h2>
           {p.member.username && <p className="text-sm text-silver">@{p.member.username}</p>}
+          {p.isMe && (
+            <Link to="/profile#border" className="inline-flex min-h-8 items-center text-sm text-cyan hover:underline">
+              Change your border
+            </Link>
+          )}
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import { getSupabase } from './supabase'
 import { signOut } from './auth'
+import type { FrameId } from '@/components/ui/avatarFrames'
 import type { ProfileInput } from '@/utils/validation'
 
 const BUCKET = 'avatars'
@@ -56,6 +57,11 @@ async function deletePhotos(userId: string, keep?: string): Promise<void> {
 
 async function setAvatarUrl(userId: string, url: string | null): Promise<void> {
   const { error } = await getSupabase().from('profiles').update({ avatar_url: url }).eq('id', userId)
+  if (error) throw error
+}
+
+export async function updateFrame(userId: string, frame: FrameId): Promise<void> {
+  const { error } = await getSupabase().from('profiles').update({ avatar_frame: frame }).eq('id', userId)
   if (error) throw error
 }
 

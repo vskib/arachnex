@@ -40,6 +40,7 @@ export type ProfileRow = {
   username: string
   display_name: string
   avatar_url: string | null
+  avatar_frame: string
   created_at: string
   updated_at: string
 }
@@ -146,7 +147,7 @@ export type UserSettingsRow = {
 export interface Database {
   public: {
     Tables: {
-      profiles: Table<ProfileRow, never, Partial<Pick<ProfileRow, 'username' | 'display_name' | 'avatar_url'>>>
+      profiles: Table<ProfileRow, never, Partial<Pick<ProfileRow, 'username' | 'display_name' | 'avatar_url' | 'avatar_frame'>>>
       circles: Table<CircleRow, Pick<CircleRow, 'name'> & Partial<Pick<CircleRow, 'description'>>>
       circle_members: Table<CircleMemberRow, never>
       circle_invitations: Table<CircleInvitationRow, never>
