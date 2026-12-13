@@ -47,6 +47,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 - Auth: register (display name, username, email, password ≥10), email-confirmation state, sign in, protected routes with a safe return path (keeps invitation hashes; only in-app paths allowed), sign-out that clears query cache, stores and sessionStorage
 - Landing page: signed-out visitors at `/` see `Landing.tsx`; signed-in people go straight to the tracker. Other addresses still lead to `/login`. The names on the web are illustrative
 - Borders: eight to choose from under Profile, drawn around the photo or initials on the map and in lists. On the map the live / last-seen ring stays visible inside the border, and an open SOS removes it. Without migration 0008 everyone is shown plain and saving a border explains why it failed
+- Phones: the signed-in app is a fixed shell (only its content scrolls), fields are 16 px so iPhones don't zoom in, and the tab bar uses under half of the home-bar inset. Not yet checked on a real iPhone
 - Layout: the tracker's side panel needs 1024 px; below that members are in the bottom sheet. Checked at 320, 390, 768, 1280 and 1920 px wide, and phone landscape
 - Staying signed in: an expired token that can't be renewed for lack of signal no longer shows the login page. The saved session is used until the server renews or rejects it. Sign-out applies to the current device only
 - Profile page: shows the real profile and email; sign-out

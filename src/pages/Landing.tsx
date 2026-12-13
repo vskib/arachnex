@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
+import { HangingCircle } from '@/components/landing/HangingCircle'
 import { LivingWeb, type Scene } from '@/components/landing/LivingWeb'
 import { Sunrise, SuitWeb } from '@/components/landing/scenery'
-import { SwingingCircle } from '@/components/landing/SwingingCircle'
 import { FramePicker } from '@/components/profile/FramePicker'
 import { Avatar } from '@/components/ui/Avatar'
 import type { FrameId } from '@/components/ui/avatarFrames'
@@ -69,7 +69,7 @@ export default function Landing() {
               Sign in
             </Link>
           </header>
-          <SwingingCircle myFrame={frame} />
+          <HangingCircle myFrame={frame} />
           <div className="hero-text">
             <h1>
               Stay connected. <br />
@@ -79,14 +79,14 @@ export default function Landing() {
               <p className="landing-lede">
                 ARACHNEX is a private map for your family and closest friends. Nobody gets in without an invitation.
               </p>
-              <Link to="/register" className="landing-btn landing-btn--light">
+              <Link to="/register" className="landing-btn landing-btn--primary">
                 Create an account
               </Link>
             </div>
           </div>
         </section>
 
-        <div ref={stageRef} className="stage" data-scene={scene}>
+        <div ref={stageRef} className="stage">
           <div className="stage-web">{reached && <LivingWeb scene={scene} myFrame={frame} />}</div>
           <div className="stage-story">
             {STORY.map((s) => (
@@ -121,7 +121,7 @@ export default function Landing() {
               Home Screen on iPhone and Android.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/register" className="landing-btn landing-btn--red">
+              <Link to="/register" className="landing-btn landing-btn--primary">
                 Create an account
               </Link>
               <Link to="/login" className="landing-btn landing-btn--outline">

@@ -17,6 +17,14 @@
     height: 100%;
   }
 
+  /* The page itself never moves sideways. */
+  html {
+    overflow-x: hidden;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
     background: var(--color-abyss);
     color: var(--color-white);
@@ -55,13 +63,44 @@
     letter-spacing: 0.16em;
   }
 
-  .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
+  /* Signed-in screens: exactly the visible screen, and it never scrolls itself. */
+  .app-shell {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /*
+   * iPhones reserve 34px below the screen for the home bar. The bar itself
+   * needs only about half of that, so the tabs sit lower than a full inset.
+   */
+  .tab-bar {
+    padding-bottom: calc(env(safe-area-inset-bottom) * 0.45);
   }
 
   /* Adds the notch inset on top of whatever padding the element has. */
   .safe-top {
     margin-top: env(safe-area-inset-top);
+  }
+}
+
+/*
+ * iPhones zoom in when a field's text is under 16px and stay zoomed, so the
+ * whole page then slides left and right.
+ */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Installed on an iPhone, dvh can stop short of the bottom of the screen. */
+@media (display-mode: standalone) {
+  .app-shell {
+    height: 100vh;
   }
 }
 

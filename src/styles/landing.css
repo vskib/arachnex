@@ -1,15 +1,12 @@
 /*
- * Landing page. This red, blue and black belong to this page and to the
- * borders people pick; inside the app red still means an emergency.
+ * Landing page, and the web beside the sign-in forms. The app's own dark
+ * blue throughout, with red kept to the threads, the sun and the SOS.
  */
 .landing {
-  --suit-red: #cf1329;
-  --suit-blue: #1a45cf;
-  --suit-ink: #0a0b14;
-  --stitch: #4d0410;
+  --thread: #c4172c;
   --gutter: clamp(1.25rem, 5vw, 5rem);
   overflow-x: clip; /* not hidden: that would stop position: sticky */
-  background: var(--suit-ink);
+  background: var(--color-abyss);
 }
 .landing h1,
 .landing h2 {
@@ -45,37 +42,29 @@
     background-color 150ms,
     color 150ms;
 }
-.landing-btn--light {
-  background: #fff;
-  color: var(--suit-ink);
+.landing-btn--primary {
+  background: var(--color-signal);
 }
-.landing-btn--light:hover,
-.landing-btn--outline:hover {
-  background: var(--suit-ink);
-  color: #fff;
-}
-.landing-btn--red {
-  background: var(--suit-red);
-  color: #fff;
-}
-.landing-btn--red:hover {
-  background: #a90d20;
+.landing-btn--primary:hover {
+  background: var(--color-signal-hover);
 }
 .landing-btn--outline {
-  border: 2px solid var(--suit-ink);
+  border: 1px solid var(--color-line-strong);
+}
+.landing-btn--outline:hover {
+  border-color: var(--color-cyan);
 }
 .landing :focus-visible {
   outline-color: currentcolor;
 }
 
-/* Hero: the suit, with the circle hanging in front of it */
+/* Hero: a red web, with the circle hanging in front of it */
 .hero {
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
   overflow: hidden;
-  background: var(--suit-red);
 }
 .suit-web {
   position: absolute;
@@ -85,8 +74,9 @@
 }
 .suit-web path {
   fill: none;
-  stroke: var(--stitch);
-  stroke-width: 2px;
+  stroke: var(--thread);
+  stroke-opacity: 0.5;
+  stroke-width: 1.5px;
   stroke-dasharray: 1 1;
   vector-effect: non-scaling-stroke;
   animation: lw-spin 900ms var(--ease-out-quart) backwards;
@@ -99,46 +89,33 @@
   justify-content: space-between;
   padding: calc(env(safe-area-inset-top) + 0.75rem) calc(var(--gutter) - 0.75rem) 0 var(--gutter);
 }
-.hero-logo svg {
-  filter: brightness(0) invert(1);
-}
-.sc {
+.hc {
   position: absolute;
   inset: 0 0 auto;
   height: 40%;
 }
-.sc-thread {
+.hc-thread {
   position: absolute;
   top: 0;
-  left: var(--nx);
-  width: 2px;
-  margin-left: -1px;
-  background: #fff;
-  transform-origin: 50% 0;
+  width: 1.5px;
+  background: rgb(244 248 252 / 0.55);
+  animation: hc-descend 900ms var(--ease-out-quart) backwards;
 }
-.sc-bob {
-  --bob: clamp(4.25rem, min(8vw, 15svh), 8rem);
+.hc-person {
+  --size: clamp(4.25rem, min(8vw, 15svh), 7.5rem);
   position: absolute;
   top: 100%;
   left: 50%;
   display: grid;
   place-items: center;
-  width: var(--bob);
-  height: var(--bob);
-  margin: calc(var(--bob) * -0.5) 0 0 calc(var(--bob) * -0.5);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) * -0.5) 0 0 calc(var(--size) * -0.5);
 }
-/* A white edge, like a sticker, so red borders show up on red. */
-.sc-bob svg,
-.lw-frame {
-  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff);
+.hc-thread[data-name='You'] .hc-person {
+  --size: clamp(5.5rem, min(10vw, 19svh), 9.5rem);
 }
-.sc-bob:active {
-  cursor: grabbing;
-}
-.sc-face {
+.hc-face {
   position: relative;
   display: grid;
   place-items: center;
@@ -146,24 +123,19 @@
   height: 68%;
   border-radius: 9999px;
   background: var(--color-panel);
-  font-size: calc(var(--bob) * 0.22);
+  font-size: calc(var(--size) * 0.22);
   font-weight: 600;
 }
-.sc-thread[data-name='You'] {
-  z-index: 1;
-}
-.sc-thread[data-name='You'] .sc-bob {
-  --bob: clamp(5.75rem, min(11vw, 20svh), 11rem);
+@keyframes hc-descend {
+  from {
+    transform: translateY(-160%);
+  }
 }
 .hero-text {
   position: relative;
   z-index: 2;
   margin-top: auto;
   padding: 38svh var(--gutter) calc(env(safe-area-inset-bottom) + 1.75rem);
-  pointer-events: none; /* the circle behind it can still be grabbed */
-}
-.hero-text a {
-  pointer-events: auto;
 }
 .hero-row {
   display: flex;
@@ -171,32 +143,10 @@
   align-items: flex-start;
   gap: 1.25rem;
 }
-@media (max-width: 639px) {
-  /* Four is plenty on a phone. */
-  .sc-thread[data-name='Ana'] {
-    display: none;
-  }
-}
-
-/* Story: one pinned web; the whole screen takes the colour of the moment */
+/* Story: one pinned web that acts out the section being read */
 .stage {
   --web-h: 46svh;
-  --stage: var(--suit-blue);
   position: relative;
-}
-.stage[data-scene='checkin'] {
-  --stage: #0d1c58;
-}
-.stage[data-scene='pause'] {
-  --stage: #14151d;
-}
-.stage[data-scene='sos'] {
-  --stage: #b30d21;
-}
-.stage,
-.stage-web {
-  background-color: var(--stage);
-  transition: background-color 600ms;
 }
 .stage-web {
   position: sticky;
@@ -207,6 +157,7 @@
   height: var(--web-h);
   padding-top: calc(env(safe-area-inset-top) + 0.5rem);
   overflow: hidden;
+  background: var(--color-abyss);
 }
 .stage-step {
   display: flex;
@@ -219,7 +170,7 @@
   max-width: 28rem;
   margin-top: 1rem;
   padding-left: 0.75rem;
-  border-left: 3px solid #fff;
+  border-left: 3px solid var(--color-alert);
   font-size: 0.9375rem;
   font-weight: 500;
 }
@@ -231,7 +182,7 @@
   gap: 2rem;
   align-items: center;
   padding: 5rem var(--gutter);
-  background: var(--suit-ink);
+  background: var(--color-abyss);
 }
 .borders-preview {
   display: grid;
@@ -239,7 +190,7 @@
   padding: 1rem;
 }
 
-/* A new day */
+/* Sunrise */
 .dawn {
   position: relative;
   z-index: 11;
@@ -248,8 +199,7 @@
   justify-content: space-between;
   min-height: 100svh;
   overflow: hidden;
-  background: #d3e2ff;
-  color: var(--suit-ink);
+  background: var(--color-deep);
 }
 .dawn-text {
   position: relative;
@@ -273,18 +223,18 @@
   transform: translateY(300px);
 }
 .sunrise-sun circle {
-  fill: var(--suit-red);
+  fill: var(--thread);
 }
 .sunrise-sun path {
   fill: none;
-  stroke: var(--stitch);
+  stroke: var(--color-deep);
   stroke-width: 2.5;
 }
 .sunrise-far {
-  fill: var(--suit-blue);
+  fill: #1b3d63;
 }
 .sunrise-near {
-  fill: var(--suit-ink);
+  fill: var(--color-abyss);
 }
 
 @media (min-width: 900px), (min-width: 640px) and (max-height: 500px) {
@@ -300,10 +250,7 @@
   .hero-row .landing-lede {
     margin-top: 0;
   }
-  .sc-thread {
-    left: var(--x);
-  }
-  .sc {
+  .hc {
     height: 46%;
   }
   .hero-text {
@@ -325,7 +272,6 @@
   .stage-story {
     grid-area: 1 / 1;
     z-index: 1;
-    pointer-events: none; /* threads behind the text can still be plucked */
   }
   .stage-step {
     min-height: 100vh;
@@ -416,10 +362,8 @@
   opacity: 0;
   animation: lw-signal 2.8s ease-in-out infinite;
 }
-.lw-web .lw-touch path {
-  stroke: transparent;
-  stroke-width: 22px;
-  pointer-events: stroke;
+.lw[data-scene='sos'] .lw-signals path {
+  stroke: var(--color-alert);
 }
 
 .lw-person {
@@ -428,9 +372,6 @@
   height: 44px;
   margin: -22px 0 0 -22px;
   pointer-events: none;
-  transition:
-    left 1.8s var(--ease-out-quart),
-    top 1.8s var(--ease-out-quart);
   animation: lw-land 500ms var(--ease-out-quart) backwards;
 }
 .lw-frame {
@@ -456,8 +397,8 @@
 }
 .lw-person[data-state='sos'] .lw-face {
   box-shadow:
-    0 0 0 4px var(--color-alert),
-    0 0 0 8px #fff;
+    0 0 0 3px var(--color-abyss),
+    0 0 0 7px var(--color-alert);
 }
 .lw-tag {
   position: absolute;
@@ -475,7 +416,7 @@
   transform: translateX(-50%);
 }
 .lw-label {
-  color: #ffd23f;
+  color: var(--color-cyan);
   animation: lw-appear 500ms ease-out;
 }
 .lw-person[data-state='stale'] .lw-label {
@@ -483,7 +424,7 @@
 }
 .lw-person[data-state='sos'] .lw-label {
   font-weight: 700;
-  color: #fff;
+  color: var(--color-alert);
 }
 
 @keyframes lw-spin {
@@ -522,7 +463,8 @@
    leaves their delays. */
 @media (prefers-reduced-motion: reduce) {
   .lw *,
-  .suit-web path {
+  .suit-web path,
+  .hc-thread {
     animation: none !important;
   }
 }

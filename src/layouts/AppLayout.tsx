@@ -23,17 +23,17 @@ export function AppLayout() {
   const desktop = useIsDesktop()
 
   return (
-    <div className="flex h-full">
+    <div className="app-shell flex">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         {desktop ? <TopBar /> : <MobileHeader />}
         <OfflineBanner />
         <SosBanner />
-        <main className="min-h-0 flex-1 overflow-y-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
           <Outlet />
         </main>
+        {!desktop && <BottomNav />}
       </div>
-      <BottomNav />
     </div>
   )
 }

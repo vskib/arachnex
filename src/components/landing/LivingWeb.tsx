@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useRef } from 'react'
 import { polar, ringPath } from '@/components/brand/logoGeometry'
 import { FrameArt } from '@/components/ui/Avatar'
 import type { FrameId } from '@/components/ui/avatarFrames'
@@ -23,10 +22,10 @@ interface Person {
 
 const PEOPLE: Person[] = [
   { name: 'You', spoke: null, radius: 0, frame: 'suit' },
-  { name: 'Mama', spoke: 0, radius: 410, frame: 'burst' },
-  { name: 'Papa', spoke: 2, radius: 410, frame: 'midnight' },
-  { name: 'Ana', spoke: 4, radius: 280, frame: 'glitch' },
-  { name: 'Ben', spoke: 6, radius: 410, frame: 'legs' },
+  { name: 'Mama', spoke: 0, radius: 410, frame: 'legs' },
+  { name: 'Papa', spoke: 2, radius: 410, frame: 'web' },
+  { name: 'Ana', spoke: 4, radius: 330, frame: 'midnight' },
+  { name: 'Ben', spoke: 6, radius: 410, frame: 'web' },
 ]
 
 /** Who sets off a signal in a scene. It runs to you, then out to the others. */
@@ -44,67 +43,15 @@ function lookOf(name: string, scene: Scene): Look {
   return { state: 'live' }
 }
 
-const at = (p: Person, scene: Scene) => {
-  if (p.spoke === null) return { x: C, y: C }
-  // Ana is the one on the move.
-  return polar(C, C, p.name === 'Ana' && scene !== 'live' ? 370 : p.radius, p.spoke)
-}
+const at = (p: Person) => (p.spoke === null ? { x: C, y: C } : polar(C, C, p.radius, p.spoke))
 
-/** A spoke as a curve, pushed sideways by `bend` like a plucked string. */
-function spoke(i: number, bend = 0): string {
+const spoke = (i: number) => {
   const end = polar(C, C, OUTER, i)
-  const nx = -(end.y - C) / OUTER
-  const ny = (end.x - C) / OUTER
-  return `M${C} ${C}Q${((C + end.x) / 2 + nx * bend).toFixed(1)} ${((C + end.y) / 2 + ny * bend).toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`
-}
-
-const prefersStill = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-
-/** Damped vibration of the eight spokes. Runs only while something moves. */
-function usePluck() {
-  const paths = useRef<Array<SVGPathElement | null>>([])
-  const plucks = useRef(new Map<number, { start: number; size: number }>())
-  const frame = useRef(0)
-
-  const pluck = useCallback((i: number, size: number) => {
-    if (prefersStill()) return
-    plucks.current.set(i, { start: performance.now(), size })
-    if (frame.current) return
-    const tick = (now: number) => {
-      for (const [k, p] of plucks.current) {
-        const t = Math.max(0, now - p.start) / 1000
-        const strength = p.size * Math.exp(-2.6 * t)
-        const done = strength < 0.4
-        paths.current[k]?.setAttribute('d', spoke(k, done ? 0 : strength * Math.sin(t * 30)))
-        if (done) plucks.current.delete(k)
-      }
-      frame.current = plucks.current.size > 0 ? requestAnimationFrame(tick) : 0
-    }
-    frame.current = requestAnimationFrame(tick)
-  }, [])
-
-  useEffect(
-    () => () => {
-      cancelAnimationFrame(frame.current)
-      frame.current = 0
-    },
-    [],
-  )
-  return { paths, pluck }
+  return `M${C} ${C}L${end.x} ${end.y}`
 }
 
 export function LivingWeb({ scene, myFrame }: { scene: Scene; myFrame: FrameId }) {
-  const { paths, pluck } = usePluck()
   const source = PEOPLE.find((p) => p.name === SOURCE[scene])
-
-  useEffect(() => {
-    if (source?.spoke == null) return
-    pluck(source.spoke, 60)
-    const id = setTimeout(() => {
-      for (const p of PEOPLE) if (p.spoke !== null && p !== source) pluck(p.spoke, 34)
-    }, 700)
-    return () => clearTimeout(id)
-  }, [source, pluck])
 
   return (
     <div className="lw" data-scene={scene} aria-hidden="true">
@@ -128,9 +75,6 @@ export function LivingWeb({ scene, myFrame }: { scene: Scene; myFrame: FrameId }
           {SPOKES.map((i) => (
             <path
               key={i}
-              ref={(el) => {
-                paths.current[i] = el
-              }}
               d={spoke(i)}
               pathLength={1}
               style={{ animationDelay: `${i * 45}ms` }}
@@ -140,7 +84,7 @@ export function LivingWeb({ scene, myFrame }: { scene: Scene; myFrame: FrameId }
         {source && (
           <g key={scene} className="lw-signals">
             {PEOPLE.filter((p) => p.spoke !== null).map((p) => {
-              const end = at(p, scene)
+              const end = at(p)
               const inward = p === source
               return (
                 <path
@@ -153,15 +97,9 @@ export function LivingWeb({ scene, myFrame }: { scene: Scene; myFrame: FrameId }
             })}
           </g>
         )}
-        {/* Wide invisible strokes, so running a pointer across a thread plucks it. */}
-        <g className="lw-touch">
-          {SPOKES.map((i) => (
-            <path key={i} d={spoke(i)} onPointerEnter={() => pluck(i, 46)} />
-          ))}
-        </g>
       </svg>
       {PEOPLE.map((p, i) => {
-        const { x, y } = at(p, scene)
+        const { x, y } = at(p)
         const look = lookOf(p.name, scene)
         return (
           <div
