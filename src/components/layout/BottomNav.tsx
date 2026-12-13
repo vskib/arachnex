@@ -15,8 +15,10 @@ export function BottomNav() {
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `flex h-13 flex-col items-center justify-center gap-1 text-[0.6875rem] ${
-                  isActive ? (label === 'SOS' ? 'text-alert' : 'text-cyan') : 'text-silver'
+                `relative flex h-13 flex-col items-center justify-center gap-1 text-[0.6875rem] ${
+                  isActive
+                    ? 'text-white before:absolute before:top-0 before:h-0.5 before:w-10 before:bg-thread'
+                    : 'text-silver'
                 }`
               }
             >

@@ -1,4 +1,5 @@
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
+import { CornerWeb } from '@/components/brand/webs'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { MobileHeader } from '@/components/layout/MobileHeader'
@@ -21,6 +22,7 @@ export function AppLayout() {
   const { data: circles } = useMyCircles()
   useFeedRealtime(circles?.map((c) => c.id) ?? [])
   const desktop = useIsDesktop()
+  const onMap = useLocation().pathname === '/'
 
   return (
     <div className="app-shell flex">
@@ -29,8 +31,11 @@ export function AppLayout() {
         {desktop ? <TopBar /> : <MobileHeader />}
         <OfflineBanner />
         <SosBanner />
-        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
-          <Outlet />
+        <main className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+          {!onMap && <CornerWeb />}
+          <div className={onMap ? 'h-full' : 'relative'}>
+            <Outlet />
+          </div>
         </main>
         {!desktop && <BottomNav />}
       </div>

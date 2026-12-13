@@ -52,7 +52,7 @@ export default function Register() {
 
   return (
     <>
-      <h1 className="text-3xl">Create your account</h1>
+      <h1 className="text-5xl">Create your account</h1>
       <p className="mt-2 text-silver">You’ll join a circle when someone invites you, or start your own.</p>
 
       <form onSubmit={onSubmit} noValidate className="mt-8 flex flex-col gap-4">

@@ -44,6 +44,13 @@
     line-height: 1.15;
     letter-spacing: 0.01em;
   }
+  /* Page titles: the landing page's headline, smaller. */
+  h1 {
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.005em;
+  }
 
   :focus-visible {
     outline: 2px solid var(--color-cyan);
@@ -63,20 +70,25 @@
     letter-spacing: 0.16em;
   }
 
-  /* Signed-in screens: exactly the visible screen, and it never scrolls itself. */
+  /*
+   * Signed-in screens: exactly the area the browser draws, and it never
+   * scrolls itself. Pinned to both edges on purpose. Installed on an iPhone,
+   * 100vh and 100dvh can be taller than that area, which cuts off the tabs.
+   */
   .app-shell {
     position: fixed;
-    inset: 0 0 auto;
-    height: 100dvh;
+    inset: 0;
     overflow: hidden;
+    container-type: size; /* for .tab-bar */
   }
 
   /*
-   * iPhones reserve 34px below the screen for the home bar. The bar itself
-   * needs only about half of that, so the tabs sit lower than a full inset.
+   * iPhones reserve 34px for the home bar, about twice what it needs. When
+   * the drawn area already stops short of the screen, that gap (100vh less the
+   * shell's height) is room enough.
    */
   .tab-bar {
-    padding-bottom: calc(env(safe-area-inset-bottom) * 0.45);
+    padding-bottom: max(0px, env(safe-area-inset-bottom) * 0.45 - (100vh - 100cqh));
   }
 
   /* Adds the notch inset on top of whatever padding the element has. */
@@ -97,11 +109,9 @@
   }
 }
 
-/* Installed on an iPhone, dvh can stop short of the bottom of the screen. */
-@media (display-mode: standalone) {
-  .app-shell {
-    height: 100vh;
-  }
+/* Anything below the drawn area continues the tab bar. */
+html:has(.tab-bar) {
+  background: var(--color-deep);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -111,6 +121,45 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * The red web: landing, sign-in and the corner of every page. Thin and dim,
+ * so it never reads as an alert.
+ * ------------------------------------------------------------------------- */
+.red-web {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.red-web path {
+  fill: none;
+  stroke: var(--color-thread);
+  stroke-opacity: 0.5;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.red-web--spin path {
+  stroke-dasharray: 1 1;
+  animation: lw-spin 900ms var(--ease-out-quart) backwards;
+}
+.corner-web {
+  inset: 0 0 auto auto;
+  width: min(26rem, 88%);
+  height: auto;
+  mask-image: radial-gradient(circle at 100% 0, #000 25%, transparent 92%);
+}
+@keyframes lw-spin {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-web--spin path {
+    animation: none !important;
   }
 }
 

@@ -29,7 +29,7 @@ export function Sidebar() {
             className={({ isActive }) =>
               `relative flex min-h-10 items-center gap-3 rounded-ctl px-3 text-sm transition-colors ${
                 isActive
-                  ? 'bg-panel text-white before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-cyan'
+                  ? 'bg-panel text-white before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-thread'
                   : 'text-silver hover:bg-panel/60 hover:text-white'
               } ${label === 'SOS' && !isActive ? 'hover:text-alert' : ''}`
             }

@@ -5,7 +5,7 @@ import { MapView, type MapViewHandle } from '@/components/map/MapView'
 import { MapControls } from '@/components/map/MapControls'
 import { MemberPanel } from '@/components/map/MemberPanel'
 import { TrackingStatus } from '@/components/map/TrackingStatus'
-import { WebBackdrop } from '@/components/brand/WebBackdrop'
+import { RedWeb } from '@/components/brand/webs'
 import { Notice } from '@/components/ui/Notice'
 import { useAuth } from '@/hooks/useAuth'
 import { useCircleMembers, useMySharing, useSelectedCircle } from '@/hooks/useCircle'
@@ -26,7 +26,7 @@ const SHEET_FIT = { top: 150, right: 80, bottom: 200, left: 50 }
 function NoCircle() {
   return (
     <div className="relative flex h-full items-center justify-center overflow-hidden">
-      <WebBackdrop core={false} className="absolute inset-0 size-full opacity-70" />
+      <RedWeb />
       <div className="relative max-w-sm px-6 text-center">
         <span className="mx-auto inline-flex size-12 items-center justify-center rounded-full border border-line-strong text-cyan">
           <Radar className="size-5" aria-hidden="true" />

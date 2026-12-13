@@ -29,7 +29,7 @@ export default function Login() {
 
   return (
     <>
-      <h1 className="text-3xl">Sign in</h1>
+      <h1 className="text-5xl">Sign in</h1>
       <p className="mt-2 text-silver">Welcome back to your network.</p>
 
       <form onSubmit={onSubmit} noValidate className="mt-8 flex flex-col gap-4">

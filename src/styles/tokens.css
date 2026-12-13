@@ -11,6 +11,7 @@
   --color-cyan: #19c8e5;    /* primary highlights, live signal */
   --color-signal: #2878ff;  /* interactive elements */
   --color-alert: #f04452;   /* emergency only */
+  --color-thread: #c4172c;  /* web lines and selected tabs; never a warning */
   --color-silver: #9eafbf;  /* secondary text */
   --color-white: #f4f8fc;   /* primary text */
 

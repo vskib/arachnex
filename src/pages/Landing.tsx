@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
+import { RedWeb } from '@/components/brand/webs'
 import { HangingCircle } from '@/components/landing/HangingCircle'
 import { LivingWeb, type Scene } from '@/components/landing/LivingWeb'
-import { Sunrise, SuitWeb } from '@/components/landing/scenery'
+import { Sunrise } from '@/components/landing/Sunrise'
 import { FramePicker } from '@/components/profile/FramePicker'
 import { Avatar } from '@/components/ui/Avatar'
 import type { FrameId } from '@/components/ui/avatarFrames'
@@ -62,7 +63,7 @@ export default function Landing() {
     <div className="landing">
       <main>
         <section className="hero">
-          <SuitWeb />
+          <RedWeb />
           <header className="hero-header">
             <Logo size={28} className="hero-logo" />
             <Link to="/login" className="inline-flex min-h-11 items-center rounded-ctl px-3 font-medium hover:underline">
