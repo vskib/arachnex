@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { ChevronDown, LogOut, UserRound } from 'lucide-react'
+import { ArrowLeftRight, ChevronDown, LogOut, UserRound } from 'lucide-react'
 import { Avatar } from '@/components/ui/Avatar'
 import { useProfile } from '@/hooks/useAuth'
 import { usePopover } from '@/hooks/usePopover'
@@ -30,6 +30,10 @@ export function ProfileMenu() {
           <Link to="/profile" onClick={() => setOpen(false)} className={ITEM}>
             <UserRound className="size-4 text-silver" aria-hidden="true" />
             Profile and settings
+          </Link>
+          <Link to="/profile#accounts" onClick={() => setOpen(false)} className={ITEM}>
+            <ArrowLeftRight className="size-4 text-silver" aria-hidden="true" />
+            Switch account
           </Link>
           <button
             type="button"

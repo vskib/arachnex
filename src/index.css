@@ -96,6 +96,11 @@
     letter-spacing: 0.3em;
   }
 
+  .invite-code-field input {
+    font-size: 1.25rem !important;
+    letter-spacing: 0.15em;
+  }
+
   /* Adds the notch inset on top of whatever padding the element has. */
   .safe-top {
     margin-top: env(safe-area-inset-top);

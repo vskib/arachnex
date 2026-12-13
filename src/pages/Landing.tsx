@@ -130,7 +130,11 @@ export default function Landing() {
               </Link>
             </div>
             <p className="mt-6 max-w-md text-sm">
-              Been invited? Open the link you were sent, and we’ll take you straight to that circle.
+              Been invited? Open the link you were sent, or{' '}
+              <Link to="/invite" className="underline">
+                enter your code
+              </Link>
+              . You’ll sign in first, then join that circle.
             </p>
           </div>
           <Sunrise />

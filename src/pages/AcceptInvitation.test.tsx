@@ -51,10 +51,31 @@ describe('AcceptInvitation', () => {
     vi.mocked(invitation.acceptInvitation).mockReset()
   })
 
-  it('explains when there is no token', () => {
+  it('asks for a code when there is no link, and joins with it', async () => {
+    vi.mocked(invitation.previewInvitation).mockResolvedValue(preview)
+    vi.mocked(invitation.acceptInvitation).mockResolvedValue({ circleId: 'c1', alreadyMember: false })
     renderPage()
-    expect(screen.getByRole('heading', { name: 'No invitation found' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Join a circle' })).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Invitation code'), 'k7qm')
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(screen.getByText(/Codes have 8/)).toBeInTheDocument()
     expect(invitation.previewInvitation).not.toHaveBeenCalled()
+
+    await userEvent.type(screen.getByLabelText('Invitation code'), '-4xnp')
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Join circle' }))
+    expect(await screen.findByText('circle page, joined=Family')).toBeInTheDocument()
+    expect(invitation.acceptInvitation).toHaveBeenCalledWith('K7QM4XNP')
+  })
+
+  it('lets a mistyped code be corrected', async () => {
+    vi.mocked(invitation.previewInvitation).mockRejectedValueOnce({ code: 'AX404', message: 'Invitation not found' })
+    renderPage('#K7QM4XNP')
+    expect(await screen.findByText(/No invitation matches K7QM-4XNP/)).toBeInTheDocument()
+    vi.mocked(invitation.previewInvitation).mockResolvedValue(preview)
+    await userEvent.type(screen.getByLabelText('Invitation code'), 'K7QM4XNQ')
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('heading', { name: 'Join Family' })).toBeInTheDocument()
   })
 
   it('shows who invited you, says joining does not share location, and strips the token from the URL', async () => {

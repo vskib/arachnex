@@ -13,9 +13,9 @@ const MESSAGES: Record<string, string> = {
   AX403: 'You don’t have permission to do that in this circle.',
   AX404: 'That wasn’t found. It may have been removed, or you may no longer have access.',
   AX409: '', // context-specific; use the server message
-  AX410: 'This invitation has expired. Ask for a new link.',
-  AX411: 'This invitation was cancelled by the circle owner. Ask for a new link.',
-  AX412: 'This invitation has already been used. Ask for a new link.',
+  AX410: 'This invitation has expired. Ask for a new one.',
+  AX411: 'This invitation was cancelled by the circle owner. Ask for a new one.',
+  AX412: 'This invitation has already been used. Ask for a new one.',
   AX422: '', // validation; server message names the field
   AX429: '', // limits; server message names the limit
   '23505': 'That username is taken. Try another.', // the only unique value people type
@@ -38,6 +38,12 @@ export function describeError(error: unknown): string {
   }
   // AX409/AX422/AX429 messages are written for people in the SQL functions.
   return msg.endsWith('.') ? msg : `${msg}.`
+}
+
+/** The server refused, as opposed to being unreachable, busy or rate limited. */
+export function isRejected(error: unknown): boolean {
+  const status = (error as { status?: unknown } | null)?.status
+  return typeof status === 'number' && status >= 400 && status < 500 && status !== 429
 }
 
 export function errorCode(error: unknown): string | undefined {

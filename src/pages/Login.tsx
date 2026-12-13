@@ -1,16 +1,22 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { AccountList } from '@/components/auth/AccountList'
 import { ConfirmCode } from '@/components/auth/ConfirmCode'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
 import { Notice } from '@/components/ui/Notice'
+import { useAuth } from '@/hooks/useAuth'
+import type { RedirectState } from '@/routes/ProtectedRoute'
 import { describeAuthError, isEmailUnconfirmed, signIn } from '@/services/auth'
 import { loginSchema, type LoginInput } from '@/utils/validation'
 
 export default function Login() {
   const location = useLocation()
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  const addingFrom = (location.state as RedirectState | null)?.addingFrom
   const [error, setError] = useState<string | null>(null)
   const [unconfirmed, setUnconfirmed] = useState<string | null>(null)
   const {
@@ -23,7 +29,9 @@ export default function Login() {
   const onSubmit = handleSubmit(async (values) => {
     setError(null)
     try {
-      await signIn(values)
+      const userId = await signIn(values)
+      // Added the account already in use: nothing changed for GuestRoute to see.
+      if (userId === addingFrom) navigate('/', { replace: true })
     } catch (err) {
       if (isEmailUnconfirmed(err)) setUnconfirmed(values.email)
       else setError(describeAuthError(err as Error))
@@ -36,8 +44,16 @@ export default function Login() {
 
   return (
     <>
-      <h1 className="text-5xl">Sign in</h1>
-      <p className="mt-2 text-silver">Welcome back to your network.</p>
+      <h1 className="text-5xl">{user ? 'Add an account' : 'Sign in'}</h1>
+      <p className="mt-2 text-silver">
+        {user ? `${user.email} stays signed in on this device, so you can switch back.` : 'Welcome back to your network.'}
+      </p>
+
+      {!user && (
+        <div className="mt-6 empty:hidden">
+          <AccountList action="Continue" />
+        </div>
+      )}
 
       <form onSubmit={onSubmit} noValidate className="mt-8 flex flex-col gap-4">
         {error && <Notice tone="error">{error}</Notice>}
@@ -56,7 +72,14 @@ export default function Login() {
           error={errors.password?.message}
           {...register('password')}
         />
-        <Button type="submit" loading={isSubmitting} fullWidth className="mt-2">
+        <Link
+          to="/forgot-password"
+          state={location.state}
+          className="-my-2 inline-flex min-h-11 items-center self-start text-sm text-cyan hover:underline"
+        >
+          Forgot your password?
+        </Link>
+        <Button type="submit" loading={isSubmitting} fullWidth>
           Sign in
         </Button>
       </form>

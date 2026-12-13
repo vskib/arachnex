@@ -67,6 +67,7 @@ export type CircleInvitationRow = {
   circle_id: string
   created_by: string
   token_hash: string
+  code_hash: string | null
   expires_at: string
   max_uses: number
   uses: number

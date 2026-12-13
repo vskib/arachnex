@@ -32,7 +32,7 @@ function NoCircle() {
           <Radar className="size-5" aria-hidden="true" />
         </span>
         <h1 className="mt-5 text-2xl">No circle yet</h1>
-        <p className="mt-2 text-silver">Create a circle or open an invitation link to see people on the map.</p>
+        <p className="mt-2 text-silver">Create a circle, or join one with an invitation link or code, to see people on the map.</p>
         <Link
           to="/circle"
           className="mt-6 inline-flex min-h-11 items-center rounded-ctl bg-signal px-4 text-sm font-medium hover:bg-signal-hover"

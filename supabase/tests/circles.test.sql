@@ -180,6 +180,31 @@ select throws_ok(format($$ select public.accept_invitation(%L) $$, repeat('e', 4
 select throws_ok(format($$ select public.preview_invitation(%L) $$, repeat('e', 43)), 'AX410', null, 'expired invitation cannot be previewed');
 reset role;
 
+-- codes: a second key to the same invitation
+select tests.as_user(:olga);
+select public.create_invitation(:'family', 24, 1) as inv \gset
+reset role;
+select :'inv'::jsonb ->> 'code' as code, :'inv'::jsonb ->> 'token' as code_tok \gset
+select ok(:'code' ~ '^[0-9A-HJKMNP-TV-Z]{8}$', 'an invitation also has an 8-character code');
+select is(
+  (select count(*)::int from public.circle_invitations
+    where code_hash = extensions.digest(:'code', 'sha256') and token_hash = extensions.digest(:'code_tok', 'sha256')),
+  1, 'only the SHA-256 of the code is stored, on the same invitation as the link');
+select tests.as_user(:olga);
+select throws_ok($$ select code_hash from public.circle_invitations $$, '42501', null, 'clients cannot read code hashes');
+reset role;
+select tests.as_user(:oscar);
+select is(public.preview_invitation(:'code') ->> 'circle_name', 'Family', 'a code previews the invitation');
+select throws_ok($$ select public.accept_invitation('00000000') $$, 'AX404', null, 'an unknown code is not found');
+reset role;
+select id as code_inv_id from public.circle_invitations where code_hash = extensions.digest(:'code', 'sha256') \gset
+select tests.as_user(:olga);
+select public.revoke_invitation(:'code_inv_id');
+reset role;
+select tests.as_user(:oscar);
+select throws_ok(format($$ select public.accept_invitation(%L) $$, :'code'), 'AX411', null, 'cancelling an invitation cancels its code too');
+reset role;
+
 -- ===========================================================================
 -- revoke_invitation
 -- ===========================================================================
@@ -339,6 +364,7 @@ select throws_ok($$ select public.set_location_sharing(gen_random_uuid(), 'on') 
 reset role;
 select tests.as_user(:olga);
 select throws_ok($$ select private.new_invitation_token() $$, '42501', null, 'token generator is not callable by clients');
+select throws_ok($$ select private.new_invitation_code() $$, '42501', null, 'code generator is not callable by clients');
 select throws_ok($$ select private.detach_member(gen_random_uuid(), gen_random_uuid()) $$, '42501', null, 'internal helpers are not callable by clients');
 reset role;
 

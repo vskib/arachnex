@@ -44,6 +44,15 @@ export function readStoredSession(): Session | null {
   }
 }
 
+/**
+ * supabase-js's own check, except for password reset links: those must not
+ * sign anyone in until the new password is saved (see ResetPassword).
+ */
+function detectSessionInUrl(_url: URL, params: Record<string, string>): boolean {
+  if (params.type === 'recovery') return false
+  return Boolean(params.access_token || params.error || params.error_description || params.error_code)
+}
+
 let client: SupabaseClient<Database> | null = null
 
 export function getSupabase(): SupabaseClient<Database> {
@@ -53,8 +62,20 @@ export function getSupabase(): SupabaseClient<Database> {
   if (!client) {
     assertNotServiceRole(anonKey)
     client = createClient<Database>(url, anonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl, storageKey },
     })
   }
   return client
+}
+
+/** A client with its own in-memory session, for work on an account other than the signed-in one. */
+export function createDetachedClient(): SupabaseClient<Database> {
+  return createClient<Database>(url!, anonKey!, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: `${storageKey}-detached-${crypto.randomUUID()}`,
+    },
+  })
 }

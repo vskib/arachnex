@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router'
-import { LogOut } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
+import { LogOut, UserPlus } from 'lucide-react'
+import { AccountList } from '@/components/auth/AccountList'
 import { BorderSection } from '@/components/profile/BorderSection'
 import { DeleteAccount } from '@/components/profile/DeleteAccount'
 import { NotificationPreferences } from '@/components/profile/NotificationPreferences'
@@ -11,22 +12,24 @@ import { Notice } from '@/components/ui/Notice'
 import { useAuth, useProfile } from '@/hooks/useAuth'
 import { useMyCircles, useMySharing } from '@/hooks/useCircle'
 import { SharingControls } from '@/components/circle/SharingControls'
+import type { RedirectState } from '@/routes/ProtectedRoute'
 import { describeError } from '@/services/errors'
 import { describeAuthError, signOut } from '@/services/auth'
 
 export default function Profile() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const { data: profile, isLoading, error } = useProfile()
   const circles = useMyCircles()
   const sharing = useMySharing()
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState<string | null>(null)
 
-  // "Change your border" on the map links straight to that section.
+  // The map and the profile menu link straight to these sections.
   const { hash } = useLocation()
   const loaded = Boolean(profile)
   useEffect(() => {
-    if (loaded && hash === '#border') document.getElementById('border')?.scrollIntoView()
+    if (loaded && (hash === '#border' || hash === '#accounts')) document.getElementById(hash.slice(1))?.scrollIntoView()
   }, [loaded, hash])
 
   async function handleSignOut() {
@@ -100,6 +103,25 @@ export default function Profile() {
 
           <NotificationPreferences />
           {sharing.data && <PrivacySection sharing={sharing.data} />}
+
+          <section id="accounts" aria-labelledby="accounts-heading" className="mt-10 scroll-mt-6">
+            <h2 id="accounts-heading" className="text-xl">
+              Accounts on this device
+            </h2>
+            <p className="mt-1 mb-4 text-sm text-silver">
+              Switch without typing a password. Anyone using this device can open the accounts you add. While you’re
+              switched away, this device doesn’t update the other account’s location.
+            </p>
+            <AccountList action="Switch" />
+            <Button
+              variant="secondary"
+              icon={<UserPlus className="size-4" aria-hidden="true" />}
+              onClick={() => navigate('/login', { state: { addingFrom: user?.id } satisfies RedirectState })}
+              className="mt-4"
+            >
+              Add another account
+            </Button>
+          </section>
 
           <div className="mt-10 flex flex-col gap-3">
             {signOutError && <Notice tone="error">{signOutError}</Notice>}

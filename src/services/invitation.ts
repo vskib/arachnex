@@ -10,6 +10,23 @@ import type { CircleInvitationRow } from '@/types/database'
 /** Tokens are 32 random bytes in base64url: exactly 43 characters. */
 export const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
+/** Codes open the same invitation as the link. Crockford base32: no I, L, O or U. */
+export const CODE_PATTERN = /^[0-9A-HJKMNP-TV-Z]{8}$/
+
+/** Accepts a code however it was typed: lower case, spaces, dashes, O for 0, I or L for 1. */
+export function parseCode(input: string): string | null {
+  const code = input
+    .toUpperCase()
+    .replace(/[\s-]/g, '')
+    .replace(/O/g, '0')
+    .replace(/[IL]/g, '1')
+  return CODE_PATTERN.test(code) ? code : null
+}
+
+export function formatCode(code: string): string {
+  return `${code.slice(0, 4)}-${code.slice(4)}`
+}
+
 /**
  * The token lives in the URL fragment (#...), which browsers never send to
  * the server, so it stays out of hosting and proxy logs.
@@ -20,7 +37,7 @@ export function buildInvitationUrl(token: string, origin = window.location.origi
 
 export function parseTokenFromHash(hash: string): string | null {
   const token = hash.replace(/^#/, '').trim()
-  return TOKEN_PATTERN.test(token) ? token : null
+  return TOKEN_PATTERN.test(token) ? token : parseCode(token)
 }
 
 // ---------------------------------------------------------------------------
@@ -47,7 +64,7 @@ export function readPendingInvite(now = Date.now()): string | null {
       typeof parsed.token !== 'string' ||
       typeof parsed.savedAt !== 'number' ||
       now - parsed.savedAt > PENDING_MAX_AGE_MS ||
-      !TOKEN_PATTERN.test(parsed.token)
+      !(TOKEN_PATTERN.test(parsed.token) || CODE_PATTERN.test(parsed.token))
     ) {
       localStorage.removeItem(PENDING_KEY)
       return null
@@ -89,12 +106,19 @@ export async function createInvitation(
     p_max_uses: maxUses,
   })
   if (error) throw error
-  const r = data as { id: string; token: string; expires_at: string; max_uses: number }
-  return { id: r.id, token: r.token, url: buildInvitationUrl(r.token), expiresAt: r.expires_at, maxUses: r.max_uses }
+  const r = data as { id: string; token: string; code?: string; expires_at: string; max_uses: number }
+  return {
+    id: r.id,
+    token: r.token,
+    code: r.code ?? null,
+    url: buildInvitationUrl(r.token),
+    expiresAt: r.expires_at,
+    maxUses: r.max_uses,
+  }
 }
 
 export async function listInvitations(circleId: string): Promise<InvitationListItem[]> {
-  // Explicit columns: token_hash is not readable by clients at all.
+  // Explicit columns: token_hash and code_hash aren’t readable by clients at all.
   const { data, error } = await getSupabase()
     .from('circle_invitations')
     .select('id, created_by, created_at, expires_at, max_uses, uses, status')

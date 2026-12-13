@@ -23,15 +23,28 @@ export const loginSchema = z.object({
 })
 export type LoginInput = z.infer<typeof loginSchema>
 
+const passwordSchema = z
+  .string()
+  .min(10, 'Use at least 10 characters.')
+  .max(72, 'Passwords are limited to 72 characters.')
+
+export const forgotPasswordSchema = z.object({ email: emailSchema })
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
+
+export const newPasswordSchema = z
+  .object({ password: passwordSchema, confirmPassword: z.string() })
+  .refine((v) => v.password === v.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'Passwords don’t match.',
+  })
+export type NewPasswordInput = z.infer<typeof newPasswordSchema>
+
 export const registerSchema = z
   .object({
     displayName: displayNameSchema,
     username: usernameSchema,
     email: emailSchema,
-    password: z
-      .string()
-      .min(10, 'Use at least 10 characters.')
-      .max(72, 'Passwords are limited to 72 characters.'),
+    password: passwordSchema,
     confirmPassword: z.string(),
   })
   .refine((v) => v.password === v.confirmPassword, {

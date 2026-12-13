@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { useAuthListener } from '@/hooks/useAuth'
+import { RESET_PATH } from '@/services/passwordReset'
 import { isSupabaseConfigured } from '@/services/supabase'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
@@ -8,6 +9,8 @@ import { GuestRoute, ProtectedRoute } from '@/routes/ProtectedRoute'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { UpdatePrompt } from '@/components/ui/UpdatePrompt'
 import Login from '@/pages/Login'
+import ForgotPassword from '@/pages/ForgotPassword'
+import ResetPassword from '@/pages/ResetPassword'
 import Register from '@/pages/Register'
 import Circle from '@/pages/Circle'
 import Activity from '@/pages/Activity'
@@ -34,7 +37,13 @@ export default function App() {
             <Route element={<AuthLayout />}>
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
             </Route>
+          </Route>
+
+          {/* Works signed in or out: the link may be for another account. */}
+          <Route element={<AuthLayout />}>
+            <Route path={RESET_PATH} element={<ResetPassword />} />
           </Route>
   
           <Route element={<ProtectedRoute />}>

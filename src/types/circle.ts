@@ -35,6 +35,8 @@ export interface InvitationPreview {
 export interface CreatedInvitation {
   id: string
   token: string
+  /** Null until migration 0010 is applied. */
+  code: string | null
   url: string
   expiresAt: string
   maxUses: number

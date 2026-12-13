@@ -4,10 +4,13 @@ import { useQuery } from '@tanstack/react-query'
 import { MailPlus, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
+import { JoinCodeForm } from '@/components/circle/JoinCodeForm'
 import { useAcceptInvitation } from '@/hooks/useCircle'
 import { describeError, errorCode } from '@/services/errors'
 import {
+  CODE_PATTERN,
   clearPendingInvite,
+  formatCode,
   parseTokenFromHash,
   previewInvitation,
   readPendingInvite,
@@ -16,12 +19,12 @@ import {
 import type { CirclePageState } from './Circle'
 
 /**
- * Reads the token from the URL fragment once, keeps it in memory (and in
+ * Reads the link's token (or a code) from the URL fragment once, keeps it in memory (and in
  * pending storage for the sign-up detour), and removes it from the
  * address bar so it isn't left in history or shown on screen.
  */
-function useInvitationToken(): string | null {
-  const [token] = useState<string | null>(() => {
+function useInvitationToken(): [string | null, (code: string) => void] {
+  const [token, setToken] = useState<string | null>(() => {
     const fromHash = parseTokenFromHash(window.location.hash)
     if (fromHash) {
       savePendingInvite(fromHash)
@@ -34,14 +37,18 @@ function useInvitationToken(): string | null {
       window.history.replaceState(window.history.state, '', window.location.pathname)
     }
   }, [])
-  return token
+  const enterCode = (code: string) => {
+    savePendingInvite(code)
+    setToken(code)
+  }
+  return [token, enterCode]
 }
 
 const FINAL_ERRORS = new Set(['AX404', 'AX410', 'AX411', 'AX412'])
 
 export default function AcceptInvitation() {
   const navigate = useNavigate()
-  const token = useInvitationToken()
+  const [token, enterCode] = useInvitationToken()
   const accept = useAcceptInvitation()
 
   const preview = useQuery({
@@ -75,10 +82,11 @@ export default function AcceptInvitation() {
 
       {!token && (
         <>
-          <h1 className="mt-5 text-3xl">No invitation found</h1>
-          <p className="mt-2 text-silver">
-            Open the full invitation link you were sent. If it was cut off when you copied it, ask for it again.
-          </p>
+          <h1 className="mt-5 text-3xl">Join a circle</h1>
+          <p className="mt-2 text-silver">Enter the code you were sent, or open the invitation link on this device.</p>
+          <div className="mt-8">
+            <JoinCodeForm onCode={enterCode} />
+          </div>
         </>
       )}
 
@@ -88,9 +96,16 @@ export default function AcceptInvitation() {
         <>
           <h1 className="mt-5 text-3xl">Can’t use this invitation</h1>
           <div className="mt-4">
-            <Notice tone="error">{describeError(preview.error)}</Notice>
+            <Notice tone="error">
+              {CODE_PATTERN.test(token) && errorCode(preview.error) === 'AX404'
+                ? `No invitation matches ${formatCode(token)}. Check the code and try again.`
+                : describeError(preview.error)}
+            </Notice>
           </div>
-          <Button variant="secondary" className="mt-6" onClick={decline}>
+          <div className="mt-8">
+            <JoinCodeForm onCode={enterCode} />
+          </div>
+          <Button variant="ghost" className="mt-4" onClick={decline}>
             Go to ARACHNEX
           </Button>
         </>

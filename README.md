@@ -29,7 +29,7 @@ Without `.env.local`, the app shows a setup screen instead of crashing.
 3. Apply the migrations. Nothing works until this is done. Either:
    - **CLI:** `npx supabase init`, then `npx supabase link --project-ref <ref>`, then `npx supabase db push`; or
    - **SQL editor:** paste and run each file in `supabase/migrations/`, one at a time, in filename order.
-4. *Authentication → URL Configuration*: set the Site URL to your app's address (`http://localhost:5173` in development) and add `<address>/login` to the redirect URLs, so the app's address is right in emails. Under *Authentication → Emails → Confirm sign up*, paste `supabase/templates/confirm-signup.html`: sign-up asks for the code it contains, which Supabase's default email doesn't show.
+4. *Authentication → URL Configuration*: set the Site URL to your app's address (`http://localhost:5173` in development) and add `<address>/login` and `<address>/reset-password` to the redirect URLs, so the app's address is right in emails. Under *Authentication → Emails → Confirm sign up*, paste `supabase/templates/confirm-signup.html`: sign-up asks for the code it contains, which Supabase's default email doesn't show. Under *Reset password*, paste `supabase/templates/reset-password.html`.
 5. *Realtime → Settings*: turn **off** "Allow public access". The app only uses private channels.
 6. *Integrations → Cron*: enable **pg_cron** (see [Location retention](#location-retention)).
 
@@ -85,7 +85,7 @@ An SOS reaches people **inside ARACHNEX only**. It doesn't contact emergency ser
 1. Connect Supabase as above, using your real project.
 2. Push this folder to a private Git repository and import it in Vercel. It detects Vite; no build settings are needed.
 3. In Vercel, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (and `VITE_MAP_STYLE_URL` only if you use another map), then deploy.
-4. In Supabase, set the Site URL to the Vercel address and add `https://<address>/login` to the redirect URLs.
+4. In Supabase, set the Site URL to the Vercel address and add `https://<address>/login` and `https://<address>/reset-password` to the redirect URLs.
 5. Supabase's built-in email sender only allows a few messages an hour. To invite several people at once, set up your own SMTP under *Authentication → Emails*.
 6. Check on a real phone: install it, share a location, lock the screen, and send a test SOS.
 

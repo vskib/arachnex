@@ -13,6 +13,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 | Location retention | 24 hours (`private.location_retention()`) | User did not choose; recommended default. One-line change |
 | Stale threshold (UI) | 5 minutes (`STALE_AFTER_MS`) | After this a marker reads "Last seen …" rather than live |
 | Invitation links | `/invite#<token>` | Token in the URL fragment never reaches server logs |
+| Invitation codes | 8 characters (40 random bits), hashed like the link, shown once | A second key to the same invitation, so expiry, uses and cancelling are shared. Entered under My circle or at `/invite`, and only once signed in |
 | Map tiles | OpenFreeMap `styles/dark`, recoloured to the ARACHNEX palette at load (`applyArachnexTheme`) | Free and keyless; override with `VITE_MAP_STYLE_URL` |
 | Location writes | `submit_location()` only; owner from `auth.uid()`; written only to circles that are sharing; never older over newer; ≤1 accepted write per user per 5 s (serialized with an advisory lock) | Integrity and abuse limits on the server, whatever the client does |
 | Sending policy | First fix immediately; then on movement ≥ max(15 m, ½ × accuracy) but not more than every 10 s; a 60 s keep-alive asks for a **fresh** fix | Fewer writes; GPS jitter doesn't cause traffic; never re-sends old data |
@@ -45,6 +46,8 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 - PWA: manifest, standalone display, offline app shell (Latin fonts only, 20 files / ~658 KB precached), an update prompt the user controls, no caching of API responses
 - Layouts: desktop sidebar (nav, circles section, profile); mobile header plus bottom tab bar with safe-area handling
 - Auth: register (display name, username, email, password ≥10), email confirmation by code (also offered when an unconfirmed person signs in), sign in, protected routes with a safe return path (keeps invitation hashes; only in-app paths allowed), sign-out that clears query cache, stores and sessionStorage
+- Forgot password: emailed link to `/reset-password`, used up only when the new password is saved. Also works with Supabase's default email
+- Several accounts on one device: add, switch without a password, remove. Their refresh tokens are in localStorage next to the active session; signing out removes only that account
 - Landing page: signed-out visitors at `/` see `Landing.tsx`; signed-in people go straight to the tracker. Other addresses still lead to `/login`. The names on the web are illustrative
 - Borders: eight to choose from under Profile, drawn around the photo or initials on the map and in lists. On the map the live / last-seen ring stays visible inside the border, and an open SOS removes it. Without migration 0008 everyone is shown plain and saving a border explains why it failed
 - Phones: the signed-in app is a fixed shell (only its content scrolls), fields are 16 px so iPhones don't zoom in, and the tab bar uses under half of the home-bar inset. `apple-mobile-web-app-status-bar-style` must stay `black`: with `black-translucent` iOS draws the page 48 px short of the screen, and sizing to 100vh then cuts off the tabs
@@ -144,6 +147,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 | `20261213000007_account.sql` | User settings, avatars bucket, account deletion |
 | `20261213000008_avatar_frame.sql` | `profiles.avatar_frame`: the border people choose for their circle |
 | `20261213000009_backfill_profiles.sql` | Creates the missing profile for accounts that signed up before the signup trigger existed |
+| `20261213000010_invitation_codes.sql` | A short code for every invitation, next to its link |
 
 ## Testing status
 
@@ -157,7 +161,7 @@ Verified on 2026-12-13 unless noted.
 | Browser run: production build with the production headers against local Supabase, two people (desktop and phone size) | ✅ 32 / 32 steps: sign-up, invitation, live join / location / move / pause, check-in, full SOS cycle, search, profile, photo, offline, account deletion, sign-out |
 | Separate accounts against the API and Realtime | ✅ Outsiders can't join channels or read any table; removed members stop receiving on an open channel; events can't be forged; photo folders are isolated |
 | Map with real OpenFreeMap tiles | ✅ Checked visually, desktop and mobile |
-| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009 still needs applying** |
+| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009 and 0010 still need applying** |
 | Migration 0008 on an in-memory Postgres with the real profile policies | ✅ Own profile only, known borders only, safe to run twice |
 | Landing page and staying signed in, in Chromium with a simulated server | ✅ Three screen sizes, reduced motion, no signal, signal returning, rejected session. The 32-step run above was made before these changes and not repeated |
 | Vercel deployment | ⚠️ **Not done** |

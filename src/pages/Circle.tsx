@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { Pencil, Plus, UsersRound } from 'lucide-react'
+import { MailPlus, Pencil, Plus, UsersRound } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Notice } from '@/components/ui/Notice'
 import { CircleNameForm } from '@/components/circle/CircleNameForm'
 import { InvitePanel } from '@/components/circle/InvitePanel'
+import { JoinCodeForm } from '@/components/circle/JoinCodeForm'
 import { LeaveCircle } from '@/components/circle/LeaveCircle'
 import { MemberList } from '@/components/circle/MemberList'
 import { SharingControls } from '@/components/circle/SharingControls'
@@ -19,6 +20,7 @@ export interface CirclePageState {
 }
 
 function NoCircle() {
+  const navigate = useNavigate()
   const createCircle = useCreateCircle()
   return (
     <div className="mx-auto max-w-md px-5 py-12 md:py-20">
@@ -37,9 +39,13 @@ function NoCircle() {
           hint="You can rename it later."
         />
       </div>
-      <p className="mt-8 border-t border-line pt-5 text-sm text-silver">
-        Got an invitation link? Open it on this device to join that circle.
-      </p>
+      <section aria-labelledby="join-heading" className="mt-10 border-t border-line pt-8">
+        <h2 id="join-heading" className="text-xl">
+          Been invited?
+        </h2>
+        <p className="mb-5 mt-1 text-sm text-silver">Enter the code you were sent, or open the link on this device.</p>
+        <JoinCodeForm onCode={(code) => navigate(`/invite#${code}`)} />
+      </section>
     </div>
   )
 }
@@ -52,7 +58,7 @@ export default function Circle() {
   const members = useCircleMembers(selected?.id)
   const createCircle = useCreateCircle()
   const renameCircle = useRenameCircle()
-  const [dialog, setDialog] = useState<'create' | 'rename' | null>(null)
+  const [dialog, setDialog] = useState<'create' | 'rename' | 'join' | null>(null)
   const joined = (location.state as CirclePageState | null)?.joined
 
   if (isLoading) {
@@ -106,7 +112,10 @@ export default function Circle() {
             You’re {selected.myRole === 'owner' ? 'the owner' : selected.myRole === 'admin' ? 'an admin' : 'a member'}
           </p>
         </div>
-        <div className="flex items-end gap-3">
+        <div className="flex flex-wrap items-end gap-3">
+          <Button variant="secondary" icon={<MailPlus className="size-4" aria-hidden="true" />} onClick={() => setDialog('join')}>
+            Join with a code
+          </Button>
           <Button variant="secondary" icon={<Plus className="size-4" aria-hidden="true" />} onClick={() => setDialog('create')}>
             New circle
           </Button>
@@ -151,6 +160,9 @@ export default function Circle() {
           onSubmit={(name) => createCircle.mutateAsync({ name }).then(() => setDialog(null))}
           onCancel={() => setDialog(null)}
         />
+      </Dialog>
+      <Dialog open={dialog === 'join'} onClose={() => setDialog(null)} title="Join with a code">
+        <JoinCodeForm onCode={(code) => navigate(`/invite#${code}`)} />
       </Dialog>
       <Dialog open={dialog === 'rename'} onClose={() => setDialog(null)} title="Rename circle">
         <CircleNameForm

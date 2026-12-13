@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   buildInvitationUrl,
   clearPendingInvite,
+  formatCode,
   invitationState,
+  parseCode,
   parseTokenFromHash,
   readPendingInvite,
   savePendingInvite,
@@ -23,6 +25,26 @@ describe('invitation links', () => {
     expect(parseTokenFromHash(`#${TOKEN}x`)).toBeNull()
     expect(parseTokenFromHash(`#${TOKEN.slice(0, 42)}=`)).toBeNull()
     expect(parseTokenFromHash('')).toBeNull()
+  })
+})
+
+describe('invitation codes', () => {
+  it('reads a code however it was typed', () => {
+    expect(parseCode('K7QM4XN0')).toBe('K7QM4XN0')
+    expect(parseCode(' k7qm-4xno ')).toBe('K7QM4XN0')
+    expect(parseCode('il00 0000')).toBe('11000000')
+    expect(parseTokenFromHash('#K7QM4XN0')).toBe('K7QM4XN0')
+  })
+
+  it('rejects anything else', () => {
+    for (const bad of ['', 'K7QM4XN', 'K7QM4XN00', 'K7QM4XNU', 'K7QM4XN!']) expect(parseCode(bad)).toBeNull()
+  })
+
+  it('is shown in two groups', () => expect(formatCode('K7QM4XN0')).toBe('K7QM-4XN0'))
+
+  it('survives the sign-up detour', () => {
+    savePendingInvite('K7QM4XN0')
+    expect(readPendingInvite()).toBe('K7QM4XN0')
   })
 })
 

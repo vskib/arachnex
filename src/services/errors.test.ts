@@ -4,7 +4,7 @@ import { sharingModeOf } from './circle'
 
 describe('describeError', () => {
   it('maps invitation codes to actionable messages', () => {
-    expect(describeError({ code: 'AX410', message: 'Invitation expired' })).toMatch(/expired.*new link/i)
+    expect(describeError({ code: 'AX410', message: 'Invitation expired' })).toMatch(/expired.*new one/i)
     expect(describeError({ code: 'AX411', message: 'Invitation revoked' })).toMatch(/cancelled/i)
     expect(describeError({ code: 'AX412', message: 'Invitation already used' })).toMatch(/already been used/i)
   })

@@ -3,6 +3,7 @@ import { getSupabase } from './supabase'
 import { queryClient } from './queryClient'
 import { useAuthStore } from '@/stores/authStore'
 import { useCircleStore } from '@/stores/circleStore'
+import { forgetAccount } from './accounts'
 import { clearPendingInvite } from './invitation'
 import { stopTracking } from './location'
 import type { LoginInput, RegisterInput } from '@/utils/validation'
@@ -13,7 +14,7 @@ export function describeAuthError(error: AuthError | Error): string {
   const msg = error.message.toLowerCase()
   if (msg.includes('invalid login credentials')) return 'Email or password is incorrect.'
   if (msg.includes('token has expired or is invalid')) return 'That code is wrong or has expired. Check it, or send a new one.'
-  if (msg.includes('you can only request this after')) return 'Wait a minute before asking for another code.'
+  if (msg.includes('you can only request this after')) return 'Wait a minute before asking for another email.'
   if (msg.includes('already registered') || msg.includes('already been registered'))
     return 'An account with this email already exists. Sign in instead.'
   if (msg.includes('username') && msg.includes('taken')) return 'That username is taken. Try another.'
@@ -30,9 +31,11 @@ export function isEmailUnconfirmed(error: unknown): boolean {
   return error instanceof Error && /email not confirmed/i.test(error.message)
 }
 
-export async function signIn({ email, password }: LoginInput) {
-  const { error } = await getSupabase().auth.signInWithPassword({ email, password })
+/** Returns the id of the account signed in to. */
+export async function signIn({ email, password }: LoginInput): Promise<string> {
+  const { data, error } = await getSupabase().auth.signInWithPassword({ email, password })
   if (error) throw error
+  return data.user.id
 }
 
 /**
@@ -69,11 +72,13 @@ export async function resendCode(email: string): Promise<void> {
  * Signs out on this device only (other devices stay signed in) and removes
  * every piece of private state held in the tab: cached queries (profiles,
  * circles, locations), stores, the remembered circle selection and any
- * pending invitation.
+ * pending invitation. Other accounts saved on this device stay saved.
  */
 export async function signOut() {
   // Stop sending this device's location before the session goes away.
   stopTracking()
+  const userId = useAuthStore.getState().session?.user.id
+  if (userId) forgetAccount(userId)
   const { error } = await getSupabase().auth.signOut({ scope: 'local' })
   queryClient.clear()
   useAuthStore.getState().reset()

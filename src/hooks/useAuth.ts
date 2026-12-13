@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getSupabase, isSupabaseConfigured, readStoredSession } from '@/services/supabase'
+import { forgetAccount, rememberAccount } from '@/services/accounts'
 import { fetchOwnProfile } from '@/services/auth'
 import { queryClient } from '@/services/queryClient'
 import { useAuthStore } from '@/stores/authStore'
@@ -50,6 +51,8 @@ export function useAuthListener() {
     const { data } = supabase.auth.onAuthStateChange((event, reported) => {
       const session = reported ?? (event === 'SIGNED_OUT' ? null : readStoredSession())
       const userId = session?.user.id ?? null
+      if (reported) rememberAccount(reported)
+      else if (event === 'SIGNED_OUT' && lastUserId) forgetAccount(lastUserId)
       if (userId !== lastUserId) {
         queryClient.clear()
         lastUserId = userId
