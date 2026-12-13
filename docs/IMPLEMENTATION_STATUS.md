@@ -143,6 +143,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 | `20261213000006_activity_sos.sql` | Check-ins, SOS functions, acknowledgments, name snapshots, Realtime publication |
 | `20261213000007_account.sql` | User settings, avatars bucket, account deletion |
 | `20261213000008_avatar_frame.sql` | `profiles.avatar_frame`: the border people choose for their circle |
+| `20261213000009_backfill_profiles.sql` | Creates the missing profile for accounts that signed up before the signup trigger existed |
 
 ## Testing status
 
@@ -156,7 +157,7 @@ Verified on 2026-12-13 unless noted.
 | Browser run: production build with the production headers against local Supabase, two people (desktop and phone size) | ✅ 32 / 32 steps: sign-up, invitation, live join / location / move / pause, check-in, full SOS cycle, search, profile, photo, offline, account deletion, sign-out |
 | Separate accounts against the API and Realtime | ✅ Outsiders can't join channels or read any table; removed members stop receiving on an open channel; events can't be forged; photo folders are isolated |
 | Map with real OpenFreeMap tiles | ✅ Checked visually, desktop and mobile |
-| Hosted Supabase project | ⚠️ **App not run against it.** All 8 migrations are applied |
+| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009 still needs applying** |
 | Migration 0008 on an in-memory Postgres with the real profile policies | ✅ Own profile only, known borders only, safe to run twice |
 | Landing page and staying signed in, in Chromium with a simulated server | ✅ Three screen sizes, reduced motion, no signal, signal returning, rejected session. The 32-step run above was made before these changes and not repeated |
 | Vercel deployment | ⚠️ **Not done** |

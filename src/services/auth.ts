@@ -84,7 +84,17 @@ export async function signOut() {
 }
 
 export async function fetchOwnProfile(userId: string): Promise<ProfileRow> {
-  const { data, error } = await getSupabase().from('profiles').select('*').eq('id', userId).single()
+  const { data, error } = await getSupabase().from('profiles').select('*').eq('id', userId).maybeSingle()
   if (error) throw error
-  return data
+  if (data) return data
+
+  // Every account has a profile, so either the account was deleted and this
+  // device still holds its session, or the row was never created (see
+  // migration 0009). Only the auth server knows which.
+  const { error: userError } = await getSupabase().auth.getUser()
+  if (userError?.code === 'user_not_found') {
+    await signOut()
+    throw new Error('This account no longer exists.')
+  }
+  throw new Error('Your account is missing its profile. Ask whoever runs this app to apply the latest database update.')
 }
