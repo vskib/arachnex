@@ -83,5 +83,5 @@ export async function deleteAccount(userId: string, confirmUsername: string): Pr
   await removeAvatar(userId)
   const { error } = await getSupabase().rpc('delete_account', { p_confirm_username: confirmUsername })
   if (error) throw error
-  await signOut('local')
+  await signOut()
 }

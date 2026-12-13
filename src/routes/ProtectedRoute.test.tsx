@@ -47,6 +47,12 @@ describe('ProtectedRoute', () => {
     expect(screen.getByText('login page, from=/invite#abc123')).toBeInTheDocument()
   })
 
+  it('shows the landing page at "/" to signed-out visitors', () => {
+    renderAt('/')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Stay connected. Stay close.')
+    expect(screen.queryByText('tracker')).not.toBeInTheDocument()
+  })
+
   it('lets signed-in users through', () => {
     useAuthStore.setState({ status: 'signed_in', session: fakeSession })
     renderAt('/')

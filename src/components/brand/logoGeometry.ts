@@ -44,7 +44,8 @@ const ANGLE_OFFSET = -Math.PI / 2 + Math.PI / SPOKES
 
 const r2 = (n: number) => Math.round(n * 100) / 100
 
-function polar(cx: number, cy: number, radius: number, i: number) {
+/** Point on spoke `i` (0-7, clockwise from upper right) at `radius`. */
+export function polar(cx: number, cy: number, radius: number, i: number) {
   const a = ANGLE_OFFSET + (i * 2 * Math.PI) / SPOKES
   return { x: cx + radius * Math.cos(a), y: cy + radius * Math.sin(a) }
 }

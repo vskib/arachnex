@@ -48,7 +48,15 @@ export function useSelectedCircle() {
     if (circles && (selected?.id ?? null) !== selectedId) selectCircle(selected?.id ?? null)
   }, [circles, selected?.id, selectedId, selectCircle])
 
-  return { ...circlesQuery, circles: circles ?? [], selected, selectCircle }
+  return {
+    ...circlesQuery,
+    // Offline, a query is paused rather than "loading". Not knowing the
+    // circles yet must never read as having none.
+    isLoading: circlesQuery.isPending,
+    circles: circles ?? [],
+    selected,
+    selectCircle,
+  }
 }
 
 export function useCircleMembers(circleId: string | undefined) {

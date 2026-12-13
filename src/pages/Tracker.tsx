@@ -51,7 +51,7 @@ export interface TrackerState {
 
 export default function Tracker() {
   const { user } = useAuth()
-  const { selected: circle, isLoading: circlesLoading } = useSelectedCircle()
+  const { selected: circle, isLoading: circlesLoading, error: circlesError } = useSelectedCircle()
   const members = useCircleMembers(circle?.id)
   const locations = useCircleLocations(circle?.id)
   const realtime = useCircleRealtime(circle?.id)
@@ -91,6 +91,13 @@ export default function Tracker() {
   }, [user, circle, members.data, locations.data, mySharing.data, lastFix, openAlerts, now])
 
   if (circlesLoading) return <p className="px-5 py-10 text-silver">Loading…</p>
+  if (!circle && circlesError) {
+    return (
+      <div className="max-w-xl px-5 py-10 md:px-8">
+        <Notice tone="error">Couldn’t load your circles. {describeError(circlesError)}</Notice>
+      </div>
+    )
+  }
   if (!circle || !user) return <NoCircle />
 
   const selected = presences.find((p) => p.member.userId === selectedUserId) ?? null

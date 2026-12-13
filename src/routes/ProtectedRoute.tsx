@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from '@/hooks/useAuth'
+import Landing from '@/pages/Landing'
 import { LoadingScreen } from '@/components/brand/LoadingScreen'
 import { safeRedirect } from '@/utils/validation'
 import { parseTokenFromHash, readPendingInvite, savePendingInvite } from '@/services/invitation'
@@ -9,13 +10,17 @@ export interface RedirectState {
   from?: string
 }
 
-/** Only signed-in users pass. Others go to /login and come back afterwards. */
+/**
+ * Only signed-in users pass. Others see the landing page at "/", and from
+ * anywhere else go to /login and come back afterwards.
+ */
 export function ProtectedRoute() {
   const { status } = useAuth()
   const location = useLocation()
 
   if (status === 'loading') return <LoadingScreen />
   if (status === 'signed_out') {
+    if (location.pathname === '/') return <Landing />
     // Keep an invitation through sign-up and email confirmation, which may
     // finish in another tab where this URL's #token is no longer present.
     const token = location.pathname === '/invite' ? parseTokenFromHash(location.hash) : null

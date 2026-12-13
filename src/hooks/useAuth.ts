@@ -1,9 +1,12 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { getSupabase, isSupabaseConfigured } from '@/services/supabase'
+import { getSupabase, isSupabaseConfigured, readStoredSession } from '@/services/supabase'
 import { fetchOwnProfile } from '@/services/auth'
 import { queryClient } from '@/services/queryClient'
 import { useAuthStore } from '@/stores/authStore'
+
+/** How long to wait for an expired token to renew before opening the app anyway. */
+const RESTORE_WAIT_MS = 2500
 
 /**
  * Subscribes once (from App) to Supabase auth changes and mirrors the
@@ -21,26 +24,45 @@ export function useAuthListener() {
     const supabase = getSupabase()
     let lastUserId: string | null = null
 
+    // With no signal, supabase-js retries for about 25 seconds before giving
+    // up. Don't hold people on the loading screen for that.
+    const openAnyway = setTimeout(() => {
+      const stored = readStoredSession()
+      if (!stored || useAuthStore.getState().status !== 'loading') return
+      lastUserId = stored.user.id
+      setSession(stored)
+    }, RESTORE_WAIT_MS)
+
     supabase.auth
       .getSession()
       .then(({ data }) => {
-        lastUserId = data.session?.user.id ?? null
-        setSession(data.session)
+        // No signal isn't a sign-out: keep the saved session until the server
+        // can renew it, or rejects it.
+        const session = data.session ?? readStoredSession()
+        lastUserId = session?.user.id ?? null
+        setSession(session)
       })
       .catch((err: unknown) => {
         console.error('[auth] failed to restore session', err)
         setSession(null)
       })
 
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data } = supabase.auth.onAuthStateChange((event, reported) => {
+      const session = reported ?? (event === 'SIGNED_OUT' ? null : readStoredSession())
       const userId = session?.user.id ?? null
       if (userId !== lastUserId) {
         queryClient.clear()
         lastUserId = userId
+      } else if (event === 'TOKEN_REFRESHED') {
+        // Requests made while the old token was expired have failed.
+        void queryClient.invalidateQueries({ predicate: (q) => q.state.status === 'error' })
       }
       setSession(session)
     })
-    return () => data.subscription.unsubscribe()
+    return () => {
+      clearTimeout(openAnyway)
+      data.subscription.unsubscribe()
+    }
   }, [setSession])
 }
 

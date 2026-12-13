@@ -8,9 +8,12 @@ import { useSelectedCircle } from '@/hooks/useCircle'
  */
 export function CircleSelector({ compact = false }: { compact?: boolean }) {
   const id = useId()
-  const { circles, selected, selectCircle, isLoading } = useSelectedCircle()
+  const { circles, selected, selectCircle, isLoading, error } = useSelectedCircle()
 
   if (isLoading) return <p className="text-sm text-silver">Loading circles…</p>
+  if (error && circles.length === 0) {
+    return compact ? null : <p className="text-sm text-silver">Couldn’t load your circles.</p>
+  }
   if (circles.length === 0) return compact ? null : <p className="text-sm text-silver/80">You’re not in a circle yet.</p>
 
   return (

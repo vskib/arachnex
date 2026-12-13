@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
 
 /**
@@ -26,6 +26,24 @@ function assertNotServiceRole(key: string) {
   }
 }
 
+/** supabase-js's own default, spelled out because readStoredSession() needs it. */
+const storageKey = url ? `sb-${new URL(url).hostname.split('.')[0]}-auth-token` : ''
+
+/**
+ * The session saved on this device, even if its access token has expired.
+ * supabase-js reports "no session" when it can't renew an expired token
+ * because the network is down, but leaves it in storage; it deletes it only
+ * when the server rejects it or the user signs out.
+ */
+export function readStoredSession(): Session | null {
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey) ?? 'null') as Session | null
+    return stored?.refresh_token && stored.user?.id ? stored : null
+  } catch {
+    return null
+  }
+}
+
 let client: SupabaseClient<Database> | null = null
 
 export function getSupabase(): SupabaseClient<Database> {
@@ -35,7 +53,7 @@ export function getSupabase(): SupabaseClient<Database> {
   if (!client) {
     assertNotServiceRole(anonKey)
     client = createClient<Database>(url, anonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey },
     })
   }
   return client

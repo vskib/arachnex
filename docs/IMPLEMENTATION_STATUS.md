@@ -45,6 +45,8 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 - PWA: manifest, standalone display, offline app shell (Latin fonts only, 20 files / ~658 KB precached), an update prompt the user controls, no caching of API responses
 - Layouts: desktop sidebar (nav, circles section, profile); mobile header plus bottom tab bar with safe-area handling
 - Auth: register (display name, username, email, password ≥10), email-confirmation state, sign in, protected routes with a safe return path (keeps invitation hashes; only in-app paths allowed), sign-out that clears query cache, stores and sessionStorage
+- Landing page: signed-out visitors at `/` see `Landing.tsx`; signed-in people go straight to the tracker. Other addresses still lead to `/login`. The names on the web are illustrative
+- Staying signed in: an expired token that can't be renewed for lack of signal no longer shows the login page. The saved session is used until the server renews or rejects it. Sign-out applies to the current device only
 - Profile page: shows the real profile and email; sign-out
 - Setup screen when Supabase env vars are missing; refuses to start with a service-role key
 - Database migrations: extensions, all 8 tables with CHECKs, FKs, partial unique indexes and `updated_at` triggers; profile created automatically at signup
@@ -144,12 +146,13 @@ Verified on 2026-12-13 unless noted.
 
 | Check | Result |
 |---|---|
-| `npm run check` (types, lint, unit tests, production build) | ✅ 106 / 106 tests |
+| `npm run check` (types, lint, unit tests, production build) | ✅ 111 / 111 tests |
 | Database tests on a **real local Supabase** (Postgres 17, Auth, Realtime, Storage) | ✅ 257 / 257 |
 | Same tests on plain Postgres + shim, and the invitation race | ✅ 257 / 257; one winner, one use |
 | Browser run: production build with the production headers against local Supabase, two people (desktop and phone size) | ✅ 32 / 32 steps: sign-up, invitation, live join / location / move / pause, check-in, full SOS cycle, search, profile, photo, offline, account deletion, sign-out |
 | Separate accounts against the API and Realtime | ✅ Outsiders can't join channels or read any table; removed members stop receiving on an open channel; events can't be forged; photo folders are isolated |
 | Map with real OpenFreeMap tiles | ✅ Checked visually, desktop and mobile |
-| Hosted Supabase project | ⚠️ **Not run.** The project had no tables on 2026-12-13 |
+| Hosted Supabase project | ⚠️ **App not run against it.** All 7 migrations are applied |
+| Landing page and staying signed in, in Chromium with a simulated server | ✅ Three screen sizes, reduced motion, no signal, signal returning, rejected session. The 32-step run above was made before these changes and not repeated |
 | Vercel deployment | ⚠️ **Not done** |
 | Real iPhone and Android devices (install, GPS, lock screen) | ⚠️ **Not run.** Only Chromium was used; Safari is untested |
