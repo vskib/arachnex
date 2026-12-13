@@ -57,6 +57,11 @@
     outline-offset: 2px;
   }
 
+  /* Password fields have their own show button; Edge would add a second. */
+  ::-ms-reveal {
+    display: none;
+  }
+
   ::selection {
     background: rgb(25 200 229 / 0.3);
   }
