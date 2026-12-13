@@ -141,7 +141,9 @@ describe('PlaceToast', () => {
     await update([])
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
     await update([alert('Ana', 'arrived', '2026-12-13T10:00:00Z')])
-    expect(notify).toHaveBeenCalledWith('Ana arrived at Home', expect.any(String), 'place-c-Ana')
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Ana arrived at Home', tag: 'place-c-Ana', key: '1797156000000' }),
+    )
   })
 
   it('stays quiet when switched off', async () => {

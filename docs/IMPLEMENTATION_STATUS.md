@@ -1,12 +1,12 @@
 # ARACHNEX — implementation status
 
-_Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and the migrations have not been applied to the hosted Supabase project._
+_Last updated: 2026-12-14 · Phases 1–5 implemented. **Not yet deployed**, and the migrations have not been applied to the hosted Supabase project._
 
 ## Decisions taken
 
 | Decision | Choice | Why |
 |---|---|---|
-| Server-side logic | Postgres `SECURITY DEFINER` functions over RPC; no Edge Functions are needed: `delete_account()` deletes the auth user from SQL | Atomic transactions, one place to validate, no extra runtime |
+| Server-side logic | Postgres `SECURITY DEFINER` functions over RPC; `delete_account()` deletes the auth user from SQL. One Edge Function, `push`, only delivers notifications: Postgres can't encrypt them | Atomic transactions, one place to validate, no extra runtime |
 | Authorization helpers | `private` schema | Not exposed through the Supabase API, so can't be used to probe membership |
 | Client writes | Only own profile (username, display name, avatar) and circle name/description (owner/admin) | Everything else is function-only, so it's easy to audit |
 | Realtime | Private channels `circle:{id}:locations` (joining authorized by RLS on `realtime.messages`), carrying **Postgres Changes** for `member_locations` and `location_shares` | Changed in Phase 3 from Broadcast: Postgres Changes re-checks each row against RLS for every subscriber, so someone who leaves or stops sharing stops receiving immediately, not on their next reconnect. The scale cost doesn't matter for small groups |
@@ -100,14 +100,14 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 - A thread past its time *is* a snapped thread: no job, cron or message from the sender's phone is needed, so it works when that phone is dead. Each app notices by itself, and only raises the alarm once the server has confirmed the thread was still open after it was due.
 - Never holds a location. The row is deleted when the thread is let go; the activity feed keeps what happened.
 - Only the person who tied it can extend it. Someone else can close it only after it snaps and after saying they'll check.
-- On the Activity page, with a banner on every page. **Same limit as SOS: people see it only while ARACHNEX is open or running in the background.** Web Push would remove that limit.
+- On the Activity page, with a banner on every page. With push set up (0014), it also reaches closed apps.
 
 ## Completed (Phase 5)
 
 - Migration `0007_account.sql`: `user_settings`, `avatars` bucket and its policies, `delete_account`.
 - Profile: edit name and username, add / change / remove photo, notification preferences, privacy summary with "Stop sharing with every circle", account deletion (retype the username).
 - Desktop top bar: member search, notifications, profile menu. Mobile header: notifications.
-- Optional device notifications for SOS while the app is running in the background.
+- Optional device notifications for SOS while the app is running in the background. Since 0014 also while it's closed, if push is set up.
 - Offline banner, crash / failed-download screen, security headers and Content-Security-Policy in `vercel.json`.
 
 ### Bugs found and fixed while verifying
@@ -125,7 +125,18 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 - Being announced is each person's own switch per circle, off by default, and needs sharing on.
 - **No history, by design.** `place_alerts` has one row per person and circle; arrivals never go in `activity_logs`. Don't add them there.
 - The first location after switching on, resuming or adding a place only sets a starting point. Leaving needs 50 m of margin, vague fixes are ignored, and passing at over 30 km/h isn't an arrival.
-- Not included: address search (it would send what people type to another company), editing a place (remove and add it again), Web Push.
+- Not included: address search (it would send what people type to another company), editing a place (remove and add it again).
+
+## Push notifications (migration 0014)
+
+- A trigger queues ids only and wakes the `push` Edge Function through pg_net; the function claims the job, encrypts and sends. Text and recipients are worked out when sending, so a closed SOS, an erased arrival or a removed member sends nothing.
+- **Queueing can never stop an SOS or a location from being saved:** `private.queue_push()` swallows its own errors. Keep it that way.
+- A minute job (pg_cron) finds snapped threads and retries failed devices, up to 5 tries within an hour. Jobs are deleted once sent: no history.
+- The database accepts only addresses at Google, Apple, Mozilla and Microsoft push services, because our server calls them. A new browser vendor means changing `push_subscriptions_endpoint_known`.
+- A device belongs to whoever is signed in on it. Signing out drops its address; with several accounts saved, only the active one gets alerts.
+- After 5 SOS alerts by one person in 10 minutes, further ones still show in the app but aren't pushed.
+- `tag` and `key` are the same in `private.push_message()` and in the app's own notifications, so an alert that comes both ways shows once.
+- The server's text has no clock times: it doesn't know the reader's time zone.
 
 ## Security hardening (migration 0012)
 
@@ -136,7 +147,6 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 
 ## Not implemented
 
-- **Web Push** (optional in the spec). People see an SOS only while ARACHNEX is open or still running in the background.
 - **Notifying someone that they were invited.** Invitations are links, so the app doesn't know who will receive one.
 - **Password reset.** Not in the spec, but there is currently no "forgot password" page.
 - **Transferring ownership or promoting admins** by hand. Ownership only moves when an owner deletes their account.
@@ -157,6 +167,8 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 | `VITE_SUPABASE_URL` | `.env.local` / Vercel | Public |
 | `VITE_SUPABASE_ANON_KEY` | `.env.local` / Vercel | Public anon / publishable key only |
 | `VITE_MAP_STYLE_URL` | `.env.local` / Vercel | Optional; empty uses OpenFreeMap |
+| `VITE_VAPID_PUBLIC_KEY` | `.env.local` / Vercel | Optional; public. Empty turns push off |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_SECRET` | Supabase → Edge Functions → Secrets | **Secret.** Only for push. `PUSH_SECRET` is also in `private.push_config` |
 
 ## Database migrations
 
@@ -175,6 +187,7 @@ _Last updated: 2026-12-13 · Phases 1–5 implemented. **Not yet deployed**, and
 | `20261213000011_safety_threads.sql` | Safety threads: table, access rule and functions |
 | `20261213000012_hardening.sql` | Limit on wrong invitation codes, old invitations refused after removal, limits that hold under parallel requests, no Realtime deletes, stricter profile photos |
 | `20261213000013_places.sql` | Places, arrival and departure alerts. Needs 0012 |
+| `20261214000014_push.sql` | Push devices, queue and minute job. Needs 0013 |
 
 ## Testing status
 
@@ -182,17 +195,20 @@ Verified on 2026-12-13 unless noted.
 
 | Check | Result |
 |---|---|
-| `npm run check` (types, lint, unit tests, production build) | ✅ 153 / 153 tests |
+| `npm run check` (types, lint, unit tests, production build) | ✅ 177 / 177 tests (2026-12-14) |
 | Database tests on a **real local Supabase** (Postgres 17, Auth, Realtime, Storage) | ✅ 257 / 257 |
 | Same tests on plain Postgres + shim, and the invitation race | ✅ 257 / 257; one winner, one use |
 | Browser run: production build with the production headers against local Supabase, two people (desktop and phone size) | ✅ 32 / 32 steps: sign-up, invitation, live join / location / move / pause, check-in, full SOS cycle, search, profile, photo, offline, account deletion, sign-out |
 | Separate accounts against the API and Realtime | ✅ Outsiders can't join channels or read any table; removed members stop receiving on an open channel; events can't be forged; photo folders are isolated |
 | Map with real OpenFreeMap tiles | ✅ Checked visually, desktop and mobile |
-| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009 to 0013 were not yet applied when last checked** |
+| Hosted Supabase project | ⚠️ **App not run against it.** Migrations 0001–0008 are applied; **0009 to 0014 were not yet applied when last checked** |
 | Migration 0011 on an in-memory Postgres with every earlier migration | ✅ Limits, who may do what, snapping, leaving, account deletion, run twice. The pgTAP suite has no thread tests yet |
 | Migration 0012: pgTAP on Postgres 16 + shim with all other suites, and over HTTP through PostgREST 13 on Supabase's Postgres 17 image | ✅ 297 / 297, races, 40 parallel guesses cut off at 10. Not run against Supabase's Storage or Realtime services |
 | Migration 0013: pgTAP on Postgres 16 + shim with all other suites | ✅ 341 / 341 |
 | Places in Chromium with a simulated server, phone and desktop size | ✅ Switch, map picker, saving, arrival message, place on the map. Not run against a real Supabase or a real phone |
+| Migration 0014 (2026-12-14): pgTAP on Postgres 16 + shim with all other suites, and races | ✅ 374 / 374 |
+| Push from SOS to device: Supabase's Postgres 17 image with pg_net and pg_cron, PostgREST, the function in Deno, and a stand-in push service that decrypts | ✅ Arrived within a second, signed and encrypted; dead device removed; failed device retried; thread reminder and snap sent by the minute job |
+| Push in Chromium, built service worker, with no page open | ✅ Shown, and once when sent twice. **Not tested with Google's or Apple's real push services, or on a phone** |
 | Migration 0008 on an in-memory Postgres with the real profile policies | ✅ Own profile only, known borders only, safe to run twice |
 | Landing page and staying signed in, in Chromium with a simulated server | ✅ Three screen sizes, reduced motion, no signal, signal returning, rejected session. The 32-step run above was made before these changes and not repeated |
 | Vercel deployment | ⚠️ **Not done** |

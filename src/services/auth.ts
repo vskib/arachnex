@@ -7,6 +7,7 @@ import { LEGAL_VERSION } from '@/legal/laws'
 import { forgetAccount } from './accounts'
 import { clearPendingInvite } from './invitation'
 import { stopTracking } from './location'
+import { disconnectPush } from './push'
 import type { LoginInput, RegisterInput } from '@/utils/validation'
 import type { ProfileRow } from '@/types/database'
 
@@ -78,6 +79,8 @@ export async function resendCode(email: string): Promise<void> {
 export async function signOut() {
   // Stop sending this device's location before the session goes away.
   stopTracking()
+  // Also while still signed in, so the server forgets this device.
+  await disconnectPush()
   const userId = useAuthStore.getState().session?.user.id
   if (userId) forgetAccount(userId)
   const { error } = await getSupabase().auth.signOut({ scope: 'local' })

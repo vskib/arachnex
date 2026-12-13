@@ -20,8 +20,8 @@ export function useThreads() {
     queryKey: threadKeys.open(user?.id),
     queryFn: listThreads,
     enabled: Boolean(user),
-    // Nothing is sent when a thread snaps: each app notices by itself, and
-    // asks the server again to be sure. So keep asking in the background too.
+    // Push may be off or late when a thread snaps, so each app also notices by
+    // itself, and asks the server to be sure. Keep asking in the background too.
     refetchInterval: 30_000,
     refetchIntervalInBackground: true,
   })
@@ -70,11 +70,11 @@ export function useThreadRuntime() {
       announced.current.add(key)
       if (document.visibilityState === 'visible') continue // the in-app banner is on screen
       const circle = circles.find((c) => c.id === t.circleId)?.name ?? 'your circle'
-      const [title, body] = mine
+      const [title, body]: [string, string] = mine
         ? ['Are you there yet?', `Let go of your thread, or ${circle} is told you’re late at ${formatClock(t.dueAt)}.`]
         : [`${t.ownerName}’s thread snapped`, `Due ${formatClock(t.dueAt)}, not heard from since. Open ARACHNEX.`]
-      showDeviceNotification(title, body, `thread-${t.id}`).catch((err: unknown) =>
-        console.error('[thread] device notification failed', err),
+      showDeviceNotification({ title, body, tag: `thread-${t.id}`, key: String(due), url: '/activity' }).catch(
+        (err: unknown) => console.error('[thread] device notification failed', err),
       )
     }
   }, [threads, dataUpdatedAt, circles, user, now])

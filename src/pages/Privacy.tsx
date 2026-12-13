@@ -83,6 +83,14 @@ const SECTIONS: LegalSection[] = [
             </td>
           </tr>
           <tr>
+            <th scope="row">A notification address for each device where you turn notifications on</th>
+            <td>To tell you about an SOS, a late safety thread or an arrival while ARACHNEX is closed</td>
+            <td>
+              Until you turn them off on that device, sign out there, or delete your account. Messages waiting to be sent are
+              deleted once sent, or within about an hour.
+            </td>
+          </tr>
+          <tr>
             <th scope="row">Invitations</th>
             <td>To let the right people in. We keep a fingerprint of each link and code, not the link or code itself.</td>
             <td>Until the circle or the account that made them is deleted</td>
@@ -157,6 +165,11 @@ const SECTIONS: LegalSection[] = [
             OpenFreeMap delivers the map. It sees your IP address and which part of the map you’re looking at, but not your
             name or who is in your circle.
           </li>
+          <li>
+            If you turn on notifications, the maker of your browser (Google, Apple, Mozilla or Microsoft) delivers them to
+            your device. They’re encrypted: that company can tell that a message came from ARACHNEX and when, but can’t read
+            it.
+          </li>
         </ul>
         <p>
           They may store information outside the Philippines. Under section 21 of the <Law id="privacy" short />, we stay
@@ -176,7 +189,7 @@ const SECTIONS: LegalSection[] = [
       <p>
         Your browser’s storage holds your sign-in, any other accounts you added, the circle you last opened, an unfinished
         invitation and your notification choice. These are needed for the app to work. Signing out removes that account from
-        the device. There are no advertising or analytics cookies.
+        the device, and stops its notifications there. There are no advertising or analytics cookies.
       </p>
     ),
   },

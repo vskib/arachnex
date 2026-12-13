@@ -76,17 +76,20 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           <strong>
-            An SOS goes only to people in your circle who have ARACHNEX open. It doesn’t reach the police, an ambulance or
-            the fire service. In an emergency, call 911 first.
+            An SOS goes only to people in your circle, through ARACHNEX. It doesn’t reach the police, an ambulance or the
+            fire service. In an emergency, call 911 first.
           </strong>
+        </p>
+        <p>
+          People see an SOS when they have ARACHNEX open, or as a notification if they turned those on. Notifications can be
+          late or never arrive, for example when a phone is off, offline or saving battery.
         </p>
         <p>
           An SOS needs an internet connection. If it can’t be sent, the app tells you, and it won’t send it later by
           itself. Don’t rely on ARACHNEX as your only way to get help.
         </p>
         <p>
-          A safety thread works the same way. When it snaps, your circle sees it only in ARACHNEX, when they have it open.
-          Nobody else is contacted, and we can’t promise that anyone will check on you.
+          A safety thread works the same way. When it snaps, your circle is told only through ARACHNEX. Nobody else is contacted, and we can’t promise that anyone will check on you.
         </p>
       </>
     ),

@@ -12,6 +12,7 @@ import { useAlertRuntime } from '@/hooks/useAlerts'
 import { useMyCircles } from '@/hooks/useCircle'
 import { useIsDesktop } from '@/hooks/useIsDesktop'
 import { useLocationRuntime } from '@/hooks/useLocation'
+import { usePushRuntime } from '@/hooks/usePush'
 import { useFeedRealtime } from '@/hooks/useRealtime'
 import { useThreadRuntime } from '@/hooks/useThreads'
 
@@ -23,6 +24,7 @@ export function AppLayout() {
   useLocationRuntime()
   useAlertRuntime()
   useThreadRuntime()
+  usePushRuntime()
   const { data: circles } = useMyCircles()
   useFeedRealtime(circles?.map((c) => c.id) ?? [])
   const desktop = useIsDesktop()

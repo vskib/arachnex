@@ -1,3 +1,4 @@
+import { connectPush, disconnectPush } from './push'
 import { getSupabase } from './supabase'
 import type { NotificationSettings } from '@/types/activity'
 
@@ -34,9 +35,10 @@ export async function saveNotificationSettings(userId: string, change: Partial<N
 }
 
 // ---------------------------------------------------------------------------
-// Device notifications for SOS alerts, threads and arrivals (opt-in, per device). These are raised
-// by the running app, not by Web Push, so they only work while the browser
-// keeps ARACHNEX alive in the background. The UI says so.
+// Device notifications for SOS alerts, threads and arrivals (opt-in, per
+// device). They come two ways: Web Push, which works while ARACHNEX is closed,
+// and from the running app, which needs no set-up and is the fallback. Both
+// use the same tag and key, so one event is one notification.
 // ---------------------------------------------------------------------------
 const DEVICE_KEY = 'arx-device-notifications'
 
@@ -52,14 +54,34 @@ export async function setDeviceNotifications(on: boolean): Promise<DeviceNotific
   if (on && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission()
   if (on) localStorage.setItem(DEVICE_KEY, 'on')
   else localStorage.removeItem(DEVICE_KEY)
-  return deviceNotificationState()
+  const state = deviceNotificationState()
+  if (state === 'on') await connectPush()
+  else await disconnectPush()
+  return state
 }
 
-export async function showDeviceNotification(title: string, body: string, tag: string): Promise<void> {
+export interface DeviceNotification {
+  title: string
+  body: string
+  /** One notification is shown per tag; a newer one replaces it. */
+  tag: string
+  /** Changes when the same tag has something new to say. Must match private.push_message() (migration 0014). */
+  key: string
+  /** Opened if the app has been closed by the time it's tapped. */
+  url: string
+}
+
+export async function showDeviceNotification({ title, body, tag, key, url }: DeviceNotification): Promise<void> {
   if (deviceNotificationState() !== 'on') return
-  const options = { body, tag, icon: '/icons/icon-192.png', requireInteraction: true }
+  const options = { body, tag, icon: '/icons/icon-192.png', requireInteraction: true, data: { key, url } }
   // Android only allows notifications through the service worker.
   const registration = await navigator.serviceWorker?.getRegistration()
-  if (registration) await registration.showNotification(title, options)
-  else new Notification(title, options)
+  if (!registration) {
+    new Notification(title, options)
+    return
+  }
+  const [shown] = await registration.getNotifications({ tag })
+  const shownKey = (shown?.data as { key?: string } | null | undefined)?.key
+  if (shown && shownKey === key) return // push got here first
+  await registration.showNotification(title, { ...options, renotify: Boolean(shown) } as NotificationOptions)
 }

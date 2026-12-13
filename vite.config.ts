@@ -15,6 +15,11 @@ const refuseSecrets: Plugin = {
         throw new Error(`${name} holds a secret key, which would be published to everyone. Use the anon / publishable key.`)
       }
     }
+    // The private key is shorter, so this also catches the two being swapped.
+    const pushKey: unknown = env.VITE_VAPID_PUBLIC_KEY
+    if (pushKey && !/^B[\w-]{86}$/.test(String(pushKey))) {
+      throw new Error('VITE_VAPID_PUBLIC_KEY is not a public key. Copy it again from "npm run push:keys".')
+    }
   },
 }
 

@@ -4,10 +4,15 @@ import { Toggle } from '@/components/ui/Toggle'
 import { useNotificationSettings, useSaveNotificationSettings } from '@/hooks/useActivity'
 import { describeError } from '@/services/errors'
 import { deviceNotificationState, setDeviceNotifications } from '@/services/notification'
+import { pushAvailable } from '@/services/push'
+
+const WORKS = pushAvailable()
+  ? 'Works even when ARACHNEX is closed. A phone that’s off, offline or saving battery may get them late or not at all.'
+  : 'Works while ARACHNEX is still running in the background. Phones often suspend it, so don’t rely on this alone.'
 
 const DEVICE_HINT = {
-  on: 'Works while ARACHNEX is still running in the background. Phones often suspend it, so don’t rely on this alone.',
-  off: 'Works while ARACHNEX is still running in the background. Phones often suspend it, so don’t rely on this alone.',
+  on: WORKS,
+  off: WORKS,
   blocked: 'Notifications are blocked for this site. Allow them in your browser’s site settings first.',
   unsupported: 'This browser doesn’t support notifications. On iPhone, add ARACHNEX to your Home Screen first.',
 } as const
@@ -48,7 +53,11 @@ export function NotificationPreferences() {
               setDeviceError(null)
               setDeviceNotifications(on)
                 .then(setDevice)
-                .catch((err: unknown) => setDeviceError(describeError(err)))
+                .catch((err: unknown) => {
+                  // Still on, but only from the running app.
+                  setDevice(deviceNotificationState())
+                  setDeviceError(describeError(err))
+                })
             }}
           />
         </div>

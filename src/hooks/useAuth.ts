@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getSupabase, isSupabaseConfigured, readStoredSession } from '@/services/supabase'
 import { forgetAccount, rememberAccount } from '@/services/accounts'
 import { fetchOwnProfile } from '@/services/auth'
+import { disconnectPush } from '@/services/push'
 import { queryClient } from '@/services/queryClient'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -52,7 +53,12 @@ export function useAuthListener() {
       const session = reported ?? (event === 'SIGNED_OUT' ? null : readStoredSession())
       const userId = session?.user.id ?? null
       if (reported) rememberAccount(reported)
-      else if (event === 'SIGNED_OUT' && lastUserId) forgetAccount(lastUserId)
+      else if (event === 'SIGNED_OUT' && lastUserId) {
+        forgetAccount(lastUserId)
+        // Signed out by the server, so signOut() didn't run. Not awaited:
+        // supabase-js holds its lock until this listener returns.
+        void disconnectPush()
+      }
       if (userId !== lastUserId) {
         queryClient.clear()
         lastUserId = userId

@@ -80,9 +80,13 @@ export function useAlertRuntime() {
       announced.current.add(a.id)
       if (document.visibilityState === 'visible') continue // the in-app banner is on screen
       const circle = circles.find((c) => c.id === a.circleId)?.name ?? 'your circle'
-      showDeviceNotification(`SOS from ${a.senderName}`, `${circle}. Open ARACHNEX to respond.`, `sos-${a.id}`).catch(
-        (err: unknown) => console.error('[sos] device notification failed', err),
-      )
+      showDeviceNotification({
+        title: `SOS from ${a.senderName}`,
+        body: `${circle}. Open ARACHNEX to respond.`,
+        tag: `sos-${a.id}`,
+        key: 'sos',
+        url: '/sos',
+      }).catch((err: unknown) => console.error('[sos] device notification failed', err))
     }
   }, [alerts, circles, user?.id])
 }

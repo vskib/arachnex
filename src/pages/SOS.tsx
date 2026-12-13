@@ -20,9 +20,9 @@ export default function SOS() {
     <div className="mx-auto max-w-2xl px-5 py-6 md:px-8 md:py-10">
       <h1 className="text-3xl">SOS</h1>
       <p className="mt-3 border-l-2 border-alert pl-3 text-sm">
-        An SOS alerts the people in your circle, inside ARACHNEX only. It does not contact emergency services, and
-        delivery isn’t guaranteed: people see it when they have the app open. In danger, call your local emergency number
-        first.
+        An SOS alerts the people in your circle, through ARACHNEX only. It does not contact emergency services, and
+        delivery isn’t guaranteed: people get it when they have the app open, or as a notification if they turned those
+        on. In danger, call your local emergency number first.
       </p>
 
       {(error ?? open.error) && (

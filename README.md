@@ -49,6 +49,7 @@ Never put the **service-role** key in any `VITE_*` variable. The build stops if 
 | `npx supabase init` (once), `npx supabase start`, `npx supabase test db` | Database tests on a real local Supabase (needs Docker; works on Windows) |
 | `npm run test:db` | Linux only. Applies all migrations to a throwaway local Postgres + PostGIS, runs the pgTAP suites, and runs a two-connection invitation race test |
 | `npm run check` | typecheck, lint, test and build in one go |
+| `npm run push:keys` | Prints new keys for [push notifications](#push-notifications) |
 | `npm run icons` | Regenerates favicon and PWA icons from the logo geometry |
 
 ## Architecture in brief
@@ -81,15 +82,45 @@ ARACHNEX is a web app. Browsers, iOS in particular, may pause location updates w
 
 ## SOS and notifications: what they can't do
 
-Arrival alerts have the same limits as everything below, on both ends: the traveller's phone has to have ARACHNEX open to notice an arrival (or it's noticed when they next open it), and the others see it while theirs is open or running in the background.
+An SOS reaches people **through ARACHNEX only**. It doesn't contact emergency services. Someone whose app is closed gets it only if push is set up (below) and they turned on notifications under Profile on that device.
 
-An SOS reaches people **inside ARACHNEX only**. It doesn't contact emergency services, and someone whose app is closed won't see it until they open it. The optional device notifications come from the running app, not from Web Push, so they stop when the phone suspends it.
+Even then, delivery isn't guaranteed. A phone that is off, offline or saving battery gets it late or not at all, and after an hour it is dropped. On an iPhone, push needs iOS 16.4 or newer and ARACHNEX added to the Home Screen.
+
+Push doesn't help to *notice* an arrival: the traveller's phone still has to have ARACHNEX open, or it's noticed when they next open it.
+
+## Push notifications
+
+Optional. Without it everything works, but alerts only show while ARACHNEX is open or running in the background. With it, SOS alerts, snapped threads, a reminder about your own thread, and arrivals reach closed apps.
+
+1. Apply migration `20261214000014_push.sql`. Enable **pg_net** (*Database → Extensions*) and **pg_cron** (*Integrations → Cron*) first. If pg_cron came later, run this once in the SQL editor; without it, snapped threads are never pushed and failed sends are not retried:
+   ```sql
+   select cron.schedule('arachnex-push', '* * * * *', 'select private.push_tick()');
+   ```
+2. Run `npm run push:keys` once and keep the output somewhere safe, such as a password manager.
+3. Deploy the function that sends them. `<ref>` is the project's id, in its dashboard address. `--no-verify-jwt` is right here: the function checks `PUSH_SECRET` itself.
+   ```bash
+   npx supabase login
+   npx supabase functions deploy push --no-verify-jwt --project-ref <ref>
+   ```
+4. In the Supabase dashboard, under *Edge Functions → Secrets*, add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `PUSH_SECRET` from step 2, and `VAPID_SUBJECT`: `mailto:` and an address where the push services can reach you.
+5. Tell the database where the function is, in the SQL editor:
+   ```sql
+   insert into private.push_config (function_url, secret)
+   values ('https://<ref>.supabase.co/functions/v1/push', '<PUSH_SECRET>')
+   on conflict (only_row) do update set function_url = excluded.function_url, secret = excluded.secret;
+   ```
+6. Set `VITE_VAPID_PUBLIC_KEY` in Vercel (and `.env.local`) and deploy again.
+7. Everyone turns on notifications under *Profile*. Devices that already had them on connect by themselves the next time the app opens.
+
+**To test:** close the app on one phone and send an SOS from another person's. If nothing arrives, look at *Edge Functions → push → Logs*, and at what the function answered: `select status_code, error_msg, created from net._http_response order by id desc limit 5;` (401 means the two secrets differ).
+
+**To stop it:** `delete from private.push_config;`
 
 ## Deployment
 
 1. Connect Supabase as above, using your real project.
 2. Push this folder to a private Git repository and import it in Vercel. It detects Vite; no build settings are needed.
-3. In Vercel, add `VITE_LEGAL_NAME` and `VITE_LEGAL_EMAIL`, who people can contact about their data (shown on `/terms` and `/privacy`), and `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (and `VITE_MAP_STYLE_URL` only if you use another map), then deploy.
+3. In Vercel, add `VITE_LEGAL_NAME` and `VITE_LEGAL_EMAIL`, who people can contact about their data (shown on `/terms` and `/privacy`), and `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (and `VITE_MAP_STYLE_URL` only if you use another map), then deploy. For alerts that reach closed apps, set up [push notifications](#push-notifications).
 4. In Supabase, set the Site URL to the Vercel address and add `https://<address>/login` and `https://<address>/reset-password` to the redirect URLs.
 5. Supabase's built-in email sender only allows a few messages an hour. To invite several people at once, set up your own SMTP under *Authentication → Emails*.
 6. Check on a real phone: install it, share a location, lock the screen, and send a test SOS.

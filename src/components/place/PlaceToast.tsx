@@ -38,9 +38,13 @@ export function PlaceToast() {
     }
     for (const a of fresh) {
       const circle = circles?.find((c) => c.id === a.circleId)?.name ?? 'Your circle'
-      showDeviceNotification(sentence(a), circle, `place-${a.circleId}-${a.userId}`).catch((err: unknown) =>
-        console.error('[places] device notification failed', err),
-      )
+      showDeviceNotification({
+        title: sentence(a),
+        body: circle,
+        tag: `place-${a.circleId}-${a.userId}`,
+        key: String(new Date(a.at).getTime()),
+        url: '/circle',
+      }).catch((err: unknown) => console.error('[places] device notification failed', err))
     }
   }, [alerts, wanted, circles, user?.id])
 
