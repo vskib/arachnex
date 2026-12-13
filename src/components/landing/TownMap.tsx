@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { frameShapes, type FrameId } from '@/components/ui/avatarFrames'
 import { initials } from '@/utils/formatting'
 
 /**
@@ -62,7 +61,6 @@ const PLACES: Array<{ name: string; at: Point }> = [
 
 interface Person {
   name: string
-  frame: FrameId
   /** Streets taken from home. */
   route: Point[]
   /** Where they stand when home, so nobody covers anybody. */
@@ -70,9 +68,9 @@ interface Person {
 }
 
 const PEOPLE: Person[] = [
-  { name: 'Papa', frame: 'legs', route: [[470, 390], [290, 390], [290, 215], [200, 215]], slot: [-62, -34] },
-  { name: 'Ana', frame: 'web', route: [[470, 390], [470, 300], [650, 300], [650, 130], [740, 130]], slot: [62, -34] },
-  { name: 'Ben', frame: 'midnight', route: [[470, 390], [470, 520], [650, 520], [650, 740]], slot: [0, 74] },
+  { name: 'Papa', route: [[470, 390], [290, 390], [290, 215], [200, 215]], slot: [-62, -34] },
+  { name: 'Ana', route: [[470, 390], [470, 300], [650, 300], [650, 130], [740, 130]], slot: [62, -34] },
+  { name: 'Ben', route: [[470, 390], [470, 520], [650, 520], [650, 740]], slot: [0, 74] },
 ].map((p) => ({ ...p, route: (p.route as Point[]).map(turned) }) as Person)
 
 /** How far along their route each person is: 0 home, 1 there. */
@@ -110,16 +108,10 @@ const thread = ([x, y]: Point) => {
   return `M${HOME[0]} ${HOME[1]}Q${(HOME[0] + x) / 2} ${(HOME[1] + y) / 2 + sag} ${x} ${y}`
 }
 
-function Pin({ name, frame }: { name: string; frame: FrameId }) {
+function Pin({ name }: { name: string }) {
   return (
     <>
-      <g transform="scale(0.72)">
-        <circle r="34" className="tm-face" />
-        {frameShapes(frame).map((s, i) => (
-          <path key={i} d={s.d} fill={s.fill ?? 'none'} stroke={s.stroke} strokeWidth={s.width} strokeLinejoin="round" />
-        ))}
-        <circle r="33" className="tm-face" />
-      </g>
+      <circle r="27" className="tm-face" data-me={name === 'You'} />
       <text className="tm-initials" y="6">
         {name === 'You' ? 'You' : initials(name)}
       </text>
@@ -129,7 +121,7 @@ function Pin({ name, frame }: { name: string; frame: FrameId }) {
 
 const WALK_MS = 1600
 
-export function TownMap({ time, myFrame }: { time: Time; myFrame: FrameId }) {
+export function TownMap({ time }: { time: Time }) {
   const pins = useRef<Array<SVGGElement | null>>([])
   const threads = useRef<Array<SVGPathElement | null>>([])
   const now = useRef<number[]>([...WHERE.morning])
@@ -161,7 +153,7 @@ export function TownMap({ time, myFrame }: { time: Time; myFrame: FrameId }) {
   }, [time])
 
   return (
-    <svg className="tm" data-time={time} viewBox="0 0 900 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg className="tm" viewBox="0 0 900 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect x="-400" y="-400" width="1700" height="1600" className="tm-land" />
       <g transform={`rotate(${TURN} ${CENTRE.join(' ')})`}>
         <path d={PLOTS} className="tm-plots" />
@@ -196,7 +188,7 @@ export function TownMap({ time, myFrame }: { time: Time; myFrame: FrameId }) {
       ))}
 
       <g transform={`translate(${HOME.join(' ')})`}>
-        <Pin name="You" frame={myFrame} />
+        <Pin name="You" />
       </g>
       {PEOPLE.map((p, i) => (
         <g
@@ -205,7 +197,7 @@ export function TownMap({ time, myFrame }: { time: Time; myFrame: FrameId }) {
           transform={`translate(${position(p, WHERE.morning[i]!).join(' ')})`}
         >
           <g className="tm-person" data-off={p.name === 'Ben' && time === 'evening'}>
-            <Pin name={p.name} frame={p.frame} />
+            <Pin name={p.name} />
             {p.name === 'Ana' && (
               <g className="tm-note" data-on={time === 'noon'} transform="translate(0 48)">
                 <path d="M-62 0H-8L0 -10L8 0H62V34H-62Z" />

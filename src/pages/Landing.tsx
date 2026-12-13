@@ -3,8 +3,6 @@ import { Link } from 'react-router'
 import { SiteFooter, SiteHeader } from '@/components/landing/SiteChrome'
 import { TownMap, type Time } from '@/components/landing/TownMap'
 import { ThreadLine } from '@/components/thread/ThreadLine'
-import { FramePicker } from '@/components/profile/FramePicker'
-import type { FrameId } from '@/components/ui/avatarFrames'
 import { LAWS, type LawId } from '@/legal/laws'
 import '@/styles/landing.css'
 
@@ -51,7 +49,6 @@ const LAW_NOTES: Array<{ id: LawId; text: string }> = [
 /** What signed-out visitors see at "/". */
 export default function Landing() {
   const [time, setTime] = useState<Time>('morning')
-  const [frame, setFrame] = useState<FrameId>('suit')
   const moment = DAY.find((d) => d.time === time)!
 
   return (
@@ -70,8 +67,8 @@ export default function Landing() {
             </Link>
           </div>
 
-          <div className="day" data-time={time}>
-            <TownMap time={time} myFrame={frame} />
+          <div className="day">
+            <TownMap time={time} />
             <div className="day-panel">
               <fieldset>
                 <legend className="sr-only">See the map at another time of day</legend>
@@ -194,14 +191,6 @@ export default function Landing() {
               <p>Joining doesn’t share anyone’s location. Each person turns that on for themselves.</p>
             </li>
           </ol>
-        </section>
-
-        <section className="pins">
-          <div>
-            <h2>Pick your pin</h2>
-            <p>Your circle sees it around your photo. The one you choose here is on the map at the top, too.</p>
-          </div>
-          <FramePicker name="Me" value={frame} onChange={setFrame} />
         </section>
 
         <section className="law" id="law">

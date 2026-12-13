@@ -1,21 +1,16 @@
 /*
- * Public pages: landing, user agreement, privacy policy. Daylight colours,
- * taken from the town map; the app's own navy arrives when the map turns to
- * night. The sign-in screens' skyline is at the end.
+ * Public pages: landing, user agreement, privacy policy. Only the
+ * app's own colours (tokens.css), used for the same things: navy surfaces,
+ * white and silver text, red threads, blue buttons, alert red for SOS.
+ * The sign-in screens' skyline is at the end.
  */
 .site {
-  --ink: #0b1d33;
-  --quiet: #46586b;
-  --paper: #f5f8fa;
-  --land: #dfe7ea;
-  --rule: #bccad3;
-  --red: #b8142a;
+  --quiet: #b4c4d2; /* silver, a little lighter for reading at length */
   --gutter: clamp(1.25rem, 4.5vw, 4.5rem);
   min-height: 100%;
   overflow-x: clip;
-  background: var(--paper);
-  color: var(--ink);
-  color-scheme: light;
+  background: var(--color-abyss);
+  color: var(--color-white);
   font-size: 1.0625rem;
   line-height: 1.55;
 }
@@ -51,9 +46,6 @@
 .site main a:not(.site-btn):hover {
   text-decoration-thickness: 2px;
 }
-.site :focus-visible {
-  outline-color: currentcolor;
-}
 .site-btn {
   display: inline-flex;
   align-items: center;
@@ -61,16 +53,13 @@
   margin-top: 1.75rem;
   padding: 0 1.5rem;
   border-radius: var(--radius-ctl);
-  background: var(--ink);
-  color: #fff;
+  background: var(--color-signal);
+  color: var(--color-white);
   font-weight: 600;
   transition: background-color 150ms;
 }
 .site-btn:hover {
-  background: #1d426c;
-}
-.site .site-btn:focus-visible {
-  outline-color: var(--ink);
+  background: var(--color-signal-hover);
 }
 
 .site-header {
@@ -94,14 +83,6 @@
 .site-header nav a:hover {
   text-decoration: underline;
   text-underline-offset: 0.25em;
-}
-/* The logo is drawn for navy; on paper its threads are ink. */
-.site-header svg g[stroke] {
-  stroke: var(--ink);
-}
-.site-header svg g[fill]:not([stroke]),
-.site-header svg > circle {
-  fill: var(--red);
 }
 @media (max-width: 639px) {
   .site-header-join {
@@ -131,8 +112,7 @@
 }
 .day-panel {
   padding: 0 var(--gutter) 1.25rem;
-  background: var(--ink);
-  color: #fff;
+  background: var(--color-deep);
 }
 .day-panel fieldset {
   display: flex;
@@ -145,7 +125,7 @@
   align-items: center;
   min-height: 3.5rem;
   padding: 0 0.75rem;
-  color: #b4c4d2;
+  color: var(--quiet);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -162,7 +142,7 @@
   position: absolute;
   inset: 0 0.75rem auto;
   height: 4px;
-  background: #e8283f;
+  background: var(--color-thread);
 }
 .day-panel label:has(:focus-visible) {
   outline: 2px solid #fff;
@@ -209,110 +189,82 @@
 }
 
 /* ------------------------------------------------------------ town map */
+/* The app's tracker map, in the same navy at every hour. */
 .tm {
-  --tm-land: #dfe7ea;
-  --tm-plots: #cfdadf;
-  --tm-park: #b9d7bd;
-  --tm-river: #97c8e0;
-  --tm-road: #fff;
-  --tm-edge: #b5c4cc;
-  --tm-text: #0b1d33;
-  --tm-halo: #f5f8fa;
   display: block;
   width: 100%;
   height: 100%;
   min-height: 0;
 }
-.tm[data-time='evening'] {
-  --tm-land: #c3cbdc;
-  --tm-plots: #b1bbd0;
-  --tm-park: #9dbdb0;
-  --tm-river: #7fa5cf;
-  --tm-road: #eef0f7;
-  --tm-edge: #98a4bf;
-  --tm-halo: #dde2ed;
-}
-.tm[data-time='night'] {
-  --tm-land: #07111f;
-  --tm-plots: #0f2640;
-  --tm-park: #0c2b2c;
-  --tm-river: #0f3a63;
-  --tm-road: #27507a;
-  --tm-edge: #07111f;
-  --tm-text: #f4f8fc;
-  --tm-halo: #07111f;
-}
-.tm path,
-.tm rect,
-.tm text {
-  transition:
-    fill 900ms,
-    stroke 900ms,
-    opacity 400ms;
-}
 .tm-land {
-  fill: var(--tm-land);
+  fill: #0a1829;
 }
 .tm-plots {
-  fill: var(--tm-plots);
+  fill: #0f2640;
 }
 .tm-park {
-  fill: var(--tm-park);
+  fill: #0d2036;
 }
 .tm-river {
   fill: none;
-  stroke: var(--tm-river);
+  stroke: #12375c;
   stroke-width: 62;
 }
 .tm-minor,
 .tm-edge,
 .tm-main {
   fill: none;
-  stroke: var(--tm-road);
+  stroke: #1c3d60;
   stroke-width: 7;
 }
 .tm-edge {
-  stroke: var(--tm-edge);
+  stroke: #0a1829;
   stroke-width: 18;
 }
 .tm-main {
   stroke-width: 15;
 }
 .tm-place {
-  fill: var(--tm-text);
+  fill: var(--color-silver);
 }
 .tm text {
+  fill: var(--color-white);
   font-family: var(--font-sans);
+  font-weight: 600;
   text-anchor: middle;
 }
-.tm .tm-label {
-  fill: var(--tm-text);
-  stroke: var(--tm-halo);
+.tm-label {
+  stroke: var(--color-abyss);
   stroke-width: 5;
   paint-order: stroke;
   stroke-linejoin: round;
   font-size: 19px;
-  font-weight: 600;
 }
 .tm-thread {
   fill: none;
-  stroke: #c4172c;
+  stroke: var(--color-thread);
   stroke-width: 3;
+  transition: opacity 400ms;
+}
+.tm-person {
+  transition: opacity 400ms;
 }
 .tm-thread[data-off='true'],
 .tm-person[data-off='true'] {
   opacity: 0;
 }
-.tm-person {
-  transition: opacity 400ms;
-}
+/* Rings as on the tracker: cyan for live, blue for you. */
 .tm-face {
-  fill: #102a46;
+  fill: var(--color-panel);
+  stroke: var(--color-cyan);
+  stroke-width: 3;
 }
-.tm .tm-initials {
-  fill: #fff;
+.tm-face[data-me='true'] {
+  stroke: var(--color-signal);
+  stroke-width: 4;
+}
+.tm-initials {
   font-size: 17px;
-  font-weight: 600;
 }
 .tm-note {
   opacity: 0;
@@ -323,14 +275,12 @@
   transition-delay: 1400ms;
 }
 .tm-note path {
-  fill: #fff;
-  stroke: #0b1d33;
-  stroke-width: 2;
+  fill: var(--color-abyss);
+  stroke: var(--color-cyan);
+  stroke-width: 1.5;
 }
 .tm-note text {
-  fill: #0b1d33;
   font-size: 18px;
-  font-weight: 600;
 }
 
 /* ------------------------------------------------------------- sections */
@@ -338,7 +288,6 @@
 .tie,
 .sos,
 .start,
-.pins,
 .law {
   padding: clamp(3.5rem, 8vw, 7rem) var(--gutter);
 }
@@ -356,7 +305,7 @@
 .switch th,
 .switch td {
   padding: 1.125rem 1rem 1.25rem 0;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--color-line);
   text-align: left;
   vertical-align: top;
 }
@@ -378,32 +327,27 @@
   width: 39%;
 }
 
-/* Night, like the end of the map's day: this is for the walk home. */
 .tie {
   display: grid;
   gap: 3rem;
-  background: var(--color-abyss);
-  color: #fff;
+  border-top: 1px solid var(--color-line);
 }
 .tie > div > p {
   margin-top: 1rem;
-  color: #c3d0db;
+  color: var(--quiet);
 }
 .tie-ends {
   display: grid;
   gap: 2.5rem;
 }
-.tie svg {
-  --color-thread: #e8283f;
-}
 .tie figcaption {
   max-width: 30rem;
   margin-top: 1rem;
-  color: #c3d0db;
+  color: var(--quiet);
 }
 .tie figcaption strong {
   display: block;
-  color: #fff;
+  color: var(--color-white);
   font-size: 1.125rem;
   font-weight: 600;
 }
@@ -411,13 +355,19 @@
 .sos {
   display: grid;
   gap: 1.5rem;
-  background: var(--red);
-  color: #fff;
+  border-block: 1px solid var(--color-line);
+  background: var(--color-deep);
 }
+/* As on the SOS page in the app. */
 .sos h2 {
+  padding-left: 1.25rem;
+  border-left: 4px solid var(--color-alert);
   max-width: 13ch;
   font-size: clamp(2.25rem, 4.6vw, 4.25rem);
   line-height: 1.02;
+}
+.sos p {
+  color: var(--quiet);
 }
 .sos p + p {
   margin-top: 1rem;
@@ -445,8 +395,8 @@
   width: 2rem;
   height: 2rem;
   border-radius: 9999px;
-  background: var(--ink);
-  color: #fff;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-panel);
   font-size: 1rem;
   font-weight: 600;
 }
@@ -458,26 +408,16 @@
   bottom: 0.1rem;
   left: calc(1rem - 1px);
   width: 2px;
-  background: #c4172c;
+  background: var(--color-thread);
 }
 .start li p {
   margin-top: 0.25rem;
   color: var(--quiet);
 }
 
-.pins {
-  display: grid;
-  gap: 2rem;
-  align-items: center;
-  background: var(--color-abyss);
-  color: #fff;
-  color-scheme: dark;
+.law {
+  border-top: 1px solid var(--color-line);
 }
-.pins > div p {
-  margin-top: 1rem;
-  color: #c3d0db;
-}
-
 .law dl {
   margin-top: 2.5rem;
 }
@@ -485,7 +425,7 @@
   display: grid;
   gap: 0.375rem 2.5rem;
   padding: 1.25rem 0;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--color-line);
 }
 .law dt {
   font-weight: 600;
@@ -527,11 +467,6 @@
     gap: 4rem;
     align-items: end;
   }
-  .pins {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    gap: clamp(3rem, 7vw, 7rem);
-    padding-block: 4.5rem;
-  }
   .law dl > div {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -544,12 +479,12 @@
   justify-content: space-between;
   gap: 2rem 4rem;
   padding: 3rem var(--gutter) calc(env(safe-area-inset-bottom) + 2.5rem);
-  background: var(--ink);
-  color: #fff;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-deep);
 }
 .site-footer p {
   margin-top: 0.625rem;
-  color: #c3d0db;
+  color: var(--quiet);
 }
 .site-footer nav {
   display: flex;
@@ -588,7 +523,7 @@
   font-size: 1rem;
 }
 .legal-contents a {
-  display: inline-block;
+  display: block;
   padding: 0.3rem 0;
 }
 .legal-contents a:hover {
@@ -636,7 +571,7 @@
 .legal th,
 .legal td {
   padding: 0.75rem 1rem 0.75rem 0;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--color-line);
   text-align: left;
   vertical-align: top;
 }
@@ -657,7 +592,7 @@
   .legal tr {
     display: block;
     padding: 0.875rem 0;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--color-line);
   }
   .legal tbody th,
   .legal td {
@@ -691,6 +626,12 @@
   }
 }
 @media print {
+  .site {
+    --quiet: #444;
+    --color-line: #ccc;
+    background: none;
+    color: #000;
+  }
   .site-header,
   .site-footer,
   .legal-contents {
