@@ -145,7 +145,7 @@ function TieForm({ circleId, circleName, now }: { circleId: string; circleName: 
         </p>
       </div>
       <p className="mt-4 text-xs text-silver">
-        They see it when they have ARACHNEX open. It doesn’t send your location or call for help. In danger, call 911.
+        They see it when they have ARACHNEX open, or as a notification if they turned those on. It doesn’t send your location or call for help. In danger, call 911.
       </p>
       {tie.isError && (
         <div className="mt-3">

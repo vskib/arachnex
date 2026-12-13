@@ -147,7 +147,7 @@ export default function Landing() {
               <ThreadLine progress={1} snapped />
               <figcaption>
                 <strong>It’s 9:30 and you haven’t.</strong> The thread snaps, and their apps tell them to check on you, even
-                if your phone has died. They need ARACHNEX open to see it.
+                if your phone has died. They see it in ARACHNEX, or as a notification if they turned those on.
               </figcaption>
             </figure>
           </div>
