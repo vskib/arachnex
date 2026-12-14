@@ -5,12 +5,13 @@
 // (PUSH_SECRET), not with a user's token. The call itself says nothing; what
 // to send, and to whom, is read from the database.
 import webpush from 'npm:web-push@3.6.7'
+import { sendFcm, type Outcome, type ServiceAccount } from './fcm.ts'
 
 interface Device {
   id: string
   endpoint: string
-  p256dh: string
-  auth: string
+  p256dh: string | null // null for the Android app
+  auth: string | null
 }
 interface Job {
   id: string
@@ -18,7 +19,6 @@ interface Job {
   message: Record<string, string>
   to: Device[]
 }
-type Outcome = 'sent' | 'retry' | 'gone' | 'refused'
 
 const env = (name: string): string => {
   const value = Deno.env.get(name)
@@ -33,6 +33,14 @@ const vapidDetails = {
   subject: env('VAPID_SUBJECT'), // mailto: address the push services can write to
   publicKey: env('VAPID_PUBLIC_KEY'),
   privateKey: env('VAPID_PRIVATE_KEY'),
+}
+
+// Only needed for the Android app. A bad value must not stop the browsers' alerts.
+let firebase: ServiceAccount | null = null
+try {
+  firebase = JSON.parse(Deno.env.get('FIREBASE_SERVICE_ACCOUNT') ?? 'null') as ServiceAccount | null
+} catch {
+  console.error('FIREBASE_SERVICE_ACCOUNT is not valid JSON: paste the whole key file')
 }
 
 async function rpc(name: string, args: object): Promise<unknown> {
@@ -54,10 +62,15 @@ async function isFromDatabase(given: string | null): Promise<boolean> {
 }
 
 async function send(job: Job, device: Device): Promise<Outcome> {
+  if (device.endpoint.startsWith('fcm:')) {
+    if (firebase) return sendFcm(firebase, device.endpoint.slice(4), job.message, job.urgent)
+    console.error('FIREBASE_SERVICE_ACCOUNT is not set up: the Android app gets no alerts')
+    return 'refused'
+  }
   let request
   try {
     request = webpush.generateRequestDetails(
-      { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
+      { endpoint: device.endpoint, keys: { p256dh: device.p256dh ?? '', auth: device.auth ?? '' } },
       JSON.stringify(job.message),
       // Old news helps nobody: give up on a phone that stays off for an hour.
       { vapidDetails, TTL: 3600, urgency: job.urgent ? 'high' : 'normal' },

@@ -189,5 +189,29 @@ select public.remove_member(:'circle', :quin);
 reset role;
 select is(tests.claim(), '{}', 'someone removed before it is sent no longer gets it');
 
+-- ===========================================================================
+-- the Android app
+-- ===========================================================================
+select tests.as_user(:rosa);
+select lives_ok($$ select public.save_native_push(repeat('r', 140)) $$, 'an Android phone can be registered');
+select throws_ok($$ select public.save_native_push('short') $$, 'AX422', null, 'a malformed token is refused');
+select throws_ok($$ select public.save_native_push(repeat('r', 140) || '/../x') $$, 'AX422', null, 'and so is one that is more than a token');
+select throws_ok($$ select public.save_native_push(null) $$, 'AX422', null, 'or none at all');
+select throws_ok($$ select public.save_push_subscription(tests.ep('nokeys'), null, null) $$, 'AX422', null, 'a browser still needs its keys');
+reset role;
+-- Pia's SOS from above is still open
+select private.queue_push('sos', circle_id, created_by, id) from public.sos_alerts where created_by = :pia and status = 'active';
+select is(
+  (select count(*)::int from jsonb_array_elements(public.claim_push()) j, jsonb_array_elements(j -> 'to') d
+    where d ->> 'endpoint' = 'fcm:' || repeat('r', 140) and (j ->> 'urgent')::boolean),
+  1, 'it gets an SOS');
+select tests.as_user(:rosa);
+select public.delete_push_subscription('fcm:' || repeat('r', 140));
+reset role;
+select is((select count(*)::int from public.push_subscriptions where endpoint like 'fcm:%'), 0, 'and can be removed');
+set local role anon;
+select throws_ok($$ select public.save_native_push(repeat('r', 140)) $$, '42501', null, 'signed-out people cannot register one');
+reset role;
+
 select * from finish();
 rollback;

@@ -248,6 +248,7 @@ export interface Database {
       remove_place: { Args: { p_place: string }; Returns: undefined }
       set_place_alerts: { Args: { p_circle: string; p_on: boolean }; Returns: undefined }
       save_push_subscription: { Args: { p_endpoint: string; p_p256dh: string; p_auth: string }; Returns: undefined }
+      save_native_push: { Args: { p_token: string }; Returns: undefined }
       delete_push_subscription: { Args: { p_endpoint: string }; Returns: undefined }
       delete_account: { Args: { p_confirm_username: string }; Returns: undefined }
     }

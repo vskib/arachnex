@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { existsSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -23,7 +24,12 @@ const refuseSecrets: Plugin = {
   },
 }
 
+// Asking for push without Firebase's settings crashes the Android app, so a
+// build without them leaves it off.
+const androidPush = existsSync(new URL('./android/app/google-services.json', import.meta.url))
+
 export default defineConfig({
+  define: process.env.VITEST ? {} : { 'import.meta.env.VITE_ANDROID_PUSH': JSON.stringify(androidPush ? 'on' : 'off') },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Notice } from '@/components/ui/Notice'
 import { Toggle } from '@/components/ui/Toggle'
 import { useNotificationSettings, useSaveNotificationSettings } from '@/hooks/useActivity'
 import { describeError } from '@/services/errors'
-import { deviceNotificationState, setDeviceNotifications } from '@/services/notification'
+import { deviceNotificationState, readDeviceNotificationState, setDeviceNotifications } from '@/services/notification'
+import { isNative } from '@/services/nativePush'
 import { pushAvailable } from '@/services/push'
 
 const WORKS = pushAvailable()
@@ -13,8 +14,12 @@ const WORKS = pushAvailable()
 const DEVICE_HINT = {
   on: WORKS,
   off: WORKS,
-  blocked: 'Notifications are blocked for this site. Allow them in your browser’s site settings first.',
-  unsupported: 'This browser doesn’t support notifications. On iPhone, add ARACHNEX to your Home Screen first.',
+  blocked: isNative()
+    ? 'Notifications are blocked. Allow them for ARACHNEX in your phone’s settings first.'
+    : 'Notifications are blocked for this site. Allow them in your browser’s site settings first.',
+  unsupported: isNative()
+    ? 'This version of the app can’t show notifications. SOS alerts only appear while ARACHNEX is open.'
+    : 'This browser doesn’t support notifications. On iPhone, add ARACHNEX to your Home Screen first.',
 } as const
 
 export function NotificationPreferences() {
@@ -23,6 +28,17 @@ export function NotificationPreferences() {
   const [device, setDevice] = useState(deviceNotificationState)
   const [deviceError, setDeviceError] = useState<string | null>(null)
   const s = settings.data
+
+  // Again on return, since the answer may have changed in the phone's settings.
+  useEffect(() => {
+    const read = () => {
+      readDeviceNotificationState().then(setDevice, (err: unknown) => console.error('[push] no permission state', err))
+    }
+    read()
+    document.addEventListener('visibilitychange', read)
+    return () => document.removeEventListener('visibilitychange', read)
+  }, [])
+
   const busy = save.isPending
 
   return (
