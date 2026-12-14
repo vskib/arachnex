@@ -21,12 +21,11 @@ export async function fetchOwnAppRating(userId: string): Promise<AppRatingRow | 
   return data
 }
 
-export async function saveOwnAppRating(userId: string, rating: number): Promise<void> {
+export async function saveOwnAppRating(_userId: string, rating: number): Promise<void> {
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     throw new Error('Choose a rating from 1 to 5')
   }
   const { error } = await getSupabase()
-    .from('app_ratings')
-    .upsert({ user_id: userId, rating }, { onConflict: 'user_id' })
+    .rpc('save_app_rating', { p_rating: rating })
   if (error) throw error
 }
