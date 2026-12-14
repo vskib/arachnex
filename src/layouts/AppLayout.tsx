@@ -15,6 +15,7 @@ import { useLocationRuntime } from '@/hooks/useLocation'
 import { usePushRuntime } from '@/hooks/usePush'
 import { useFeedRealtime } from '@/hooks/useRealtime'
 import { useThreadRuntime } from '@/hooks/useThreads'
+import { FirstTimeTutorial } from '@/components/layout/FirstTimeTutorial'
 
 /**
  * Desktop: sidebar | top bar + content (the Tracker adds its own right panel).
@@ -32,6 +33,7 @@ export function AppLayout() {
 
   return (
     <div className="app-shell flex">
+      <FirstTimeTutorial />
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         {desktop ? <TopBar /> : <MobileHeader />}
