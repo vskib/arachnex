@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ARACHNEX</string>
+    <string name="title_activity_main">ARACHNEX</string>
+    <string name="package_name">com.arachnex.app</string>
+    <string name="custom_url_scheme">com.arachnex.app</string>
+</resources>

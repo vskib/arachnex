@@ -10,6 +10,7 @@ import {
   Radio,
   ShieldAlert,
 } from 'lucide-react'
+import { Capacitor } from '@capacitor/core'
 import type { SharingMode } from '@/types/database'
 import type { TrackingStatus as Status } from '@/types/location'
 import { formatRelativeTime } from '@/utils/formatting'
@@ -60,7 +61,9 @@ export function describeTracking(
         icon: MapPinOff,
         label: 'Location blocked',
         tone: 'alert',
-        detail: 'Allow location for this site in your browser settings, then try again.',
+        detail: Capacitor.isNativePlatform()
+          ? 'Allow location for ARACHNEX in your phone’s app settings, then try again.'
+          : 'Allow location for this site in your browser settings, then try again.',
       }
     case 'unsupported':
       return { icon: MapPinOff, label: 'Not supported', tone: 'alert', detail: 'This browser can’t share location.' }

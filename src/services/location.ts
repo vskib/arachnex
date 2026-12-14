@@ -216,9 +216,9 @@ export class LocationTracker {
   private readonly onError = (err: GeolocationPositionError) => {
     if (!this.running) return
     if (err.code === 1) {
-      // PERMISSION_DENIED: nothing more will arrive; stop watching.
-      if (this.watchId !== null) this.deps.geolocation?.clearWatch(this.watchId)
-      this.watchId = null
+      // PERMISSION_DENIED: nothing more will arrive. Stop fully, so that
+      // "Try again" can start over.
+      this.stop()
       this.set({ status: 'denied', message: 'Location access is blocked for this site.' })
       return
     }

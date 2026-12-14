@@ -211,6 +211,16 @@ describe('LocationTracker', () => {
     expect(geo.cleared).toBe(true)
   })
 
+  it('can be started again after a refusal', () => {
+    const { tracker, geo, last } = setup()
+    tracker.start()
+    geo.error!({ code: 1, message: 'denied' } as GeolocationPositionError)
+    geo.success = null
+    tracker.start()
+    expect(last().status).toBe('acquiring')
+    expect(geo.success).not.toBeNull()
+  })
+
   it('reports an unavailable location but keeps watching', () => {
     const { tracker, geo, last } = setup()
     tracker.start()
