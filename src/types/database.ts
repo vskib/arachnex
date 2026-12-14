@@ -179,6 +179,19 @@ export type PlaceAlertRow = {
   at: string
 }
 
+export type AppRatingRow = {
+  user_id: string
+  rating: number
+  created_at: string
+  updated_at: string
+}
+
+export type AppRatingPublicRow = {
+  masked_username: string
+  rating: number
+  updated_at: string
+}
+
 export type UserSettingsRow = {
   user_id: string
   notify_members: boolean
@@ -205,8 +218,15 @@ export interface Database {
       places: Table<PlaceRow, never, never>
       place_alerts: Table<PlaceAlertRow, never, never>
       user_settings: Table<UserSettingsRow, Pick<UserSettingsRow, 'user_id'> & Partial<Omit<UserSettingsRow, 'updated_at'>>>
+      app_ratings: Table<
+        AppRatingRow,
+        Pick<AppRatingRow, 'user_id' | 'rating'>,
+        Partial<Pick<AppRatingRow, 'rating'>>
+      >
     }
-    Views: Record<string, never>
+    Views: {
+      app_ratings_public: Table<AppRatingPublicRow, never, never>
+    }
     Functions: {
       create_circle: { Args: { p_name: string; p_description?: string | null }; Returns: string }
       create_invitation: {

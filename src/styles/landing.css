@@ -288,7 +288,8 @@
 .tie,
 .sos,
 .start,
-.law {
+.law,
+.ratings {
   padding: clamp(3.5rem, 8vw, 7rem) var(--gutter);
 }
 .switch > div p,
@@ -413,6 +414,78 @@
 .start li p {
   margin-top: 0.25rem;
   color: var(--quiet);
+}
+
+.ratings {
+  display: grid;
+  gap: 2.5rem;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-deep);
+}
+.ratings-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  color: var(--quiet);
+}
+.ratings-summary strong {
+  color: var(--color-white);
+  font-size: 2.25rem;
+  line-height: 1;
+}
+.ratings-summary span,
+.rating-stars {
+  display: flex;
+  gap: 0.2rem;
+  color: var(--color-cyan);
+}
+.ratings-summary span svg,
+.rating-stars svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.ratings-summary small {
+  width: 100%;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+.rating-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-line);
+}
+.rating-list article {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 1.25rem;
+  background: var(--color-panel);
+}
+.rating-list article strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.9375rem;
+}
+.rating-list time {
+  color: var(--quiet);
+  font-size: 0.8125rem;
+}
+@media (max-width: 639px) {
+  .rating-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 960px) {
+  .ratings {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(3rem, 7vw, 7rem);
+  }
 }
 
 .law {

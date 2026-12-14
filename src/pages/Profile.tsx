@@ -15,6 +15,7 @@ import { SharingControls } from '@/components/circle/SharingControls'
 import type { RedirectState } from '@/routes/ProtectedRoute'
 import { describeError } from '@/services/errors'
 import { describeAuthError, signOut } from '@/services/auth'
+import { AppRatingEditor } from '@/components/profile/AppRatingEditor'
 
 export default function Profile() {
   const { user } = useAuth()
@@ -58,6 +59,7 @@ export default function Profile() {
         <div>
           {isLoading && <p className="text-silver">Loading…</p>}
           {profile && <ProfileEditor key={profile.id} profile={profile} />}
+          {user && <AppRatingEditor userId={user.id} />}
           {profile && (
             <div className="border-b border-line py-8">
               <BorderSection profile={profile} />

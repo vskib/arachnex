@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { Star } from 'lucide-react'
 import { SiteFooter, SiteHeader } from '@/components/landing/SiteChrome'
 import { TownMap, type Time } from '@/components/landing/TownMap'
 import { ThreadLine } from '@/components/thread/ThreadLine'
 import { LAWS, type LawId } from '@/legal/laws'
 import '@/styles/landing.css'
+import { fetchPublicAppRatings } from '@/services/appRating'
+import type { AppRatingPublicRow } from '@/types/database'
 
 const DAY: Array<{ time: Time; clock: string; title: string; body: string }> = [
   {
@@ -49,7 +52,28 @@ const LAW_NOTES: Array<{ id: LawId; text: string }> = [
 /** What signed-out visitors see at "/". */
 export default function Landing() {
   const [time, setTime] = useState<Time>('morning')
+  const [ratings, setRatings] = useState<AppRatingPublicRow[]>([])
+  const [ratingsLoading, setRatingsLoading] = useState(true)
   const moment = DAY.find((d) => d.time === time)!
+  useEffect(() => {
+    let active = true
+    fetchPublicAppRatings()
+      .then((rows) => {
+        if (active) setRatings(rows)
+      })
+      .catch(() => {
+        if (active) setRatings([])
+      })
+      .finally(() => {
+        if (active) setRatingsLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const ratingCount = ratings.length
+  const average = ratingCount ? ratings.reduce((sum, row) => sum + row.rating, 0) / ratingCount : 0
 
   return (
     <div className="site">
@@ -163,6 +187,43 @@ export default function Landing() {
             <p>
               It doesn’t reach the police or an ambulance, and someone whose app is closed won’t see it until they open it.
             </p>
+          </div>
+        </section>
+
+        <section className="ratings" aria-labelledby="app-ratings-title">
+          <div>
+            <h2 id="app-ratings-title">Rated by the people using ARACHNEX</h2>
+            {ratingsLoading ? (
+              <p className="ratings-summary">Loading ratings…</p>
+            ) : ratingCount > 0 ? (
+              <p className="ratings-summary">
+                <strong>{average.toFixed(1)}</strong>
+                <span aria-label={`${average.toFixed(1)} out of 5 stars`}>
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <Star key={value} fill={value <= Math.round(average) ? 'currentColor' : 'none'} aria-hidden="true" />
+                  ))}
+                </span>
+                <small>Latest {ratingCount} ratings</small>
+              </p>
+            ) : (
+              <p className="ratings-summary">Be the first to leave a rating.</p>
+            )}
+            <Link to="/login" className="site-btn">Sign in to rate</Link>
+          </div>
+          <div className="rating-list" aria-live="polite">
+            {ratings.map((row) => (
+              <article key={`${row.masked_username}-${row.updated_at}`}>
+                <div className="rating-stars" aria-label={`${row.rating} out of 5 stars`}>
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <Star key={value} fill={value <= row.rating ? 'currentColor' : 'none'} aria-hidden="true" />
+                  ))}
+                </div>
+                <strong>{row.masked_username}</strong>
+                <time dateTime={row.updated_at}>
+                  {new Date(row.updated_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                </time>
+              </article>
+            ))}
           </div>
         </section>
 
