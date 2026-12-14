@@ -47,13 +47,27 @@ jobs:
 
       - name: Build APK
         working-directory: android
+        env:
+          ANDROID_RELEASE_STORE_FILE: ${{ secrets.ANDROID_RELEASE_STORE_FILE }}
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          test -n "$ANDROID_RELEASE_STORE_FILE"
+          test -n "$ANDROID_RELEASE_STORE_PASSWORD"
+          test -n "$ANDROID_RELEASE_KEY_ALIAS"
+          test -n "$ANDROID_RELEASE_KEY_PASSWORD"
+          printf '%s' "$ANDROID_RELEASE_STORE_FILE" | base64 --decode > release.keystore
+          ./gradlew assembleRelease \
+            -PreleaseStoreFile="$PWD/release.keystore" \
+            -PreleaseStorePassword="$ANDROID_RELEASE_STORE_PASSWORD" \
+            -PreleaseKeyAlias="$ANDROID_RELEASE_KEY_ALIAS" \
+            -PreleaseKeyPassword="$ANDROID_RELEASE_KEY_PASSWORD"
 
       - name: Prepare release asset
         run: |
-          cp android/app/build/outputs/apk/debug/ARACHNEX.apk ARACHNEX.apk
+          cp android/app/build/outputs/apk/release/ARACHNEX-release.apk ARACHNEX.apk
 
       - name: Create or update GitHub release
         env:

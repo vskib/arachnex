@@ -10,6 +10,20 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 android {
     namespace = "com.arachnex.app"
     compileSdk = rootProject.ext.compileSdkVersion
+    def releaseStoreFile = findProperty('releaseStoreFile')
+    def releaseStorePassword = findProperty('releaseStorePassword')
+    def releaseKeyAlias = findProperty('releaseKeyAlias')
+    def releaseKeyPassword = findProperty('releaseKeyPassword')
+    if (releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword) {
+        signingConfigs {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
     defaultConfig {
         applicationId "com.arachnex.app"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -26,6 +40,9 @@ android {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

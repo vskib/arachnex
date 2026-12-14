@@ -143,6 +143,17 @@ The Android app checks the manifest on startup and offers a download. Dismissing
 
 APK files are release assets and are not stored or committed in the repository.
 
+### Android release signing
+
+The release workflow requires these GitHub Actions secrets so every APK uses the same signing certificate:
+
+- `ANDROID_RELEASE_STORE_FILE`: Base64-encoded `.jks` or `.keystore` file.
+- `ANDROID_RELEASE_STORE_PASSWORD`: Keystore password.
+- `ANDROID_RELEASE_KEY_ALIAS`: Signing key alias.
+- `ANDROID_RELEASE_KEY_PASSWORD`: Signing key password.
+
+The keystore must be the certificate used to sign the installed 1.x app. A new certificate cannot update an app signed with the previous certificate.
+
 ## Deployment
 
 1. Connect Supabase as above, using your real project.
