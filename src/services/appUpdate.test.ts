@@ -1,6 +1,10 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 
 const getInfo = vi.fn()
+const checkNotificationPermissions = vi.fn()
+const requestNotificationPermissions = vi.fn()
+const createNotificationChannel = vi.fn()
+const scheduleNotification = vi.fn()
 
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isNativePlatform: () => true },
@@ -10,10 +14,24 @@ vi.mock('@capacitor/app', () => ({
   App: { getInfo },
 }))
 
+vi.mock('@capacitor/local-notifications', () => ({
+  LocalNotifications: {
+    checkPermissions: checkNotificationPermissions,
+    requestPermissions: requestNotificationPermissions,
+    createChannel: createNotificationChannel,
+    schedule: scheduleNotification,
+    addListener: vi.fn(),
+  },
+}))
+
 describe('Android app updates', () => {
   beforeEach(() => {
     localStorage.clear()
     getInfo.mockResolvedValue({ build: '1', version: '1.0', id: 'com.arachnex.app', name: 'ARACHNEX' })
+    checkNotificationPermissions.mockResolvedValue({ display: 'granted' })
+    requestNotificationPermissions.mockResolvedValue({ display: 'granted' })
+    createNotificationChannel.mockResolvedValue(undefined)
+    scheduleNotification.mockResolvedValue(undefined)
   })
 
   afterEach(() => {
@@ -42,5 +60,24 @@ describe('Android app updates', () => {
 
     dismissAppUpdate('1.1')
     expect(await checkNativeAppUpdate()).toBeNull()
+  })
+
+  it('schedules one Android update notification per version', async () => {
+    const update = {
+      version: '1.1',
+      downloadUrl: 'https://github.com/vskib/arachnex/releases/latest/download/ARACHNEX.apk',
+    }
+    const { notifyNativeAppUpdate } = await import('./appUpdate')
+
+    expect(await notifyNativeAppUpdate(update)).toBe(true)
+    expect(scheduleNotification).toHaveBeenCalledWith({
+      notifications: [expect.objectContaining({
+        title: 'ARACHNEX update available',
+        body: 'Version 1.1 is ready to download.',
+        channelId: 'app-updates',
+      })],
+    })
+
+    expect(await notifyNativeAppUpdate(update)).toBe(false)
   })
 })

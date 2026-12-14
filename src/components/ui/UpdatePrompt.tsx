@@ -1,7 +1,13 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { RefreshCw, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { checkNativeAppUpdate, dismissAppUpdate, type AppUpdate } from '@/services/appUpdate'
+import {
+  checkNativeAppUpdate,
+  dismissAppUpdate,
+  notifyNativeAppUpdate,
+  onNativeAppUpdateTap,
+  type AppUpdate,
+} from '@/services/appUpdate'
 
 /**
  * Shown when a new version of the app has been downloaded by the service
@@ -23,7 +29,16 @@ export function UpdatePrompt() {
   const [nativeUpdate, setNativeUpdate] = useState<AppUpdate | null>(null)
 
   useEffect(() => {
-    void checkNativeAppUpdate().then(setNativeUpdate)
+    const stopUpdateTap = onNativeAppUpdateTap()
+    void checkNativeAppUpdate().then((update) => {
+      setNativeUpdate(update)
+      if (update) {
+        void notifyNativeAppUpdate(update).catch((error: unknown) =>
+          console.error('[app-update] notification failed', error),
+        )
+      }
+    })
+    return stopUpdateTap
   }, [])
 
   if (!needRefresh && !nativeUpdate) return null
