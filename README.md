@@ -154,6 +154,14 @@ The release workflow requires these GitHub Actions secrets so every APK uses the
 
 The keystore must be the certificate used to sign the installed 1.x app. A new certificate cannot update an app signed with the previous certificate.
 
+To configure signing for a repository release:
+
+1. Open **GitHub repository > Settings > Secrets and variables > Actions**.
+2. Add each of the four secrets above.
+3. Encode the existing keystore with `base64 -w0 release.keystore`, then paste the complete Base64 text into `ANDROID_RELEASE_STORE_FILE`.
+4. Re-run the failed `v1.3` run from **Actions > Build and publish Android APK**, or run `git push origin v1.3 --force` only after confirming the tag points to the intended commit.
+5. Verify the release at `https://github.com/vskib/arachnex/releases/tag/v1.3` and confirm that it contains `ARACHNEX.apk`.
+
 ## Deployment
 
 1. Connect Supabase as above, using your real project.
