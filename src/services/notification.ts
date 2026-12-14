@@ -1,3 +1,4 @@
+import { isNative, nativePermission, nativePushAvailable } from './nativePush'
 import { connectPush, disconnectPush } from './push'
 import { getSupabase } from './supabase'
 import type { NotificationSettings } from '@/types/activity'
@@ -44,14 +45,29 @@ const DEVICE_KEY = 'arx-device-notifications'
 
 export type DeviceNotificationState = 'on' | 'off' | 'blocked' | 'unsupported'
 
+// Android only tells the app when asked, so the last answer is kept.
+let androidPermission: NotificationPermission = 'default'
+
 export function deviceNotificationState(): DeviceNotificationState {
+  if (isNative()) {
+    if (!nativePushAvailable()) return 'unsupported'
+    if (androidPermission === 'denied') return 'blocked'
+    return androidPermission === 'granted' && localStorage.getItem(DEVICE_KEY) === 'on' ? 'on' : 'off'
+  }
   if (!('Notification' in window)) return 'unsupported'
   if (Notification.permission === 'denied') return 'blocked'
   return Notification.permission === 'granted' && localStorage.getItem(DEVICE_KEY) === 'on' ? 'on' : 'off'
 }
 
+/** The same, after asking Android for the current permission. */
+export async function readDeviceNotificationState(): Promise<DeviceNotificationState> {
+  if (nativePushAvailable()) androidPermission = await nativePermission()
+  return deviceNotificationState()
+}
+
 export async function setDeviceNotifications(on: boolean): Promise<DeviceNotificationState> {
-  if (on && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission()
+  if (nativePushAvailable()) androidPermission = await nativePermission(on)
+  else if (on && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission()
   if (on) localStorage.setItem(DEVICE_KEY, 'on')
   else localStorage.removeItem(DEVICE_KEY)
   const state = deviceNotificationState()
@@ -72,7 +88,8 @@ export interface DeviceNotification {
 }
 
 export async function showDeviceNotification({ title, body, tag, key, url }: DeviceNotification): Promise<void> {
-  if (deviceNotificationState() !== 'on') return
+  // In the Android app push does this, and its web view can't.
+  if (isNative() || deviceNotificationState() !== 'on') return
   const options = { body, tag, icon: '/icons/icon-192.png', requireInteraction: true, data: { key, url } }
   // Android only allows notifications through the service worker.
   const registration = await navigator.serviceWorker?.getRegistration()

@@ -10,7 +10,7 @@ export function MobileHeader() {
   const { data: sharing } = useMySharing()
   const now = useNow(30_000)
   return (
-    <header className="z-30 shrink-0 border-b border-line bg-abyss pt-[env(safe-area-inset-top)]">
+    <header className="z-30 shrink-0 border-b border-line bg-abyss pt-[max(env(safe-area-inset-top),var(--native-safe-top,0px))]">
       <div className="flex h-13 items-center justify-between gap-3 px-4">
         <span className="flex items-center gap-2.5">
           <Logo size={22} />

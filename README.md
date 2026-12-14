@@ -113,9 +113,32 @@ Optional. Without it everything works, but alerts only show while ARACHNEX is op
 6. Set `VITE_VAPID_PUBLIC_KEY` in Vercel (and `.env.local`) and deploy again.
 7. Everyone turns on notifications under *Profile*. Devices that already had them on connect by themselves the next time the app opens.
 
+### In the Android app
+
+Browser push doesn't work inside the app, so it uses Firebase. Do the steps above first, except that the app doesn't need the VAPID keys itself.
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project and add an Android app with the package name `com.arachnex.app`. Put the `google-services.json` it gives you in `android/app/`. Git ignores it. A build without this file works, but has no notifications.
+2. *Project settings → Service accounts → Generate new private key*. **This file is a secret:** keep it out of this folder. In Supabase, under *Edge Functions → Secrets*, add its whole content as `FIREBASE_SERVICE_ACCOUNT`.
+3. Deploy the `push` function again (step 3 above), and only then apply migration `20261214000016_android_push.sql`.
+4. `npm run build`, `npx cap sync android`, and build the app again.
+5. Everyone turns on notifications under *Profile* in the app. Some phones (Vivo, Oppo, Xiaomi) also need *Autostart* allowed for ARACHNEX.
+
 **To test:** close the app on one phone and send an SOS from another person's. If nothing arrives, look at *Edge Functions → push → Logs*, and at what the function answered: `select status_code, error_msg, created from net._http_response order by id desc limit 5;` (401 means the two secrets differ).
 
 **To stop it:** `delete from private.push_config;`
+
+### Android and PWA app updates
+
+PWA updates are detected automatically by the service worker and show a reload notice.
+
+For Android APK releases:
+
+1. Increase `versionCode` and `versionName` in `android/app/build.gradle` for every release.
+2. Build and publish `app-debug.apk` or a signed release APK to a GitHub release as `ARACHNEX.apk`.
+3. Update `public/app-version.json` with the matching `versionName` and the release download URL.
+4. Deploy the web app so both PWA users and native Android users receive the latest version information.
+
+The Android app checks the manifest on startup and offers a download. Dismissing the notice for a version keeps it hidden until a newer version is published.
 
 ## Deployment
 

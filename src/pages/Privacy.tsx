@@ -174,6 +174,10 @@ const SECTIONS: LegalSection[] = [
             your device. They’re encrypted: that company can tell that a message came from ARACHNEX and when, but can’t read
             it.
           </li>
+          <li>
+            In the Android app, Google delivers notifications through Firebase. Google can read these: they name the person,
+            the circle and, for arrivals, the place, but never contain a map location.
+          </li>
         </ul>
         <p>
           They may store information outside the Philippines. Under section 21 of the <Law id="privacy" short />, we stay

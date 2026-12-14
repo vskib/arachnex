@@ -1,3 +1,4 @@
+import { connectNativePush, disconnectNativePush, isNative, nativePushAvailable } from './nativePush'
 import { getSupabase } from './supabase'
 
 /**
@@ -11,7 +12,8 @@ import { getSupabase } from './supabase'
 const PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined
 
 /** False if push isn't set up, or this browser doesn't have it. */
-export const pushAvailable = () => Boolean(PUBLIC_KEY) && 'serviceWorker' in navigator && 'PushManager' in window
+export const pushAvailable = () =>
+  isNative() ? nativePushAvailable() : Boolean(PUBLIC_KEY) && 'serviceWorker' in navigator && 'PushManager' in window
 
 const within = <T>(ms: number, work: PromiseLike<T>): Promise<T> =>
   Promise.race([work, new Promise<never>((_, fail) => setTimeout(() => fail(new Error('Timed out')), ms))])
@@ -32,6 +34,7 @@ function isCurrent(subscription: PushSubscription, key: Uint8Array): boolean {
 /** Gets this device's address and saves it for the signed-in person. Needs notification permission. */
 export async function connectPush(): Promise<void> {
   if (!pushAvailable()) return
+  if (isNative()) return connectNativePush()
   const key = decode(PUBLIC_KEY!)
   let subscription: PushSubscription | null
   try {
@@ -61,6 +64,7 @@ export async function connectPush(): Promise<void> {
  */
 export async function disconnectPush(): Promise<void> {
   try {
+    if (isNative()) return await disconnectNativePush()
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return
     const registration = await navigator.serviceWorker.getRegistration()
     const subscription = await registration?.pushManager.getSubscription()

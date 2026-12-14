@@ -1,0 +1,8 @@
+<!-- Status bar icon: Android uses only its shape. A small web. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:pathData="M12,2 L12,22 M3.3,7 L20.7,17 M3.3,17 L20.7,7 M12,4 L18.9,8 L18.9,16 L12,20 L5.1,16 L5.1,8 Z M12,8 L15.5,10 L15.5,14 L12,16 L8.5,14 L8.5,10 Z"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.5" />
+</vector>

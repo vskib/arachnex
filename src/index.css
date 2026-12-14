@@ -93,7 +93,9 @@
    * shell's height) is room enough.
    */
   .tab-bar {
-    padding-bottom: max(0px, env(safe-area-inset-bottom) * 0.45 - (100vh - 100cqh));
+    padding-right: max(env(safe-area-inset-right), var(--native-safe-right, 0px));
+    padding-bottom: max(env(safe-area-inset-bottom), var(--native-safe-bottom, 0px));
+    padding-left: max(env(safe-area-inset-left), var(--native-safe-left, 0px));
   }
 
   .code-field input {
@@ -108,7 +110,7 @@
 
   /* Adds the notch inset on top of whatever padding the element has. */
   .safe-top {
-    margin-top: env(safe-area-inset-top);
+    margin-top: max(env(safe-area-inset-top), var(--native-safe-top, 0px));
   }
 }
 

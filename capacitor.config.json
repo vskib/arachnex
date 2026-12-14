@@ -1,0 +1,10 @@
+{
+  "appId": "com.arachnex.app",
+  "appName": "ARACHNEX",
+  "webDir": "dist",
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": []
+    }
+  }
+}

@@ -21,8 +21,14 @@ export function Dialog({ open, onClose, title, children, tone = 'default' }: Dia
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (open && !el.open) el.showModal?.()
-    if (!open && el.open) el.close?.()
+    if (open && !el.open) {
+      if (typeof el.showModal === 'function') el.showModal()
+      else el.setAttribute('open', '')
+    }
+    if (!open && el.open) {
+      if (typeof el.close === 'function') el.close()
+      else el.removeAttribute('open')
+    }
   }, [open])
 
   return (

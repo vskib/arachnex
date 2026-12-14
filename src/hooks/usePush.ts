@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
+import { useNavigate } from 'react-router'
 import { useAuth } from './useAuth'
-import { deviceNotificationState } from '@/services/notification'
+import { readDeviceNotificationState } from '@/services/notification'
+import { onNativePushTap } from '@/services/nativePush'
 import { connectPush } from '@/services/push'
 
 /**
@@ -10,12 +12,17 @@ import { connectPush } from '@/services/push'
  */
 export function usePushRuntime() {
   const userId = useAuth().user?.id
+  const navigate = useNavigate()
+
+  useEffect(() => onNativePushTap((path) => void navigate(path)), [navigate])
 
   useEffect(() => {
     if (!userId) return
     const connect = () => {
-      if (deviceNotificationState() !== 'on' || !navigator.onLine) return
-      connectPush().catch((err: unknown) => console.error('[push] not connected', err))
+      if (!navigator.onLine) return
+      readDeviceNotificationState()
+        .then((state) => (state === 'on' ? connectPush() : undefined))
+        .catch((err: unknown) => console.error('[push] not connected', err))
     }
     connect()
     window.addEventListener('online', connect)
