@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.0",
     "@capacitor/core": "^9.2.0",
     "@capacitor/push-notifications": "^9.0.2",
     "@fontsource-variable/saira": "^5.3.1",

@@ -57,7 +57,7 @@ export function PlaceToast() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4rem)] z-40 flex justify-center"
+      className="pointer-events-none fixed inset-x-3 top-[calc(max(env(safe-area-inset-top),var(--native-safe-top,0px))+4rem)] z-40 flex justify-center"
     >
       {shown && (
         <div className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-panel border border-cyan/60 bg-deep py-1 pr-1 pl-4 shadow-xl">

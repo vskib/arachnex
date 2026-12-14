@@ -52,7 +52,7 @@ export function NotificationCenter() {
       {open && (
         <section
           aria-label="Notifications"
-          className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+3.5rem)] z-50 flex max-h-[70dvh] flex-col rounded-panel border border-line-strong bg-deep shadow-xl md:absolute md:inset-x-auto md:top-12 md:right-0 md:w-96"
+          className="fixed inset-x-3 top-[calc(max(env(safe-area-inset-top),var(--native-safe-top,0px))+3.5rem)] z-50 flex max-h-[70dvh] flex-col rounded-panel border border-line-strong bg-deep shadow-xl md:absolute md:inset-x-auto md:top-12 md:right-0 md:w-96"
         >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <h2 className="font-sans text-base font-semibold">Notifications</h2>

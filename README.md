@@ -127,6 +127,19 @@ Browser push doesn't work inside the app, so it uses Firebase. Do the steps abov
 
 **To stop it:** `delete from private.push_config;`
 
+### Android and PWA app updates
+
+PWA updates are detected automatically by the service worker and show a reload notice.
+
+For Android APK releases:
+
+1. Increase `versionCode` and `versionName` in `android/app/build.gradle` for every release.
+2. Build and publish `app-debug.apk` or a signed release APK to a GitHub release as `ARACHNEX.apk`.
+3. Update `public/app-version.json` with the matching `versionName` and the release download URL.
+4. Deploy the web app so both PWA users and native Android users receive the latest version information.
+
+The Android app checks the manifest on startup and offers a download. Dismissing the notice for a version keeps it hidden until a newer version is published.
+
 ## Deployment
 
 1. Connect Supabase as above, using your real project.
