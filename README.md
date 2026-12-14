@@ -134,11 +134,14 @@ PWA updates are detected automatically by the service worker and show a reload n
 For Android APK releases:
 
 1. Increase `versionCode` and `versionName` in `android/app/build.gradle` for every release.
-2. Build and publish `app-debug.apk` or a signed release APK to a GitHub release as `ARACHNEX.apk`.
-3. Update `public/app-version.json` with the matching `versionName` and the release download URL.
-4. Deploy the web app so both PWA users and native Android users receive the latest version information.
+2. Update `public/app-version.json` with the matching `versionName`, download URL, and optional developer announcement.
+3. Commit and push the changes, then publish a `v*` tag, for example `git tag v1.2 && git push origin v1.2`.
+4. The `Build and publish Android APK` GitHub Actions workflow builds `ARACHNEX.apk` and attaches it to the GitHub Release.
+5. Deploy the web app so both PWA users and native Android users receive the latest version information.
 
 The Android app checks the manifest on startup and offers a download. Dismissing the notice for a version keeps it hidden until a newer version is published.
+
+APK files are release assets and are not stored or committed in the repository.
 
 ## Deployment
 
