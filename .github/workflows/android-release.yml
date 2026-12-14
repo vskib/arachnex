@@ -40,8 +40,10 @@ jobs:
       - name: Build web app
         run: npm run build
 
-      - name: Sync Android project
-        run: npx cap sync android
+      - name: Copy web assets into Android project
+        run: |
+          mkdir -p android/app/src/main/assets/public
+          cp -a dist/. android/app/src/main/assets/public/
 
       - name: Build APK
         working-directory: android
