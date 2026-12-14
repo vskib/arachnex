@@ -73,7 +73,7 @@ describe('Android app updates', () => {
     expect(scheduleNotification).toHaveBeenCalledWith({
       notifications: [expect.objectContaining({
         title: 'ARACHNEX update available',
-        body: 'Version 1.1 is ready to download.',
+        body: 'ARACHNEX 1.1 is available. A new update is ready. Download the latest APK for fixes and improvements.',
         channelId: 'app-updates',
       })],
     })

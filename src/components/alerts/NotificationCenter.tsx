@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { Bell, Megaphone } from 'lucide-react'
+import { Bell, Megaphone, RefreshCw } from 'lucide-react'
 import { describeActivity } from '@/components/activity/describeActivity'
 import { useAuth } from '@/hooks/useAuth'
 import { useNotifications, useSaveNotificationSettings } from '@/hooks/useActivity'
@@ -8,12 +8,7 @@ import { useMyCircles } from '@/hooks/useCircle'
 import { useNow } from '@/hooks/useLocation'
 import { usePopover } from '@/hooks/usePopover'
 import { describeError } from '@/services/errors'
-import {
-  checkDeveloperAnnouncement,
-  isDeveloperAnnouncementRead,
-  markDeveloperAnnouncementRead,
-  type DeveloperAnnouncement,
-} from '@/services/appUpdate'
+import { useAppUpdate } from '@/components/app/AppUpdateProvider'
 import { useCircleStore } from '@/stores/circleStore'
 import { formatRelativeTime } from '@/utils/formatting'
 
@@ -28,22 +23,18 @@ export function NotificationCenter() {
   const now = useNow(30_000)
   // Keep the "new" dots visible while the panel that cleared them is open.
   const [newIds, setNewIds] = useState<Set<string>>(new Set())
-  const [announcement, setAnnouncement] = useState<DeveloperAnnouncement | null>(null)
-  const [announcementRead, setAnnouncementRead] = useState(true)
-
-  useEffect(() => {
-    void checkDeveloperAnnouncement().then((next) => {
-      setAnnouncement(next)
-      if (next) setAnnouncementRead(isDeveloperAnnouncementRead(next.id))
-    })
-  }, [])
+  const {
+    nativeUpdate,
+    developerAnnouncement: announcement,
+    announcementUnread,
+    markAnnouncementRead,
+  } = useAppUpdate()
 
   const toggle = () => {
     if (!open) {
       setNewIds(new Set(items.filter((i) => isUnread(i.createdAt)).map((i) => i.id)))
       if (announcement) {
-        markDeveloperAnnouncementRead(announcement.id)
-        setAnnouncementRead(true)
+        markAnnouncementRead()
       }
       // Use the server's own time, so a wrong device clock can't hide anything.
       if (unread > 0 && items[0]) save.mutate({ seenAt: items[0].createdAt })
@@ -51,8 +42,7 @@ export function NotificationCenter() {
     setOpen(!open)
   }
 
-  const announcementUnread = announcement && !announcementRead
-  const totalUnread = unread + (announcementUnread ? 1 : 0)
+  const totalUnread = unread + (announcementUnread ? 1 : 0) + (nativeUpdate ? 1 : 0)
 
   return (
     <div ref={ref} className="relative">
@@ -85,10 +75,31 @@ export function NotificationCenter() {
           <div className="overflow-y-auto">
             {isLoading && <p className="p-4 text-sm text-silver">Loading…</p>}
             {isError && <p className="p-4 text-sm text-silver">Couldn’t load notifications. {describeError(error)}</p>}
-            {!isLoading && !isError && items.length === 0 && !announcement && (
+            {!isLoading && !isError && items.length === 0 && !announcement && !nativeUpdate && (
               <p className="p-4 text-sm text-silver">Nothing new in the last 7 days.</p>
             )}
             <ul className="divide-y divide-line">
+              {nativeUpdate && (
+                <li>
+                  <a
+                    href={nativeUpdate.downloadUrl}
+                    onClick={() => setOpen(false)}
+                    className="flex gap-3 px-4 py-3 hover:bg-panel/60"
+                  >
+                    <RefreshCw className="mt-0.5 size-4 shrink-0 text-cyan" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 text-sm">
+                      <span className="block font-medium">ARACHNEX {nativeUpdate.version} is available</span>
+                      <span className="block break-words text-silver">
+                        A new update is ready. Download the latest APK for fixes and improvements.
+                      </span>
+                      <span className="mt-1 block text-xs text-cyan">Download update</span>
+                    </span>
+                    <span className="mt-1.5 size-2 shrink-0 rounded-full bg-cyan">
+                      <span className="sr-only">New</span>
+                    </span>
+                  </a>
+                </li>
+              )}
               {announcement && (
                 <li>
                   <a
@@ -96,8 +107,7 @@ export function NotificationCenter() {
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => {
-                      markDeveloperAnnouncementRead(announcement.id)
-                      setAnnouncementRead(true)
+                      markAnnouncementRead()
                       setOpen(false)
                     }}
                     className="flex gap-3 px-4 py-3 hover:bg-panel/60"

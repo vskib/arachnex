@@ -8,6 +8,7 @@ import { AuthLayout } from '@/layouts/AuthLayout'
 import { GuestRoute, ProtectedRoute } from '@/routes/ProtectedRoute'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { UpdatePrompt } from '@/components/ui/UpdatePrompt'
+import { AppUpdateProvider } from '@/components/app/AppUpdateProvider'
 import Login from '@/pages/Login'
 import ForgotPassword from '@/pages/ForgotPassword'
 import ResetPassword from '@/pages/ResetPassword'
@@ -29,49 +30,53 @@ const Tracker = lazy(() => import('@/pages/Tracker'))
 export default function App() {
   useAuthListener()
 
-  if (!isSupabaseConfigured) return <SetupRequired />
-
   return (
     <ErrorBoundary>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<GuestRoute />}>
-            <Route element={<AuthLayout />}>
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-            </Route>
-          </Route>
+      <AppUpdateProvider>
+        {!isSupabaseConfigured ? (
+          <SetupRequired />
+        ) : (
+          <BrowserRouter>
+            <Routes>
+              <Route element={<GuestRoute />}>
+                <Route element={<AuthLayout />}>
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register" element={<Register />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                </Route>
+              </Route>
 
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/privacy" element={<Privacy />} />
 
-          {/* Works signed in or out: the link may be for another account. */}
-          <Route element={<AuthLayout />}>
-            <Route path={RESET_PATH} element={<ResetPassword />} />
-          </Route>
-  
-          <Route element={<ProtectedRoute />}>
-            <Route element={<AppLayout />}>
-              <Route
-                index
-                element={
-                  <Suspense fallback={<LoadingScreen label="Loading map" />}>
-                    <Tracker />
-                  </Suspense>
-                }
-              />
-              <Route path="/circle" element={<Circle />} />
-              <Route path="/activity" element={<Activity />} />
-              <Route path="/sos" element={<SOS />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/invite" element={<AcceptInvitation />} />
-              <Route path="*" element={<NotFound />} />
-            </Route>
-          </Route>
-        </Routes>
-        <UpdatePrompt />
-      </BrowserRouter>
+              {/* Works signed in or out: the link may be for another account. */}
+              <Route element={<AuthLayout />}>
+                <Route path={RESET_PATH} element={<ResetPassword />} />
+              </Route>
+    
+              <Route element={<ProtectedRoute />}>
+                <Route element={<AppLayout />}>
+                  <Route
+                    index
+                    element={
+                      <Suspense fallback={<LoadingScreen label="Loading map" />}>
+                        <Tracker />
+                      </Suspense>
+                    }
+                  />
+                  <Route path="/circle" element={<Circle />} />
+                  <Route path="/activity" element={<Activity />} />
+                  <Route path="/sos" element={<SOS />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/invite" element={<AcceptInvitation />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
+              </Route>
+            </Routes>
+            <UpdatePrompt />
+          </BrowserRouter>
+        )}
+      </AppUpdateProvider>
     </ErrorBoundary>
   )
 }

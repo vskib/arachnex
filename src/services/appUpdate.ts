@@ -131,7 +131,7 @@ export async function notifyNativeAppUpdate(update: AppUpdate): Promise<boolean>
     notifications: [{
       id: notificationId(update.version),
       title: 'ARACHNEX update available',
-      body: `Version ${update.version} is ready to download.`,
+      body: `ARACHNEX ${update.version} is available. A new update is ready. Download the latest APK for fixes and improvements.`,
       channelId: 'app-updates',
       extra: { downloadUrl: update.downloadUrl },
       smallIcon: 'ic_notification',

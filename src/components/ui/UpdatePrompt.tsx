@@ -1,18 +1,6 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { RefreshCw, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import {
-  checkNativeAppUpdate,
-  dismissAppUpdate,
-  notifyNativeAppUpdate,
-  notifyDeveloperAnnouncement,
-  checkDeveloperAnnouncement,
-  isDeveloperAnnouncementRead,
-  markDeveloperAnnouncementRead,
-  onNativeAppUpdateTap,
-  type AppUpdate,
-  type DeveloperAnnouncement,
-} from '@/services/appUpdate'
+import { useAppUpdate } from '@/components/app/AppUpdateProvider'
 
 /**
  * Shown when a new version of the app has been downloaded by the service
@@ -31,31 +19,7 @@ export function UpdatePrompt() {
       console.error('[pwa] service worker registration failed', error)
     },
   })
-  const [nativeUpdate, setNativeUpdate] = useState<AppUpdate | null>(null)
-  const [developerAnnouncement, setDeveloperAnnouncement] = useState<DeveloperAnnouncement | null>(null)
-
-  useEffect(() => {
-    const stopUpdateTap = onNativeAppUpdateTap()
-    void checkNativeAppUpdate().then((update) => {
-      setNativeUpdate(update)
-      if (update) {
-        void notifyNativeAppUpdate(update).catch((error: unknown) =>
-          console.error('[app-update] notification failed', error),
-        )
-      }
-    })
-    void checkDeveloperAnnouncement().then((announcement) => {
-      if (announcement) {
-        if (!isDeveloperAnnouncementRead(announcement.id)) {
-          setDeveloperAnnouncement(announcement)
-        }
-        void notifyDeveloperAnnouncement(announcement).catch((error: unknown) =>
-          console.error('[developer-announcement] notification failed', error),
-        )
-      }
-    })
-    return stopUpdateTap
-  }, [])
+  const { nativeUpdate, developerAnnouncement, dismissNativeUpdate, dismissAnnouncement } = useAppUpdate()
 
   if (!needRefresh && !nativeUpdate && !developerAnnouncement) return null
 
@@ -66,13 +30,11 @@ export function UpdatePrompt() {
 
   const dismiss = () => {
     if (developerAnnouncement) {
-      markDeveloperAnnouncementRead(developerAnnouncement.id)
-      setDeveloperAnnouncement(null)
+      dismissAnnouncement()
       if (!needRefresh && !nativeUpdate) return
     }
     if (nativeUpdate) {
-      dismissAppUpdate(nativeUpdate.version)
-      setNativeUpdate(null)
+      dismissNativeUpdate()
       if (!needRefresh && developerAnnouncement) return
       return
     }
@@ -81,7 +43,7 @@ export function UpdatePrompt() {
 
   const openDeveloperAnnouncement = () => {
     if (!developerAnnouncement) return
-    markDeveloperAnnouncementRead(developerAnnouncement.id)
+    dismissAnnouncement()
     window.location.assign(developerAnnouncement.url)
   }
 
