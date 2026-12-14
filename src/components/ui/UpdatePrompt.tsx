@@ -7,8 +7,11 @@ import {
   notifyNativeAppUpdate,
   notifyDeveloperAnnouncement,
   checkDeveloperAnnouncement,
+  isDeveloperAnnouncementRead,
+  markDeveloperAnnouncementRead,
   onNativeAppUpdateTap,
   type AppUpdate,
+  type DeveloperAnnouncement,
 } from '@/services/appUpdate'
 
 /**
@@ -29,6 +32,7 @@ export function UpdatePrompt() {
     },
   })
   const [nativeUpdate, setNativeUpdate] = useState<AppUpdate | null>(null)
+  const [developerAnnouncement, setDeveloperAnnouncement] = useState<DeveloperAnnouncement | null>(null)
 
   useEffect(() => {
     const stopUpdateTap = onNativeAppUpdateTap()
@@ -42,6 +46,9 @@ export function UpdatePrompt() {
     })
     void checkDeveloperAnnouncement().then((announcement) => {
       if (announcement) {
+        if (!isDeveloperAnnouncementRead(announcement.id)) {
+          setDeveloperAnnouncement(announcement)
+        }
         void notifyDeveloperAnnouncement(announcement).catch((error: unknown) =>
           console.error('[developer-announcement] notification failed', error),
         )
@@ -50,7 +57,7 @@ export function UpdatePrompt() {
     return stopUpdateTap
   }, [])
 
-  if (!needRefresh && !nativeUpdate) return null
+  if (!needRefresh && !nativeUpdate && !developerAnnouncement) return null
 
   const updateNative = () => {
     if (!nativeUpdate) return
@@ -58,12 +65,24 @@ export function UpdatePrompt() {
   }
 
   const dismiss = () => {
+    if (developerAnnouncement) {
+      markDeveloperAnnouncementRead(developerAnnouncement.id)
+      setDeveloperAnnouncement(null)
+      if (!needRefresh && !nativeUpdate) return
+    }
     if (nativeUpdate) {
       dismissAppUpdate(nativeUpdate.version)
       setNativeUpdate(null)
+      if (!needRefresh && developerAnnouncement) return
       return
     }
     setNeedRefresh(false)
+  }
+
+  const openDeveloperAnnouncement = () => {
+    if (!developerAnnouncement) return
+    markDeveloperAnnouncementRead(developerAnnouncement.id)
+    window.location.assign(developerAnnouncement.url)
   }
 
   return (
@@ -73,14 +92,24 @@ export function UpdatePrompt() {
     >
       <RefreshCw className="size-4 shrink-0 text-cyan" aria-hidden="true" />
       <p className="flex-1 text-sm">
-        {nativeUpdate ? `ARACHNEX ${nativeUpdate.version} is available.` : 'A new version of ARACHNEX is ready.'}
+        {developerAnnouncement
+          ? developerAnnouncement.message
+          : nativeUpdate
+            ? `ARACHNEX ${nativeUpdate.version} is available.`
+            : 'A new version of ARACHNEX is ready.'}
       </p>
       <button
         type="button"
-        onClick={nativeUpdate ? updateNative : () => void updateServiceWorker(true)}
+        onClick={
+          developerAnnouncement
+            ? openDeveloperAnnouncement
+            : nativeUpdate
+              ? updateNative
+              : () => void updateServiceWorker(true)
+        }
         className="rounded-ctl bg-signal px-3 py-1.5 text-sm font-medium hover:bg-signal-hover"
       >
-        {nativeUpdate ? 'Download' : 'Reload'}
+        {developerAnnouncement ? 'View update' : nativeUpdate ? 'Download' : 'Reload'}
       </button>
       <button
         type="button"
