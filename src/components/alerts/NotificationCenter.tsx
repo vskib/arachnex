@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { Bell } from 'lucide-react'
+import { Bell, Megaphone } from 'lucide-react'
 import { describeActivity } from '@/components/activity/describeActivity'
 import { useAuth } from '@/hooks/useAuth'
 import { useNotifications, useSaveNotificationSettings } from '@/hooks/useActivity'
@@ -8,6 +8,12 @@ import { useMyCircles } from '@/hooks/useCircle'
 import { useNow } from '@/hooks/useLocation'
 import { usePopover } from '@/hooks/usePopover'
 import { describeError } from '@/services/errors'
+import {
+  checkDeveloperAnnouncement,
+  isDeveloperAnnouncementRead,
+  markDeveloperAnnouncementRead,
+  type DeveloperAnnouncement,
+} from '@/services/appUpdate'
 import { useCircleStore } from '@/stores/circleStore'
 import { formatRelativeTime } from '@/utils/formatting'
 
@@ -22,15 +28,31 @@ export function NotificationCenter() {
   const now = useNow(30_000)
   // Keep the "new" dots visible while the panel that cleared them is open.
   const [newIds, setNewIds] = useState<Set<string>>(new Set())
+  const [announcement, setAnnouncement] = useState<DeveloperAnnouncement | null>(null)
+  const [announcementRead, setAnnouncementRead] = useState(true)
+
+  useEffect(() => {
+    void checkDeveloperAnnouncement().then((next) => {
+      setAnnouncement(next)
+      if (next) setAnnouncementRead(isDeveloperAnnouncementRead(next.id))
+    })
+  }, [])
 
   const toggle = () => {
     if (!open) {
       setNewIds(new Set(items.filter((i) => isUnread(i.createdAt)).map((i) => i.id)))
+      if (announcement) {
+        markDeveloperAnnouncementRead(announcement.id)
+        setAnnouncementRead(true)
+      }
       // Use the server's own time, so a wrong device clock can't hide anything.
       if (unread > 0 && items[0]) save.mutate({ seenAt: items[0].createdAt })
     }
     setOpen(!open)
   }
+
+  const announcementUnread = announcement && !announcementRead
+  const totalUnread = unread + (announcementUnread ? 1 : 0)
 
   return (
     <div ref={ref} className="relative">
@@ -38,13 +60,13 @@ export function NotificationCenter() {
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        aria-label={unread > 0 ? `Notifications, ${unread} new` : 'Notifications'}
+        aria-label={totalUnread > 0 ? `Notifications, ${totalUnread} new` : 'Notifications'}
         className="relative grid size-11 place-items-center rounded-ctl text-silver hover:bg-panel hover:text-white"
       >
         <Bell className="size-5" aria-hidden="true" />
-        {unread > 0 && (
+        {totalUnread > 0 && (
           <span className="absolute top-1 right-1 min-w-4.5 rounded-full bg-cyan px-1 text-center text-[0.6875rem] leading-4.5 font-semibold text-abyss">
-            {unread > 9 ? '9+' : unread}
+            {totalUnread > 9 ? '9+' : totalUnread}
           </span>
         )}
       </button>
@@ -63,10 +85,37 @@ export function NotificationCenter() {
           <div className="overflow-y-auto">
             {isLoading && <p className="p-4 text-sm text-silver">Loading…</p>}
             {isError && <p className="p-4 text-sm text-silver">Couldn’t load notifications. {describeError(error)}</p>}
-            {!isLoading && !isError && items.length === 0 && (
+            {!isLoading && !isError && items.length === 0 && !announcement && (
               <p className="p-4 text-sm text-silver">Nothing new in the last 7 days.</p>
             )}
             <ul className="divide-y divide-line">
+              {announcement && (
+                <li>
+                  <a
+                    href={announcement.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => {
+                      markDeveloperAnnouncementRead(announcement.id)
+                      setAnnouncementRead(true)
+                      setOpen(false)
+                    }}
+                    className="flex gap-3 px-4 py-3 hover:bg-panel/60"
+                  >
+                    <Megaphone className="mt-0.5 size-4 shrink-0 text-cyan" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 text-sm">
+                      <span className="block font-medium">{announcement.title}</span>
+                      <span className="block break-words text-silver">{announcement.message}</span>
+                      <span className="mt-1 block text-xs text-cyan">Open GitHub repository</span>
+                    </span>
+                    {announcementUnread && (
+                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-cyan">
+                        <span className="sr-only">New</span>
+                      </span>
+                    )}
+                  </a>
+                </li>
+              )}
               {items.map((e) => {
                 const view = describeActivity(e, user?.id)
                 const Icon = view.icon

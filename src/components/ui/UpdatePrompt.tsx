@@ -5,6 +5,8 @@ import {
   checkNativeAppUpdate,
   dismissAppUpdate,
   notifyNativeAppUpdate,
+  notifyDeveloperAnnouncement,
+  checkDeveloperAnnouncement,
   onNativeAppUpdateTap,
   type AppUpdate,
 } from '@/services/appUpdate'
@@ -35,6 +37,13 @@ export function UpdatePrompt() {
       if (update) {
         void notifyNativeAppUpdate(update).catch((error: unknown) =>
           console.error('[app-update] notification failed', error),
+        )
+      }
+    })
+    void checkDeveloperAnnouncement().then((announcement) => {
+      if (announcement) {
+        void notifyDeveloperAnnouncement(announcement).catch((error: unknown) =>
+          console.error('[developer-announcement] notification failed', error),
         )
       }
     })

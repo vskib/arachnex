@@ -7,8 +7,17 @@ export interface AppUpdate {
   downloadUrl: string
 }
 
+export interface DeveloperAnnouncement {
+  id: string
+  title: string
+  message: string
+  url: string
+}
+
 const DISMISSED_KEY = 'arx-dismissed-app-version'
 const NOTIFIED_KEY = 'arx-notified-app-version'
+const ANNOUNCEMENT_READ_KEY = 'arx-read-developer-announcement'
+const ANNOUNCEMENT_NOTIFIED_KEY = 'arx-notified-developer-announcement'
 const UPDATE_URL =
   import.meta.env.VITE_APP_UPDATE_URL ??
   'https://raw.githubusercontent.com/vskib/arachnex/main/public/app-version.json'
@@ -32,6 +41,34 @@ export function isNewerVersion(latest: string, current: string): boolean {
     if (difference !== 0) return difference > 0
   }
   return false
+}
+
+export async function checkDeveloperAnnouncement(): Promise<DeveloperAnnouncement | null> {
+  try {
+    const response = await fetch(UPDATE_URL, { cache: 'no-store', signal: AbortSignal.timeout(10_000) })
+    if (!response.ok) throw new Error(`Announcement check returned ${response.status}`)
+    const manifest = await response.json() as { announcement?: Partial<DeveloperAnnouncement> }
+    const announcement = manifest.announcement
+    if (!announcement) return null
+
+    const id = typeof announcement.id === 'string' ? announcement.id.trim() : ''
+    const title = typeof announcement.title === 'string' ? announcement.title.trim() : ''
+    const message = typeof announcement.message === 'string' ? announcement.message.trim() : ''
+    const url = typeof announcement.url === 'string' ? announcement.url.trim() : ''
+    if (!id || !title || !message || !/^https:\/\//.test(url)) return null
+    return { id, title, message, url }
+  } catch (error) {
+    console.error('[developer-announcement] check failed', error)
+    return null
+  }
+}
+
+export function isDeveloperAnnouncementRead(id: string): boolean {
+  return localStorage.getItem(ANNOUNCEMENT_READ_KEY) === id
+}
+
+export function markDeveloperAnnouncementRead(id: string): void {
+  localStorage.setItem(ANNOUNCEMENT_READ_KEY, id)
 }
 
 export async function checkNativeAppUpdate(): Promise<AppUpdate | null> {
@@ -104,6 +141,38 @@ export async function notifyNativeAppUpdate(update: AppUpdate): Promise<boolean>
   return true
 }
 
+/** Raises one Android system notification for a developer announcement. */
+export async function notifyDeveloperAnnouncement(announcement: DeveloperAnnouncement): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false
+  if (localStorage.getItem(ANNOUNCEMENT_NOTIFIED_KEY) === announcement.id) return false
+
+  let permission = await LocalNotifications.checkPermissions()
+  if (permission.display !== 'granted') {
+    permission = await LocalNotifications.requestPermissions()
+  }
+  if (permission.display !== 'granted') return false
+
+  await LocalNotifications.createChannel({
+    id: 'developer-announcements',
+    name: 'Developer announcements',
+    description: 'Important announcements from the ARACHNEX developer',
+    importance: 5,
+    vibration: true,
+  })
+  await LocalNotifications.schedule({
+    notifications: [{
+      id: notificationId(`announcement-${announcement.id}`),
+      title: announcement.title,
+      body: announcement.message,
+      channelId: 'developer-announcements',
+      extra: { announcementUrl: announcement.url },
+      smallIcon: 'ic_notification',
+    }],
+  })
+  localStorage.setItem(ANNOUNCEMENT_NOTIFIED_KEY, announcement.id)
+  return true
+}
+
 /** Opens the update download when the Android update notification is tapped. */
 export function onNativeAppUpdateTap(): () => void {
   if (!Capacitor.isNativePlatform()) return () => {}
@@ -112,8 +181,11 @@ export function onNativeAppUpdateTap(): () => void {
   void LocalNotifications.addListener('localNotificationActionPerformed', (event) => {
     if (!active) return
     const downloadUrl = (event.notification.extra?.downloadUrl as unknown)
+    const announcementUrl = (event.notification.extra?.announcementUrl as unknown)
     if (typeof downloadUrl === 'string' && /^https:\/\//.test(downloadUrl)) {
       window.location.assign(downloadUrl)
+    } else if (typeof announcementUrl === 'string' && /^https:\/\//.test(announcementUrl)) {
+      window.location.assign(announcementUrl)
     }
   }).then((listener) => {
     if (!active) void listener.remove()
