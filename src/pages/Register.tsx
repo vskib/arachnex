@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ConfirmCode } from '@/components/auth/ConfirmCode'
+import { SignupChecklist } from '@/components/auth/SignupChecklist'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
 import { Notice } from '@/components/ui/Notice'
@@ -14,10 +15,13 @@ export default function Register() {
   const [error, setError] = useState<string | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RegisterInput>({ resolver: zodResolver(registerSchema), defaultValues: { agree: false } })
+
+  const values = useWatch({ control })
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null)
@@ -39,6 +43,7 @@ export default function Register() {
 
       <form onSubmit={onSubmit} noValidate className="mt-8 flex flex-col gap-4">
         {error && <Notice tone="error">{error}</Notice>}
+        <SignupChecklist values={values} />
         <TextField
           label="Display name"
           autoComplete="name"

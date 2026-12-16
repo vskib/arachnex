@@ -4,7 +4,7 @@
  *
  * Each is drawn behind the face in a 100x100 box centred on 0,0. The face,
  * and on the map its status ring, covers everything inside FACE_RADIUS.
- * Ids must match the check constraint in migration 0008.
+ * Ids must match the check constraint in migration 0023.
  */
 export const FACE_RADIUS = 34
 
@@ -17,6 +17,14 @@ export const FRAMES = [
   { id: 'sense', label: 'Sixth sense' },
   { id: 'legs', label: 'Eight legs' },
   { id: 'glitch', label: 'Glitch' },
+  { id: 'dew', label: 'Morning dew' },
+  { id: 'widow', label: 'Black widow' },
+  { id: 'eyes', label: 'Eight eyes' },
+  { id: 'cocoon', label: 'Silk cocoon' },
+  { id: 'orb', label: 'Orb weaver' },
+  { id: 'venom', label: 'Venom' },
+  { id: 'signal', label: 'Signal' },
+  { id: 'halftone', label: 'Halftone' },
 ] as const
 
 export type FrameId = (typeof FRAMES)[number]['id']
@@ -53,6 +61,14 @@ const arc = (r: number, from: number, to: number) =>
   `M${at(r, from).join(' ')}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${at(r, to).join(' ')}`
 const star = (points: number, outer: number, inner: number, offset = 0) =>
   `${line(...every(points, offset).flatMap((a) => [at(outer, a), at(inner, a + 180 / points)]))}Z`
+/** Filled circles `r` from the middle, each given as [degrees, size]. */
+const dots = (r: number, items: Array<[number, number]>) =>
+  items
+    .map(([a, size]) => {
+      const [x, y] = at(r, a)
+      return `${ring(n(size), x, y)}Z`
+    })
+    .join('')
 /** A web thread round the circle, sagging inwards between its anchors. */
 const sagging = (r: number, sag: number, angles: number[]) =>
   angles
@@ -120,6 +136,54 @@ const SHAPES: Record<FrameId, FrameShape[]> = {
     { d: ring(40.5, 4, 1.5), stroke: '#FF2E88', width: 5 },
     { d: ring(39.5), stroke: WHITE, width: 4 },
     { d: arc(44, 62, 84) + arc(44, 242, 264), stroke: YELLOW, width: 6 },
+  ],
+  dew: [
+    { d: ring(41), stroke: '#8FA6BD', width: 2.4 },
+    {
+      d: dots(42, [[8, 5.6], [52, 3.6], [88, 6.4], [131, 4], [167, 5.2], [205, 3.4], [242, 6], [288, 4.2], [326, 5.4]]),
+      fill: '#5FD4F4',
+    },
+    { d: dots(43.5, [[5, 1.8], [85, 2], [164, 1.6], [239, 1.9], [323, 1.7]]), fill: WHITE },
+  ],
+  widow: [
+    { d: ring(41), stroke: '#05070C', width: 14 },
+    { d: ring(48.6), stroke: RED, width: 2 },
+    { d: `${line(at(48, 158), at(48, 202), at(41, 180))}Z${line(at(35, 157), at(35, 203), at(41, 180))}Z`, fill: RED },
+  ],
+  eyes: [
+    { d: ring(41), stroke: '#1A1030', width: 14 },
+    {
+      d: dots(42, [[-48, 4], [-16, 5.6], [16, 5.6], [48, 4]]) + dots(41.5, [[140, 2.8], [166, 2.8], [194, 2.8], [220, 2.8]]),
+      fill: '#FF3B4E',
+    },
+    { d: dots(43.5, [[-50, 1.5], [-18, 1.5], [14, 1.5], [46, 1.5]]), fill: '#FFE3E6' },
+  ],
+  cocoon: [
+    { d: ring(41), stroke: '#E8EEF5', width: 14 },
+    { d: every(18).map((a) => line(at(34.5, a), at(47.5, a + 34))).join(''), stroke: '#8196AD', width: 2 },
+    { d: every(6, 10).map((a) => line(at(47.5, a), at(34.5, a + 30))).join(''), stroke: '#B9C8D8', width: 2.6 },
+  ],
+  orb: [
+    { d: ring(41), stroke: '#F2B21B', width: 14 },
+    { d: `${line(...every(28).map((a, i) => at(i % 2 ? 45 : 37.5, a)))}Z`, stroke: '#14100A', width: 3.6 },
+  ],
+  venom: [
+    { d: ring(38.5), stroke: '#7B3FE4', width: 8 },
+    { d: 'M-19 27Q-19 41 -9 49Q-8 39 -4 33ZM19 27Q19 41 9 49Q8 39 4 33Z', fill: WHITE },
+    { d: dots(45.5, [[122, 3.8], [238, 3.2]]) + dots(46.5, [[109, 2.5]]), fill: '#6EF23A' },
+  ],
+  signal: [
+    { d: arc(38, 48, 132) + arc(38, 228, 312), stroke: '#12D8F5', width: 3.4 },
+    { d: arc(43, 56, 124) + arc(43, 236, 304), stroke: '#12A8E0', width: 3.2 },
+    { d: arc(47.8, 65, 115) + arc(47.8, 245, 295), stroke: BLUE, width: 3 },
+    { d: dots(41, [[0, 5], [180, 5]]), fill: WHITE },
+  ],
+  halftone: [
+    { d: ring(41), stroke: BLUE, width: 14 },
+    {
+      d: dots(41, every(18).map((a): [number, number] => [a, 1.3 + (3.4 * (1 + Math.cos((a * Math.PI) / 90))) / 2])),
+      fill: '#FF4156',
+    },
   ],
 }
 

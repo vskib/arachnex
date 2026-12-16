@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FRAMES, frameShapes, toFrameId } from '@/components/ui/avatarFrames'
 import type { MemberPresence } from '@/utils/presence'
-import sql from '../../../supabase/migrations/20261213000008_avatar_frame.sql?raw'
+import sql from '../../../supabase/migrations/20261216000023_more_avatar_frames.sql?raw'
 import { createMarkerElement, updateMarkerElement } from './markers'
 
 const person = (avatarFrame: string | null, sos = false) =>
