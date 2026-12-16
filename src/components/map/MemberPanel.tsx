@@ -25,7 +25,7 @@ export function MemberPanel({ presences, selected, onSelect, onShowOnMap, now, r
   const live = presences.filter((p) => p.freshness === 'live').length
   return (
     <div>
-      <div className="flex items-baseline justify-between px-4 pt-1 pb-1 lg:pt-4 lg:pb-2">
+      <div className="flex items-baseline justify-between px-4 pt-4 pb-2">
         <h2 className="font-sans text-base font-semibold">Members</h2>
         <span className="text-xs text-silver">
           {live} of {presences.length} live
@@ -40,7 +40,7 @@ export function MemberPanel({ presences, selected, onSelect, onShowOnMap, now, r
                 onSelect(p.member.userId)
                 if (p.location) onShowOnMap(p)
               }}
-              className="flex w-full items-center gap-3 px-4 py-2 text-left hover:bg-panel/60 lg:py-3"
+              className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-panel/60"
             >
               <span className="relative">
                 <Avatar name={p.member.displayName} url={p.member.avatarUrl} frame={p.member.avatarFrame} size={38} />
@@ -63,15 +63,13 @@ export function MemberPanel({ presences, selected, onSelect, onShowOnMap, now, r
           </li>
         ))}
       </ul>
-      {realtime === 'live' ? (
-        <div className="h-1" />
-      ) : (
-        <p className="px-4 py-2 text-xs text-silver/80">
-          {realtime === 'reconnecting'
+      <p className="px-4 py-3 text-xs text-silver/80">
+        {realtime === 'live'
+          ? 'Live updates connected.'
+          : realtime === 'reconnecting'
             ? 'Reconnecting to live updates… Locations refresh every minute meanwhile.'
             : 'Connecting to live updates…'}
-        </p>
-      )}
+      </p>
     </div>
   )
 }
