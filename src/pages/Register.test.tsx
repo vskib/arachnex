@@ -1,37 +1,38 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import Register from './Register'
 
-const bar = () => screen.getByRole('progressbar', { name: 'Account details completed' })
-const done = () => Number(bar().getAttribute('aria-valuenow'))
+const steps = () =>
+  within(screen.getByRole('list', { name: 'Sign-up progress' }))
+    .getAllByRole('listitem')
+    .map((li) => li.dataset.state)
 const type = (label: string, value: string) => userEvent.type(screen.getByLabelText(label), value)
 
-describe('Register checklist', () => {
-  it('fills in as each requirement is met, and goes back when one is undone', async () => {
+describe('Register stepper', () => {
+  it('moves along as each part is completed, and back when one is undone', async () => {
     render(
       <MemoryRouter>
         <Register />
       </MemoryRouter>,
     )
-    expect(done()).toBe(0)
+    expect(steps()).toEqual(['current', 'todo', 'todo', 'todo'])
 
     await type('Display name', 'Maria')
-    expect(done()).toBe(1)
+    expect(steps()).toEqual(['current', 'todo', 'todo', 'todo'])
     await type('Username', 'maria_c')
-    expect(done()).toBe(2)
+    expect(steps()).toEqual(['done', 'current', 'todo', 'todo'])
     await type('Email', 'maria@example.com')
-    expect(done()).toBe(3)
+    expect(steps()).toEqual(['done', 'done', 'current', 'todo'])
     await type('Password', 'long enough 1')
-    expect(done()).toBe(4)
+    expect(steps()).toEqual(['done', 'done', 'current', 'todo'])
     await type('Confirm password', 'long enough 1')
-    expect(done()).toBe(5)
+    expect(steps()).toEqual(['done', 'done', 'done', 'current'])
     await userEvent.click(screen.getByRole('checkbox'))
-    expect(done()).toBe(6)
+    expect(steps()).toEqual(['done', 'done', 'done', 'done'])
 
-    await type('Password', 'x')
-    expect(done()).toBe(5)
-    expect(screen.getByText('Passwords match').closest('li')).toHaveAttribute('data-done', 'false')
+    await userEvent.clear(screen.getByLabelText('Email'))
+    expect(steps()).toEqual(['done', 'current', 'done', 'done'])
   })
 })

@@ -3,59 +3,63 @@ import { displayNameSchema, emailSchema, registerSchema, usernameSchema, type Re
 
 const passwordSchema = registerSchema.shape.password
 
-/** What's left before the account can be created, using the same rules as the form. */
+type State = 'done' | 'current' | 'todo'
+
+const circle: Record<State, string> = {
+  done: 'border-[#3cb457] bg-[#3cb457] text-white',
+  current: 'border-[#3cb457] bg-[#3cb457] text-white',
+  todo: 'border-slate-300 bg-white text-slate-500',
+}
+const label: Record<State, string> = {
+  done: 'text-[#1d7a33]',
+  current: 'text-slate-900',
+  todo: 'text-slate-500',
+}
+
+/** How far along sign-up is, using the same rules as the form. */
 export function SignupChecklist({ values }: { values: Partial<RegisterInput> }) {
   const password = values.password ?? ''
-  const passwordOk = passwordSchema.safeParse(password).success
-  const items = [
-    { label: 'Display name', done: displayNameSchema.safeParse(values.displayName ?? '').success },
-    { label: 'Username', done: usernameSchema.safeParse(values.username ?? '').success },
-    { label: 'Email', done: emailSchema.safeParse(values.email ?? '').success },
-    { label: 'Password, 10+ characters', done: passwordOk },
-    { label: 'Passwords match', done: passwordOk && password === values.confirmPassword },
-    { label: 'Agreement accepted', done: values.agree === true },
+  const steps = [
+    {
+      name: 'Profile',
+      done:
+        displayNameSchema.safeParse(values.displayName ?? '').success &&
+        usernameSchema.safeParse(values.username ?? '').success,
+    },
+    { name: 'Email', done: emailSchema.safeParse(values.email ?? '').success },
+    { name: 'Password', done: passwordSchema.safeParse(password).success && password === values.confirmPassword },
+    { name: 'Agree', done: values.agree === true },
   ]
-  const count = items.filter((i) => i.done).length
+  const current = steps.findIndex((s) => !s.done)
 
   return (
-    <div className="rounded-ctl border border-line-strong bg-deep p-3">
-      <div className="flex justify-between text-xs text-silver" aria-hidden="true">
-        <span>{count === items.length ? 'All set' : 'Your progress'}</span>
-        <span>
-          {count} of {items.length}
-        </span>
-      </div>
-      <div
-        role="progressbar"
-        aria-label="Account details completed"
-        aria-valuemin={0}
-        aria-valuemax={items.length}
-        aria-valuenow={count}
-        className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"
-      >
-        <div
-          className="h-full rounded-full bg-signal transition-[width] duration-300 motion-reduce:transition-none"
-          style={{ width: `${(count / items.length) * 100}%` }}
-        />
-      </div>
-      <ul className="mt-3 grid gap-x-3 gap-y-1.5 text-xs sm:grid-cols-2">
-        {items.map((i) => (
+    <ol aria-label="Sign-up progress" className="grid grid-cols-4 rounded-2xl bg-white px-1 py-4">
+      {steps.map((step, i) => {
+        const state: State = step.done ? 'done' : i === current ? 'current' : 'todo'
+        return (
           <li
-            key={i.label}
-            data-done={i.done}
-            className={`flex items-center gap-2 ${i.done ? 'text-white' : 'text-silver'}`}
+            key={step.name}
+            data-state={state}
+            aria-current={state === 'current' ? 'step' : undefined}
+            className="relative flex flex-col items-center gap-1.5"
           >
+            {i > 0 && (
+              <span
+                aria-hidden="true"
+                className={`absolute top-[11px] right-[calc(50%+18px)] left-[calc(-50%+18px)] h-0.5 rounded-full transition-colors duration-300 motion-reduce:transition-none ${steps[i - 1]!.done ? 'bg-[#3cb457]' : 'bg-slate-200'}`}
+              />
+            )}
             <span
-              className={`grid size-4 shrink-0 place-items-center rounded-full border ${i.done ? 'border-signal bg-signal text-abyss' : 'border-line-strong'}`}
               aria-hidden="true"
+              className={`grid size-6 place-items-center rounded-full border-2 text-xs font-medium transition-colors duration-300 motion-reduce:transition-none ${circle[state]}`}
             >
-              {i.done && <Check className="size-3" strokeWidth={3} />}
+              {state === 'done' ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
             </span>
-            {i.label}
-            <span className="sr-only">{i.done ? ', done' : ', not done yet'}</span>
+            <span className={`text-xs ${label[state]}`}>{step.name}</span>
+            {state === 'done' && <span className="sr-only">, done</span>}
           </li>
-        ))}
-      </ul>
-    </div>
+        )
+      })}
+    </ol>
   )
 }
