@@ -69,7 +69,7 @@ export function NotificationCenter() {
         >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <h2 className="font-sans text-base font-semibold">Notifications</h2>
-            <Link to="/profile#notifications" onClick={() => setOpen(false)} className="text-sm text-cyan hover:underline">
+            <Link to="/profile/notifications" onClick={() => setOpen(false)} className="text-sm text-cyan hover:underline">
               Settings
             </Link>
           </div>

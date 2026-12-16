@@ -37,7 +37,7 @@ export function SosSoundSetting() {
   }
 
   return (
-    <div className="border-b border-line">
+    <div>
       <Toggle
         label="SOS sound and vibration"
         hint="An alarm when someone in your circle sends an SOS, while ARACHNEX is open on this device. Your phone’s silent mode or volume can mute it. Vibration works on Android; iPhone doesn’t allow it."

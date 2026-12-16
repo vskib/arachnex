@@ -31,7 +31,7 @@ export function ProfileMenu() {
             <UserRound className="size-4 text-silver" aria-hidden="true" />
             Profile and settings
           </Link>
-          <Link to="/profile#accounts" onClick={() => setOpen(false)} className={ITEM}>
+          <Link to="/profile/accounts" onClick={() => setOpen(false)} className={ITEM}>
             <ArrowLeftRight className="size-4 text-silver" aria-hidden="true" />
             Switch account
           </Link>

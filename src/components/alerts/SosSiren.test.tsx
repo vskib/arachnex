@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { siren } from '@/services/siren'
 import { useSirenStore } from '@/stores/sirenStore'
 import { useSosSiren } from '@/hooks/useSosSiren'
+import { useAccessibilityStore } from '@/stores/accessibilityStore'
 import { SosBanner } from './SosBanner'
 import { SosFlash } from './SosFlash'
 
@@ -44,6 +45,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
   useSirenStore.setState({ enabled: true, unlocked: false, silenced: [] })
+  useAccessibilityStore.getState().update({ screenFlash: true })
   data.alerts = [sos('a1')]
 })
 
@@ -118,6 +120,12 @@ describe('SOS siren', () => {
     render(ui())
     expect(flash()).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Silence' }))
+    expect(flash()).not.toBeInTheDocument()
+  })
+
+  it('doesn’t flash when screen flash is switched off', () => {
+    useAccessibilityStore.getState().update({ screenFlash: false })
+    render(ui())
     expect(flash()).not.toBeInTheDocument()
   })
 

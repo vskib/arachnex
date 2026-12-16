@@ -143,6 +143,30 @@ html:has(.tab-bar) {
   }
 }
 
+/* Settings > Accessibility. Set on <html> by accessibilityStore. */
+html[data-text-size='large'] {
+  font-size: 112.5%;
+}
+html[data-text-size='xl'] {
+  font-size: 125%;
+}
+html[data-contrast='high'] {
+  --color-silver: #ded6d7;
+  --color-line: rgb(255 143 154 / 0.45);
+  --color-line-strong: rgb(255 143 154 / 0.7);
+}
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+html[data-motion='reduce'] .ax-sos-flash {
+  animation: none;
+  opacity: 0.7;
+}
+
 /* ---------------------------------------------------------------------------
  * The red web: landing, sign-in and the corner of every page. Thin and dim,
  * so it never reads as an alert.

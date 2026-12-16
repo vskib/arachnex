@@ -6,6 +6,7 @@ import { useMyCircles } from '@/hooks/useCircle'
 import { useUnansweredAlertIds } from '@/hooks/useSosSiren'
 import { siren } from '@/services/siren'
 import { useSirenStore } from '@/stores/sirenStore'
+import { useAccessibilityStore } from '@/stores/accessibilityStore'
 
 /**
  * Opens over the app for someone else's SOS. A closed web app can't ring, so
@@ -26,6 +27,7 @@ function AlarmScreen({ ids, onClose }: { ids: string[]; onClose: () => void }) {
   const navigate = useNavigate()
   const enabled = useSirenStore((s) => s.enabled)
   const silence = useSirenStore((s) => s.silence)
+  const screenFlash = useAccessibilityStore((s) => s.screenFlash)
   // Not derived from `unlocked`: that flips on finger-down, and the button
   // would turn into Silence before the same tap's click landed on it.
   const [sounding, setSounding] = useState(() => useSirenStore.getState().unlocked && siren.ready())
@@ -73,7 +75,7 @@ function AlarmScreen({ ids, onClose }: { ids: string[]; onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[110] grid place-items-center overflow-y-auto bg-abyss/70 p-6">
-      <div className="ax-sos-flash" aria-hidden="true" />
+      {screenFlash && <div className="ax-sos-flash" aria-hidden="true" />}
       <div
         role="alertdialog"
         aria-modal="true"

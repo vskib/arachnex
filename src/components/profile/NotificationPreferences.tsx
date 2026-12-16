@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { SosSoundSetting } from './SosSoundSetting'
 import { Notice } from '@/components/ui/Notice'
 import { Toggle } from '@/components/ui/Toggle'
 import { useNotificationSettings, useSaveNotificationSettings } from '@/hooks/useActivity'
@@ -79,7 +78,6 @@ export function NotificationPreferences() {
           />
         </div>
       )}
-      <SosSoundSetting />
       {(save.isError || deviceError) && (
         <div className="mt-3">
           <Notice tone="error">{deviceError ?? describeError(save.error)}</Notice>

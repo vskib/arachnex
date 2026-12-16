@@ -105,7 +105,7 @@ function MemberDetails({
           </h2>
           {p.member.username && <p className="text-sm text-silver">@{p.member.username}</p>}
           {p.isMe && (
-            <Link to="/profile#border" className="inline-flex min-h-8 items-center text-sm text-cyan hover:underline">
+            <Link to="/profile/me#border" className="inline-flex min-h-8 items-center text-sm text-cyan hover:underline">
               Change your border
             </Link>
           )}

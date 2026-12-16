@@ -1,4 +1,5 @@
 import { useUnansweredAlertIds } from '@/hooks/useSosSiren'
+import { useAccessibilityStore } from '@/stores/accessibilityStore'
 
 /**
  * Red light around the screen while someone's SOS waits for me, for phones
@@ -6,6 +7,8 @@ import { useUnansweredAlertIds } from '@/hooks/useSosSiren'
  * than three times a second can trigger seizures.
  */
 export function SosFlash() {
-  if (useUnansweredAlertIds().length === 0) return null
+  const waiting = useUnansweredAlertIds().length > 0
+  const enabled = useAccessibilityStore((s) => s.screenFlash)
+  if (!waiting || !enabled) return null
   return <div className="ax-sos-flash" data-testid="sos-flash" aria-hidden="true" />
 }

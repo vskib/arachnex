@@ -67,7 +67,7 @@ export default function App() {
                   <Route path="/circle" element={<Circle />} />
                   <Route path="/activity" element={<Activity />} />
                   <Route path="/sos" element={<SOS />} />
-                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/profile/:section?" element={<Profile />} />
                   <Route path="/invite" element={<AcceptInvitation />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>

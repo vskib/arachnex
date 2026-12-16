@@ -1,4 +1,5 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { useAccessibilityStore } from '@/stores/accessibilityStore'
 import { LoaderCircle, MapPinned } from 'lucide-react'
 import type { Place } from '@/types/place'
 import type { MemberPresence } from '@/utils/presence'
@@ -212,7 +213,7 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
       zoomIn: () => mapRef.current?.zoomIn(),
       zoomOut: () => mapRef.current?.zoomOut(),
       flyTo: (lng, lat, zoom) =>
-        mapRef.current?.flyTo({ center: [lng, lat], zoom: Math.max(zoom ?? 15, mapRef.current.getZoom()), essential: true }),
+        mapRef.current?.flyTo({ center: [lng, lat], zoom: Math.max(zoom ?? 15, mapRef.current.getZoom()), essential: true, animate: !useAccessibilityStore.getState().reduceMotion }),
       fitAll: () => {
         const map = mapRef.current
         const withLocation = presences.filter((p) => p.location)
@@ -269,6 +270,6 @@ function fit(
   map.fitBounds(bounds, {
     padding: { left: padding.left * kx, right: padding.right * kx, top: padding.top * ky, bottom: padding.bottom * ky },
     maxZoom: 16,
-    animate,
+    animate: animate && !useAccessibilityStore.getState().reduceMotion,
   })
 }
