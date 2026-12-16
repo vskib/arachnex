@@ -1,6 +1,7 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { RefreshCw, X } from 'lucide-react'
 import { useAppUpdate } from '@/components/app/AppUpdateProvider'
+import { safeLink } from '@/services/announcements'
 
 /**
  * Shown when a new version of the app has been downloaded by the service
@@ -19,7 +20,11 @@ export function UpdatePrompt() {
       console.error('[pwa] service worker registration failed', error)
     },
   })
-  const { nativeUpdate, developerAnnouncement, dismissNativeUpdate, dismissAnnouncement } = useAppUpdate()
+  const { nativeUpdate, developerAnnouncement: latest, announcementUnread, dismissNativeUpdate, markAnnouncementRead } =
+    useAppUpdate()
+  // A new announcement shows here once; afterwards it stays in the bell.
+  const developerAnnouncement = announcementUnread ? latest : null
+  const link = safeLink(developerAnnouncement?.url)
 
   if (!needRefresh && !nativeUpdate && !developerAnnouncement) return null
 
@@ -30,7 +35,7 @@ export function UpdatePrompt() {
 
   const dismiss = () => {
     if (developerAnnouncement) {
-      dismissAnnouncement()
+      markAnnouncementRead()
       if (!needRefresh && !nativeUpdate) return
     }
     if (nativeUpdate) {
@@ -42,9 +47,9 @@ export function UpdatePrompt() {
   }
 
   const openDeveloperAnnouncement = () => {
-    if (!developerAnnouncement) return
-    dismissAnnouncement()
-    window.location.assign(developerAnnouncement.url)
+    if (!link) return
+    markAnnouncementRead()
+    window.location.assign(link)
   }
 
   return (
@@ -55,24 +60,26 @@ export function UpdatePrompt() {
       <RefreshCw className="size-4 shrink-0 text-cyan" aria-hidden="true" />
       <p className="flex-1 text-sm">
         {developerAnnouncement
-          ? developerAnnouncement.message
+          ? `${developerAnnouncement.title}: ${developerAnnouncement.message}`
           : nativeUpdate
             ? `ARACHNEX ${nativeUpdate.version} is available.`
             : 'A new version of ARACHNEX is ready.'}
       </p>
-      <button
-        type="button"
-        onClick={
-          developerAnnouncement
-            ? openDeveloperAnnouncement
-            : nativeUpdate
-              ? updateNative
-              : () => void updateServiceWorker(true)
-        }
-        className="rounded-ctl bg-signal px-3 py-1.5 text-sm font-medium hover:bg-signal-hover"
-      >
-        {developerAnnouncement ? 'View update' : nativeUpdate ? 'Download' : 'Reload'}
-      </button>
+      {!(developerAnnouncement && !link) && (
+        <button
+          type="button"
+          onClick={
+            developerAnnouncement
+              ? openDeveloperAnnouncement
+              : nativeUpdate
+                ? updateNative
+                : () => void updateServiceWorker(true)
+          }
+          className="rounded-ctl bg-signal px-3 py-1.5 text-sm font-medium hover:bg-signal-hover"
+        >
+          {developerAnnouncement ? 'Open link' : nativeUpdate ? 'Download' : 'Reload'}
+        </button>
+      )}
       <button
         type="button"
         onClick={dismiss}

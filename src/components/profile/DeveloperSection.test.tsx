@@ -1,0 +1,95 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { queryClient } from '@/services/queryClient'
+import * as service from '@/services/announcements'
+import { DeveloperSection } from './DeveloperSection'
+
+vi.mock('@/services/announcements', async (original) => ({
+  ...(await original<typeof import('@/services/announcements')>()),
+  amIDeveloper: vi.fn(),
+  listAnnouncements: vi.fn(),
+  sendAnnouncement: vi.fn(),
+  deleteAnnouncement: vi.fn(),
+  listFeedback: vi.fn(),
+}))
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'dev' }, status: 'signed_in' }) }))
+
+const sent = { id: 'a1', title: 'New APK', message: 'Out now', url: null, created_at: '2026-12-16T01:00:00Z' }
+
+const show = () =>
+  render(
+    <QueryClientProvider client={queryClient}>
+      <DeveloperSection />
+    </QueryClientProvider>,
+  )
+
+beforeEach(() => {
+  queryClient.clear()
+  vi.mocked(service.amIDeveloper).mockReset().mockResolvedValue(true)
+  vi.mocked(service.listAnnouncements).mockReset().mockResolvedValue([sent])
+  vi.mocked(service.sendAnnouncement).mockReset().mockResolvedValue('a2')
+  vi.mocked(service.deleteAnnouncement).mockReset().mockResolvedValue()
+  vi.mocked(service.listFeedback).mockReset().mockResolvedValue([
+    { username: 'mira', rating: 4, feedback: 'Add dark tiles', updated_at: '2026-12-16T02:00:00Z' },
+  ])
+})
+
+describe('DeveloperSection', () => {
+  it('is hidden for normal users', async () => {
+    vi.mocked(service.amIDeveloper).mockResolvedValue(false)
+    show()
+    await waitFor(() => expect(service.amIDeveloper).toHaveBeenCalled())
+    expect(screen.queryByRole('heading', { name: 'Developer' })).not.toBeInTheDocument()
+  })
+
+  it('sends after confirming', async () => {
+    show()
+    await userEvent.type(await screen.findByLabelText('Title'), 'Version 1.5')
+    await userEvent.type(screen.getByLabelText('Message'), 'Download the new APK.')
+    await userEvent.type(screen.getByLabelText(/Link/), 'https://github.com/vskib/arachnex/releases/latest')
+    await userEvent.click(screen.getByRole('button', { name: 'Send to everyone' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('This notifies every ARACHNEX user.')
+    expect(service.sendAnnouncement).not.toHaveBeenCalled()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send' }))
+    expect(service.sendAnnouncement).toHaveBeenCalledWith({
+      title: 'Version 1.5',
+      message: 'Download the new APK.',
+      url: 'https://github.com/vskib/arachnex/releases/latest',
+    })
+    await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue(''))
+    await waitFor(() => expect(service.listAnnouncements).toHaveBeenCalledTimes(2))
+  })
+
+  it('limits lengths', async () => {
+    show()
+    expect(await screen.findByLabelText('Title')).toHaveAttribute('maxLength', '80')
+    expect(screen.getByLabelText('Message')).toHaveAttribute('maxLength', '500')
+  })
+
+  it('shows the hourly limit error', async () => {
+    vi.mocked(service.sendAnnouncement).mockRejectedValue({ code: 'AX429', message: 'You can send 3 announcements an hour' })
+    show()
+    await userEvent.type(await screen.findByLabelText('Title'), 'Hi')
+    await userEvent.type(screen.getByLabelText('Message'), 'There')
+    await userEvent.click(screen.getByRole('button', { name: 'Send to everyone' }))
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Send' }))
+    expect(await screen.findByText(/You can send 3 announcements an hour/)).toBeInTheDocument()
+  })
+
+  it('deletes a sent announcement', async () => {
+    show()
+    const item = (await screen.findByText('New APK')).closest('li')!
+    await userEvent.click(within(item).getByRole('button', { name: 'Delete' }))
+    expect(service.deleteAnnouncement).toHaveBeenCalledWith('a1')
+  })
+
+  it('lists feedback with username, stars and text', async () => {
+    show()
+    const item = (await screen.findByText('Add dark tiles')).closest('li')!
+    expect(item).toHaveTextContent('mira')
+    expect(item).toHaveTextContent('4/5')
+  })
+})

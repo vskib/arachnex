@@ -134,7 +134,7 @@ PWA updates are detected automatically by the service worker and show a reload n
 For Android APK releases:
 
 1. Increase `versionCode` and `versionName` in `android/app/build.gradle` for every release.
-2. Update `public/app-version.json` with the matching `versionName`, download URL, and optional developer announcement.
+2. Update `public/app-version.json` with the matching `versionName` and download URL. To tell everyone about it, send an announcement from the Developer section (below).
 3. Commit and push the changes, then publish a `v*` tag, for example `git tag v1.2 && git push origin v1.2`.
 4. The `Build and publish Android APK` GitHub Actions workflow builds `ARACHNEX.apk` and attaches it to the GitHub Release.
 5. Deploy the web app so both PWA users and native Android users receive the latest version information.
@@ -142,6 +142,19 @@ For Android APK releases:
 The Android app checks the manifest on startup and offers a download. Dismissing the notice for a version keeps it hidden until a newer version is published.
 
 APK files are release assets and are not stored or committed in the repository.
+
+### Developer account and announcements
+
+One account can be the ARACHNEX developer. It gets a **Developer** section in Profile to send an announcement to every user, see what was sent, delete it, and read the feedback people write with their ratings. An announcement appears in everyone's bell (the newest from the last 30 days) and is pushed once to every device with notifications on. At most 3 can be sent an hour.
+
+Nothing in the app can make an account the developer. After migration `0020`, run this once in the Supabase SQL editor with your own email:
+
+```sql
+insert into private.developers (user_id)
+select id from auth.users where email = 'you@example.com';
+```
+
+To remove it: `delete from private.developers;`
 
 ### Android release signing
 

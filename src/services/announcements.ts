@@ -1,0 +1,70 @@
+import { getSupabase } from './supabase'
+import type { AnnouncementRow, AppFeedbackRow } from '@/types/database'
+
+/** What the bell shows. `url` is '' when there is no link. */
+export interface DeveloperAnnouncement {
+  id: string
+  title: string
+  message: string
+  url: string
+}
+
+export const ANNOUNCEMENT_TITLE_MAX = 80
+export const ANNOUNCEMENT_MESSAGE_MAX = 500
+const SHOWN_FOR_DAYS = 30
+
+/** The link if it's safe to open from the bell, else null. */
+export function safeLink(url: string | null | undefined): string | null {
+  return url && /^https:\/\/\S+$/.test(url) ? url : null
+}
+
+export async function amIDeveloper(): Promise<boolean> {
+  const { data, error } = await getSupabase().rpc('am_i_developer')
+  if (error) throw error
+  return data === true
+}
+
+/** The newest announcement from the last 30 days, for the bell. */
+export async function latestAnnouncement(): Promise<DeveloperAnnouncement | null> {
+  const since = new Date(Date.now() - SHOWN_FOR_DAYS * 86_400_000).toISOString()
+  const { data, error } = await getSupabase()
+    .from('announcements')
+    .select('id,title,message,url,created_at')
+    .gte('created_at', since)
+    .order('created_at', { ascending: false })
+    .limit(1)
+  if (error) throw error
+  const row = data?.[0]
+  return row ? { id: row.id, title: row.title, message: row.message, url: safeLink(row.url) ?? '' } : null
+}
+
+export async function listAnnouncements(): Promise<AnnouncementRow[]> {
+  const { data, error } = await getSupabase()
+    .from('announcements')
+    .select('id,title,message,url,created_at')
+    .order('created_at', { ascending: false })
+    .limit(20)
+  if (error) throw error
+  return data ?? []
+}
+
+export async function sendAnnouncement(input: { title: string; message: string; url?: string }): Promise<string> {
+  const { data, error } = await getSupabase().rpc('send_announcement', {
+    p_title: input.title.trim(),
+    p_message: input.message.trim(),
+    p_url: input.url?.trim() || null,
+  })
+  if (error) throw error
+  return data as string
+}
+
+export async function deleteAnnouncement(id: string): Promise<void> {
+  const { error } = await getSupabase().rpc('delete_announcement', { p_id: id })
+  if (error) throw error
+}
+
+export async function listFeedback(): Promise<AppFeedbackRow[]> {
+  const { data, error } = await getSupabase().rpc('list_app_feedback')
+  if (error) throw error
+  return (data as AppFeedbackRow[] | null) ?? []
+}

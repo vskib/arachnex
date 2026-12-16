@@ -139,6 +139,14 @@ _Last updated: 2026-12-14 · Phases 1–5 implemented. **Not yet deployed**, and
 - `tag` and `key` are the same in `private.push_message()` and in the app's own notifications, so an alert that comes both ways shows once.
 - The server's text has no clock times: it doesn't know the reader's time zone.
 
+## Rating feedback and developer announcements (migrations 0019, 0020)
+
+- `app_ratings.feedback`: optional, up to 500 characters, saved through `save_app_rating(rating, feedback)`. Readable by its author and, through `list_app_feedback()`, by the developer. `app_ratings_public` never includes it.
+- The developer is listed in `private.developers`, added by SQL only (README, "Developer account"). Every developer function checks it again (`AX403`).
+- `send_announcement` writes `public.announcements` (readable by everyone signed in) and queues one `announcement` push to every device, the sender's too, with no circle. The push opens the app; the link is only in the bell, because a push tap only opens in-app paths. At most 3 sends an hour, counted from a log that deleting doesn't change.
+- The bell reads the newest announcement from the last 30 days from Supabase; `public/app-version.json` now only carries the APK version. The app no longer raises its own Android notification for announcements, since the push already does.
+- Letting go of your own thread plays a short cut-and-drop animation (a fade with reduced motion), at most 1.5 s.
+
 ## Security hardening (migration 0012)
 
 - A wrong invitation code answers with a 404 the function sets itself (`response.status`) instead of a raised error, because raising would roll back the count of wrong guesses. Clients see no difference; SQL callers get `{code, message}` back.
@@ -190,6 +198,11 @@ _Last updated: 2026-12-14 · Phases 1–5 implemented. **Not yet deployed**, and
 | `20261213000013_places.sql` | Places, arrival and departure alerts. Needs 0012 |
 | `20261214000014_push.sql` | Push devices, queue and minute job. Needs 0013 |
 | `20261214000015_thread_arrival.sql` | Safety threads that let go on reaching a saved place. Needs 0011 and 0013 |
+| `20261214000016_android_push.sql` | Android (FCM) devices for push |
+| `20261214000017_app_ratings.sql` | App ratings and the public landing-page view |
+| `20261215000018_app_ratings_rpc.sql` | `save_app_rating` |
+| `20261216000019_app_feedback.sql` | Optional written feedback with ratings |
+| `20261216000020_announcements.sql` | Developer account, announcements, `announcement` push to every device. Needs 0014 and 0019 |
 
 ## Testing status
 

@@ -1,10 +1,4 @@
 {
   "version": "1.4",
-  "downloadUrl": "https://github.com/vskib/arachnex/releases/latest/download/ARACHNEX.apk",
-  "announcement": {
-    "id": "arachnex-developer-update-2026-12-14-2142",
-    "title": "New ARACHNEX update",
-    "message": "A new developer update is available. Open the GitHub repository to see what's new.",
-    "url": "https://github.com/vskib/arachnex/releases/latest"
-  }
+  "downloadUrl": "https://github.com/vskib/arachnex/releases/latest/download/ARACHNEX.apk"
 }

@@ -81,46 +81,4 @@ describe('Android app updates', () => {
     expect(await notifyNativeAppUpdate(update)).toBe(false)
   })
 
-  it('loads a developer announcement from the app manifest', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        announcement: {
-          id: 'announcement-1',
-          title: 'ARACHNEX update available',
-          message: 'Check the GitHub repository to download the latest APK.',
-          url: 'https://github.com/vskib/arachnex/releases/latest',
-        },
-      }),
-    }))
-
-    const { checkDeveloperAnnouncement } = await import('./appUpdate')
-    expect(await checkDeveloperAnnouncement()).toEqual({
-      id: 'announcement-1',
-      title: 'ARACHNEX update available',
-      message: 'Check the GitHub repository to download the latest APK.',
-      url: 'https://github.com/vskib/arachnex/releases/latest',
-    })
-  })
-
-  it('schedules one Android notification per developer announcement', async () => {
-    const announcement = {
-      id: 'announcement-1',
-      title: 'ARACHNEX update available',
-      message: 'Check the GitHub repository to download the latest APK.',
-      url: 'https://github.com/vskib/arachnex/releases/latest',
-    }
-    const { notifyDeveloperAnnouncement } = await import('./appUpdate')
-
-    expect(await notifyDeveloperAnnouncement(announcement)).toBe(true)
-    expect(scheduleNotification).toHaveBeenCalledWith({
-      notifications: [expect.objectContaining({
-        title: 'ARACHNEX update available',
-        channelId: 'developer-announcements',
-        extra: { announcementUrl: announcement.url },
-      })],
-    })
-    expect(await notifyDeveloperAnnouncement(announcement)).toBe(false)
-  })
 })

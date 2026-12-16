@@ -193,6 +193,21 @@ export type AppRatingPublicRow = {
   updated_at: string
 }
 
+export type AnnouncementRow = {
+  id: string
+  title: string
+  message: string
+  url: string | null
+  created_at: string
+}
+
+export type AppFeedbackRow = {
+  username: string
+  rating: number
+  feedback: string
+  updated_at: string
+}
+
 export type UserSettingsRow = {
   user_id: string
   notify_members: boolean
@@ -224,12 +239,17 @@ export interface Database {
         Pick<AppRatingRow, 'user_id' | 'rating'>,
         Partial<Pick<AppRatingRow, 'rating'>>
       >
+      announcements: Table<AnnouncementRow, never, never>
     }
     Views: {
       app_ratings_public: Table<AppRatingPublicRow, never, never>
     }
     Functions: {
       save_app_rating: { Args: { p_rating: number; p_feedback?: string | null }; Returns: undefined }
+      am_i_developer: { Args: Record<string, never>; Returns: boolean }
+      send_announcement: { Args: { p_title: string; p_message: string; p_url?: string | null }; Returns: string }
+      delete_announcement: { Args: { p_id: string }; Returns: undefined }
+      list_app_feedback: { Args: Record<string, never>; Returns: AppFeedbackRow[] }
       create_circle: { Args: { p_name: string; p_description?: string | null }; Returns: string }
       create_invitation: {
         Args: { p_circle: string; p_expires_in_hours?: number; p_max_uses?: number }

@@ -1,15 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useLatestAnnouncement } from '@/hooks/useAnnouncements'
+import type { DeveloperAnnouncement } from '@/services/announcements'
 import {
-  checkDeveloperAnnouncement,
   checkNativeAppUpdate,
   dismissAppUpdate,
   isDeveloperAnnouncementRead,
   markDeveloperAnnouncementRead,
-  notifyDeveloperAnnouncement,
   notifyNativeAppUpdate,
   onNativeAppUpdateTap,
   type AppUpdate,
-  type DeveloperAnnouncement,
 } from '@/services/appUpdate'
 
 interface AppUpdateContextValue {
@@ -17,7 +16,6 @@ interface AppUpdateContextValue {
   developerAnnouncement: DeveloperAnnouncement | null
   dismissNativeUpdate: () => void
   markAnnouncementRead: () => void
-  dismissAnnouncement: () => void
   announcementUnread: boolean
 }
 
@@ -25,8 +23,14 @@ const AppUpdateContext = createContext<AppUpdateContextValue | null>(null)
 
 export function AppUpdateProvider({ children }: { children: ReactNode }) {
   const [nativeUpdate, setNativeUpdate] = useState<AppUpdate | null>(null)
-  const [developerAnnouncement, setDeveloperAnnouncement] = useState<DeveloperAnnouncement | null>(null)
-  const [announcementUnread, setAnnouncementUnread] = useState(false)
+  // From the database once signed in. Its push already reached phones that
+  // have notifications on, so nothing is raised on the device here.
+  const developerAnnouncement = useLatestAnnouncement().data ?? null
+  const [readNow, setReadNow] = useState<string | null>(null)
+  const announcementUnread =
+    developerAnnouncement !== null &&
+    readNow !== developerAnnouncement.id &&
+    !isDeveloperAnnouncementRead(developerAnnouncement.id)
 
   useEffect(() => {
     const stopUpdateTap = onNativeAppUpdateTap()
@@ -38,15 +42,6 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
           console.error('[app-update] notification failed', error),
         )
       }
-    })
-
-    void checkDeveloperAnnouncement().then((announcement) => {
-      if (!announcement) return
-      setDeveloperAnnouncement(announcement)
-      setAnnouncementUnread(!isDeveloperAnnouncementRead(announcement.id))
-      void notifyDeveloperAnnouncement(announcement).catch((error: unknown) =>
-        console.error('[developer-announcement] notification failed', error),
-      )
     })
 
     return stopUpdateTap
@@ -63,13 +58,7 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
     markAnnouncementRead: () => {
       if (!developerAnnouncement) return
       markDeveloperAnnouncementRead(developerAnnouncement.id)
-      setAnnouncementUnread(false)
-    },
-    dismissAnnouncement: () => {
-      if (!developerAnnouncement) return
-      markDeveloperAnnouncementRead(developerAnnouncement.id)
-      setAnnouncementUnread(false)
-      setDeveloperAnnouncement(null)
+      setReadNow(developerAnnouncement.id)
     },
     announcementUnread,
   }), [nativeUpdate, developerAnnouncement, announcementUnread])

@@ -9,6 +9,7 @@ import { useNow } from '@/hooks/useLocation'
 import { usePopover } from '@/hooks/usePopover'
 import { describeError } from '@/services/errors'
 import { useAppUpdate } from '@/components/app/AppUpdateProvider'
+import { safeLink } from '@/services/announcements'
 import { useCircleStore } from '@/stores/circleStore'
 import { formatRelativeTime } from '@/utils/formatting'
 
@@ -102,28 +103,16 @@ export function NotificationCenter() {
               )}
               {announcement && (
                 <li>
-                  <a
-                    href={announcement.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() => {
+                  <AnnouncementItem
+                    title={announcement.title}
+                    message={announcement.message}
+                    link={safeLink(announcement.url)}
+                    unread={announcementUnread}
+                    onOpen={() => {
                       markAnnouncementRead()
                       setOpen(false)
                     }}
-                    className="flex gap-3 px-4 py-3 hover:bg-panel/60"
-                  >
-                    <Megaphone className="mt-0.5 size-4 shrink-0 text-cyan" aria-hidden="true" />
-                    <span className="min-w-0 flex-1 text-sm">
-                      <span className="block font-medium">{announcement.title}</span>
-                      <span className="block break-words text-silver">{announcement.message}</span>
-                      <span className="mt-1 block text-xs text-cyan">Open GitHub repository</span>
-                    </span>
-                    {announcementUnread && (
-                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-cyan">
-                        <span className="sr-only">New</span>
-                      </span>
-                    )}
-                  </a>
+                  />
                 </li>
               )}
               {items.map((e) => {
@@ -165,5 +154,40 @@ export function NotificationCenter() {
         </section>
       )}
     </div>
+  )
+}
+
+interface AnnouncementItemProps {
+  title: string
+  message: string
+  /** Opened in the browser; null when there's none, or it isn't https. */
+  link: string | null
+  unread: boolean
+  onOpen: () => void
+}
+
+/** A message from the ARACHNEX developer to everyone. */
+function AnnouncementItem({ title, message, link, unread, onOpen }: AnnouncementItemProps) {
+  const body = (
+    <>
+      <Megaphone className="mt-0.5 size-4 shrink-0 text-cyan" aria-hidden="true" />
+      <span className="min-w-0 flex-1 text-sm">
+        <span className="block font-medium">{title}</span>
+        <span className="block break-words text-silver">{message}</span>
+        {link && <span className="mt-1 block text-xs text-cyan">Open link</span>}
+      </span>
+      {unread && (
+        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-cyan">
+          <span className="sr-only">New</span>
+        </span>
+      )}
+    </>
+  )
+  return link ? (
+    <a href={link} target="_blank" rel="noreferrer" onClick={onOpen} className="flex gap-3 px-4 py-3 hover:bg-panel/60">
+      {body}
+    </a>
+  ) : (
+    <div className="flex gap-3 px-4 py-3">{body}</div>
   )
 }
