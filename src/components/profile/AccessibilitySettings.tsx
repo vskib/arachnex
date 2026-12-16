@@ -58,7 +58,7 @@ export function AccessibilitySettings() {
             ))}
           </div>
           <div className="mt-3 rounded-ctl border border-line p-3" aria-hidden="true">
-            <p className="font-semibold text-white">Miguel</p>
+            <p className="font-semibold text-white">Kiven</p>
             <p className="text-sm text-live">At Home, just now</p>
           </div>
         </div>

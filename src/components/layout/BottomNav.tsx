@@ -17,8 +17,8 @@ export function BottomNav() {
               end={to === '/'}
               className={({ isActive }) =>
                 to === '/sos'
-                  ? `flex h-13 flex-col items-center justify-center gap-0.5 rounded-full bg-alert text-[0.6875rem] font-semibold text-abyss ${
-                      isActive ? 'ring-2 ring-white' : ''
+                  ? `flex h-13 flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] font-semibold text-abyss relative isolate before:absolute before:inset-x-1.5 before:inset-y-1 before:-z-10 before:rounded-full before:bg-alert ${
+                      isActive ? 'before:ring-2 before:ring-white' : ''
                     }`
                   : `flex h-13 flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] transition-colors ${
                       isActive
