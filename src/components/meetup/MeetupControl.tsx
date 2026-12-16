@@ -37,6 +37,9 @@ function MeetupForm({ circleId, start, onDone }: { circleId: string; start: { la
   const [name, setName] = useState('')
   const [when, setWhen] = useState(() => toLocalInput(new Date(Math.ceil((Date.now() + HOUR) / 900_000) * 900_000)))
   const [spot, setSpot] = useState<Spot | null>(null)
+  // Where the map opens. Kept as it was then: a new object moves the map,
+  // and my location refreshes while I'm picking the spot.
+  const [target] = useState(start)
   const [error, setError] = useState<string | null>(null)
 
   function submit(e: FormEvent) {
@@ -65,10 +68,10 @@ function MeetupForm({ circleId, start, onDone }: { circleId: string; start: { la
       />
       <TextField label="When" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
       <div>
-        <p className="mb-1.5 text-sm font-medium">Move the map to put the pin on the spot</p>
+        <p className="mb-1.5 text-sm font-medium">Tap the spot, or drag the map under the pin</p>
         <div className="h-56 overflow-hidden rounded-ctl border border-line-strong bg-abyss [@media(max-height:700px)]:h-40">
           <Suspense fallback={<p className="p-4 text-sm text-silver">Loading map…</p>}>
-            <PlacePicker target={start} radiusM={150} onMove={setSpot} />
+            <PlacePicker target={target} radiusM={150} onMove={setSpot} />
           </Suspense>
         </div>
       </div>

@@ -64,6 +64,7 @@ export default function PlacePicker({ target, radiusM, onMove }: PlacePickerProp
       const c = map.getCenter().wrap()
       latest.current.onMove({ latitude: c.lat, longitude: c.lng, zoom: map.getZoom() })
     }
+    map.on('click', (e) => map.easeTo({ center: e.lngLat }))
     map.on('move', report)
     map.on('load', report)
     return () => {
@@ -83,7 +84,7 @@ export default function PlacePicker({ target, radiusM, onMove }: PlacePickerProp
   if (failed) return <p className="p-4 text-sm text-silver">This device can’t display the map.</p>
   return (
     <div className="relative size-full">
-      <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} role="region" aria-label="Map. Move it until the pin is on the place." />
+      <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} role="region" aria-label="Map. Tap the place, or move the map until the pin is on it." />
       <MapPin
         className="pointer-events-none absolute top-1/2 left-1/2 size-8 -translate-x-1/2 -translate-y-full fill-abyss text-cyan"
         aria-hidden="true"

@@ -172,7 +172,7 @@ export default function Tracker() {
         </div>
 
         <div
-          className={`pointer-events-none absolute left-3 flex max-w-[calc(100%-1.5rem)] ${
+          className={`absolute left-3 flex max-w-[calc(100%-1.5rem)] ${
             wide ? 'bottom-3' : 'bottom-[11.5rem] [@media(max-height:500px)]:bottom-[7rem]'
           }`}
         >

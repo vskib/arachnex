@@ -6,6 +6,7 @@ import type { Meetup } from '@/services/meetup'
 import type { MemberPresence } from '@/utils/presence'
 import { MeetupControl } from './MeetupControl'
 
+const targets = vi.hoisted(() => [] as unknown[])
 const service = vi.hoisted(() => ({
   getMeetup: vi.fn(),
   createMeetup: vi.fn(),
@@ -14,8 +15,9 @@ const service = vi.hoisted(() => ({
 }))
 vi.mock('@/services/meetup', () => service)
 vi.mock('@/components/place/PlacePicker', () => ({
-  default: ({ onMove }: { onMove: (s: object) => void }) => (
+  default: ({ target, onMove }: { target: unknown; onMove: (s: object) => void }) => (
     <>
+      {void targets.push(target)}
       <button type="button" onClick={() => onMove({ latitude: 14.5, longitude: 121, zoom: 5 })}>
         far
       </button>
@@ -109,6 +111,25 @@ describe('MeetupControl', () => {
     expect(service.cancelMeetup).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: 'Yes, cancel it' }))
     expect(service.cancelMeetup).toHaveBeenCalledWith('m')
+  })
+
+  it('leaves the map alone when my location refreshes while I’m picking the spot', async () => {
+    service.getMeetup.mockResolvedValue({ available: true, meetup: null })
+    const at = () => [{ ...person('me', 'Me', true), location: { latitude: 14.6, longitude: 121 } } as unknown as MemberPresence]
+    const client = new QueryClient()
+    const ui = () => (
+      <QueryClientProvider client={client}>
+        <MeetupControl circleId="c" presences={at()} now={now} onShowOnMap={() => {}} onMeetup={() => {}} />
+      </QueryClientProvider>
+    )
+    const { rerender } = render(ui())
+    await userEvent.click(await screen.findByRole('button', { name: 'Meet up' }))
+    await screen.findByRole('button', { name: 'near' })
+    targets.length = 0
+    rerender(ui())
+    rerender(ui())
+    expect(targets.length).toBeGreaterThan(0)
+    expect(new Set(targets).size).toBe(1)
   })
 
   it('creates one, but not from a zoomed-out map', async () => {

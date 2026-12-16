@@ -95,7 +95,7 @@ export function PlaceForm({ circleId, start, onDone }: PlaceFormProps) {
           </Suspense>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-silver">Move the map to put the pin on the place.</p>
+          <p className="text-sm text-silver">Tap the place, or drag the map under the pin.</p>
           <Button
             variant="secondary"
             icon={<LocateFixed className="size-4" aria-hidden="true" />}

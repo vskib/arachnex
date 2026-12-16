@@ -76,4 +76,28 @@ export function applyArachnexTheme(map: MapLibreMap) {
         break
     }
   }
+  addPlaceNames(map)
+}
+
+/** The dark style names streets and districts only. This adds malls, schools, churches and the like. */
+function addPlaceNames(map: MapLibreMap) {
+  if (!map.getSource('openmaptiles') || map.getLayer('ax-poi')) return
+  map.addLayer({
+    id: 'ax-poi',
+    type: 'symbol',
+    source: 'openmaptiles',
+    'source-layer': 'poi',
+    minzoom: 13,
+    // Best known first, and more of them the closer you zoom.
+    filter: ['all', ['has', 'name'], ['<=', ['get', 'rank'], ['step', ['zoom'], 6, 15, 20, 16, 60]]],
+    layout: {
+      'text-field': ['coalesce', ['get', 'name:latin'], ['get', 'name']],
+      'text-font': ['Noto Sans Regular'],
+      'text-size': 11,
+      'text-max-width': 8,
+      'text-padding': 6,
+      'symbol-sort-key': ['get', 'rank'],
+    },
+    paint: { 'text-color': C.silver, 'text-halo-color': C.abyss, 'text-halo-width': 1.4 },
+  })
 }
