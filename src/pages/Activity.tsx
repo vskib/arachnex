@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { MessageSquare } from 'lucide-react'
+import { Disclosure, Group } from '@/components/ui/grouped'
 import { ActivityTimeline } from '@/components/activity/ActivityTimeline'
 import { CheckInForm } from '@/components/activity/CheckInForm'
 import { ThreadPanel } from '@/components/thread/ThreadPanel'
@@ -36,15 +38,15 @@ export default function Activity() {
       )}
       {circle && (
         <>
-          {user && (
-            <div className="mt-6" data-tour="thread">
-              <ThreadPanel key={circle.id} circleId={circle.id} circleName={circle.name} myUserId={user.id} />
-            </div>
-          )}
-          <div className="mt-6">
-            <CheckInForm key={circle.id} circleId={circle.id} circleName={circle.name} />
+          <div data-tour="thread">
+            <Group title="Safety">
+              {user && <ThreadPanel key={circle.id} circleId={circle.id} circleName={circle.name} myUserId={user.id} collapsible />}
+              <Disclosure key={`check-in:${circle.id}`} icon={MessageSquare} label="Check in" sub={`Tell ${circle.name} how you’re doing`}>
+                <CheckInForm circleId={circle.id} circleName={circle.name} />
+              </Disclosure>
+            </Group>
           </div>
-          <div className="mt-8">
+          <div className="mt-5">
             {activity.isLoading && <p className="text-silver">Loading activity…</p>}
             {activity.isError && (
               <Notice tone="error">Couldn’t load the activity. {describeError(activity.error)}</Notice>

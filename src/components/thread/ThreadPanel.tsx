@@ -1,3 +1,5 @@
+import { Cable } from 'lucide-react'
+import { RowButton } from '@/components/ui/grouped'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { Avatar } from '@/components/ui/Avatar'
@@ -38,10 +40,13 @@ interface ThreadPanelProps {
   circleId: string
   circleName: string
   myUserId: string
+  /** Put the form behind a row. A running thread is never hidden. */
+  collapsible?: boolean
 }
 
 /** This circle's safety threads: mine, or the form to tie one, then everyone else's. */
-export function ThreadPanel({ circleId, circleName, myUserId }: ThreadPanelProps) {
+export function ThreadPanel({ circleId, circleName, myUserId, collapsible = false }: ThreadPanelProps) {
+  const [open, setOpen] = useState(!collapsible)
   const threads = useThreads()
   const now = useNow(10_000)
   const sharing = useMySharing().data?.[circleId] === 'on'
@@ -73,13 +78,28 @@ export function ThreadPanel({ circleId, circleName, myUserId }: ThreadPanelProps
     )
 
   return (
-    <section aria-labelledby="thread-heading" className="rounded-panel border border-line bg-deep">
+    <section
+      aria-label={collapsible ? 'Safety threads' : undefined}
+      aria-labelledby={collapsible ? undefined : 'thread-heading'}
+      className={collapsible ? '' : 'rounded-panel border border-line bg-deep'}
+    >
       {/* Someone who is late comes before anything else. */}
       {list(others.filter(isLate), 'border-b')}
-      <div className="p-4 sm:p-5">
-        <h2 id="thread-heading" className="font-sans text-base font-semibold">
-          {mine || letGo ? 'Your safety thread' : 'Heading out?'}
-        </h2>
+      {collapsible && !mine && !letGo && !(threads.isError && !threads.data) && (
+        <RowButton
+          icon={Cable}
+          label="Tie a safety thread"
+          sub="Your circle checks on you if you don’t arrive"
+          open={open}
+          onClick={() => setOpen(!open)}
+        />
+      )}
+      <div className={!collapsible || open || mine || letGo || (threads.isError && !threads.data) ? 'p-4 sm:p-5' : 'hidden'}>
+        {(!collapsible || mine || letGo) && (
+          <h2 id="thread-heading" className="font-sans text-base font-semibold">
+            {mine || letGo ? 'Your safety thread' : 'Heading out?'}
+          </h2>
+        )}
         {threads.isError && !threads.data ? (
           <div className="mt-3">
             <Notice tone="error">Couldn’t load safety threads. {describeError(threads.error)}</Notice>
@@ -94,7 +114,7 @@ export function ThreadPanel({ circleId, circleName, myUserId }: ThreadPanelProps
             </p>
           </>
         ) : (
-          threads.data && <TieForm circleId={circleId} circleName={circleName} sharing={sharing} now={now} />
+          open && threads.data && <TieForm circleId={circleId} circleName={circleName} sharing={sharing} now={now} />
         )}
       </div>
       {list(others.filter((t) => !isLate(t)), 'border-t')}

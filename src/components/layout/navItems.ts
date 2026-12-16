@@ -9,7 +9,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Tracker', icon: Radar },
   { to: '/circle', label: 'My circle', icon: UsersRound },
-  { to: '/activity', label: 'Activity', icon: Activity },
   { to: '/sos', label: 'SOS', icon: Siren },
+  { to: '/activity', label: 'Activity', icon: Activity },
   { to: '/profile', label: 'Profile', icon: UserRound },
 ]

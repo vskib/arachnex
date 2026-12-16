@@ -64,6 +64,21 @@ describe('ThreadPanel', () => {
     expect(sent.minutes).toBeLessThanOrEqual(35)
   })
 
+  it('keeps the form behind a row when collapsible', async () => {
+    show(<ThreadPanel circleId="c1" circleName="Family" myUserId="me" collapsible />)
+    const row = await screen.findByRole('button', { name: /Tie a safety thread/ })
+    expect(screen.queryByLabelText('There by')).not.toBeInTheDocument()
+    await userEvent.click(row)
+    expect(screen.getByLabelText('There by')).toBeInTheDocument()
+  })
+
+  it('never hides a running thread behind the row', async () => {
+    given(thread({ ownerId: 'me', dueAt: inMinutes(20) }))
+    show(<ThreadPanel circleId="c1" circleName="Family" myUserId="me" collapsible />)
+    expect(await screen.findByRole('button', { name: 'I’m safe, let go' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Tie a safety thread/ })).not.toBeInTheDocument()
+  })
+
   it('does not accept a time under five minutes away', async () => {
     show(panel)
     const d = new Date(Date.now() + 2 * 60_000)

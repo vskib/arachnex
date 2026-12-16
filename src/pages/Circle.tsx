@@ -1,8 +1,8 @@
 import { useOnline } from '@/hooks/useOnline'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { MailPlus, Pencil, Plus, UsersRound } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { MailPlus, MapPin, Pencil, Plus, UserPlus, UsersRound } from 'lucide-react'
+import { Disclosure, Group, RowButton } from '@/components/ui/grouped'
 import { Dialog } from '@/components/ui/Dialog'
 import { Notice } from '@/components/ui/Notice'
 import { CircleNameForm } from '@/components/circle/CircleNameForm'
@@ -89,7 +89,7 @@ export default function Circle() {
   )
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-6 md:px-8 md:py-10">
+    <div className="mx-auto max-w-xl px-5 py-6 md:px-8 md:py-10">
       {joined && (
         <div className="mb-6">
           <Notice tone="success">
@@ -105,76 +105,85 @@ export default function Circle() {
         </div>
       )}
 
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="truncate text-3xl">{selected.name}</h1>
-            {canEditCircle(selected.myRole) && (
-              <button
-                type="button"
-                onClick={() => setDialog('rename')}
-                aria-label={`Rename ${selected.name}`}
-                className="rounded-ctl p-2 text-silver hover:bg-panel hover:text-white"
-              >
-                <Pencil className="size-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <p className="mt-1 text-sm text-silver">
-            You’re {selected.myRole === 'owner' ? 'the owner' : selected.myRole === 'admin' ? 'an admin' : 'a member'}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-end gap-3" data-tour="circle-start">
-          <Button variant="secondary" icon={<MailPlus className="size-4" aria-hidden="true" />} onClick={() => setDialog('join')}>
-            Join with a code
-          </Button>
-          <Button variant="secondary" icon={<Plus className="size-4" aria-hidden="true" />} onClick={() => setDialog('create')}>
-            New circle
-          </Button>
-        </div>
+      <header>
+        <h1 className="text-3xl break-words">{selected.name}</h1>
+        <p className="mt-1 text-sm text-silver">
+          You’re {selected.myRole === 'owner' ? 'the owner' : selected.myRole === 'admin' ? 'an admin' : 'a member'}
+        </p>
       </header>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex flex-col gap-6">
-          {me && <SharingControls circleId={selected.id} circleName={selected.name} mode={me.sharing} live={liveIds.has(me.userId)} />}
-          {me && members.data && (
-            <PlacesSection
-              key={selected.id}
-              circleId={selected.id}
-              circleName={selected.name}
-              members={members.data}
-              myUserId={user.id}
-              myRole={selected.myRole}
-            />
-          )}
-          {members.isLoading && <p className="text-silver">Loading members…</p>}
-          {members.isError && (online || !members.data) && <Notice tone="error">Couldn’t load members. {describeError(members.error)}</Notice>}
-          {members.data && (
-            <MemberList
-              circleId={selected.id}
-              circleName={selected.name}
-              members={members.data}
-              myUserId={user.id}
-              myRole={selected.myRole}
-              liveIds={liveIds}
-            />
-          )}
-        </div>
+      {me && (
+        <Group title="Safety">
+          <Disclosure
+            key={selected.id}
+            icon={MapPin}
+            label="My location in this circle"
+            defaultOpen={Boolean(joined)}
+            sub={
+              me.sharing === 'on' ? (
+                <span className={liveIds.has(me.userId) ? 'text-live' : ''}>Sharing now</span>
+              ) : me.sharing === 'paused' ? (
+                'Paused'
+              ) : (
+                'Not sharing'
+              )
+            }
+          >
+            <SharingControls circleId={selected.id} circleName={selected.name} mode={me.sharing} bare />
+          </Disclosure>
+        </Group>
+      )}
 
-        <aside className="flex flex-col gap-6">
-          {isAdmin && <InvitePanel key={selected.id} circleId={selected.id} circleName={selected.name} />}
-          {!isAdmin && (
-            <p className="text-sm text-silver">Only the circle owner or an admin can invite new people.</p>
+      {members.isLoading && <p className="mt-5 text-silver">Loading members…</p>}
+      {members.isError && (online || !members.data) && (
+        <div className="mt-5">
+          <Notice tone="error">Couldn’t load members. {describeError(members.error)}</Notice>
+        </div>
+      )}
+      {members.data && (
+        <MemberList
+          circleId={selected.id}
+          circleName={selected.name}
+          members={members.data}
+          myUserId={user.id}
+          myRole={selected.myRole}
+          liveIds={liveIds}
+        >
+          {isAdmin ? (
+            <Disclosure key={selected.id} icon={UserPlus} label="Invite someone">
+              <InvitePanel circleId={selected.id} circleName={selected.name} />
+            </Disclosure>
+          ) : (
+            <p className="px-3.5 py-3 text-sm text-silver">Only the circle owner or an admin can invite new people.</p>
           )}
-          <div className="border-t border-line pt-4">
-            <LeaveCircle
-              circleId={selected.id}
-              circleName={selected.name}
-              myRole={selected.myRole}
-              memberCount={members.data?.length ?? 1}
-            />
-          </div>
-        </aside>
+        </MemberList>
+      )}
+
+      {me && members.data && (
+        <PlacesSection
+          key={selected.id}
+          circleId={selected.id}
+          circleName={selected.name}
+          members={members.data}
+          myUserId={user.id}
+          myRole={selected.myRole}
+        />
+      )}
+
+      <div data-tour="circle-start">
+        <Group title="Circle">
+          {canEditCircle(selected.myRole) && (
+            <RowButton icon={Pencil} label="Rename circle" onClick={() => setDialog('rename')} />
+          )}
+          <RowButton icon={Plus} label="New circle" onClick={() => setDialog('create')} />
+          <RowButton icon={MailPlus} label="Join with a code" onClick={() => setDialog('join')} />
+          <LeaveCircle
+            circleId={selected.id}
+            circleName={selected.name}
+            myRole={selected.myRole}
+            memberCount={members.data?.length ?? 1}
+          />
+        </Group>
       </div>
 
       <Dialog open={dialog === 'create'} onClose={() => setDialog(null)} title="New circle">

@@ -19,12 +19,14 @@ interface SharingControlsProps {
   mode: SharingMode
   /** Tighter layout for the Profile page list. */
   compact?: boolean
+  /** No card or heading of its own: it sits under a row that has them. */
+  bare?: boolean
   /** My location in this circle is live right now. */
   live?: boolean
 }
 
 /** Explicit, per-circle consent: Share / Pause / Stop. */
-export function SharingControls({ circleId, circleName, mode, compact = false, live = false }: SharingControlsProps) {
+export function SharingControls({ circleId, circleName, mode, compact = false, bare = false, live = false }: SharingControlsProps) {
   const setSharing = useSetSharing()
   const pending = setSharing.isPending ? setSharing.variables?.mode : undefined
   const change = (next: SharingMode) =>
@@ -85,6 +87,20 @@ export function SharingControls({ circleId, circleName, mode, compact = false, l
           </div>
           {buttons}
         </div>
+        {setSharing.isError && (
+          <div className="mt-3">
+            <Notice tone="error">{describeError(setSharing.error)}</Notice>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  if (bare) {
+    return (
+      <div className="p-4">
+        <p className="text-sm text-silver">{EXPLAIN[mode]}</p>
+        <div className="mt-4">{buttons}</div>
         {setSharing.isError && (
           <div className="mt-3">
             <Notice tone="error">{describeError(setSharing.error)}</Notice>

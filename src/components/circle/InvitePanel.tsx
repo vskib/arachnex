@@ -132,11 +132,8 @@ export function InvitePanel({ circleId, circleName }: { circleId: string; circle
     'mt-1.5 h-10 w-full rounded-ctl border border-line-strong bg-abyss px-2.5 text-sm text-white focus:border-cyan focus:outline-none'
 
   return (
-    <section aria-labelledby="invite-heading" className="rounded-panel border border-line bg-deep p-4 sm:p-5">
-      <h2 id="invite-heading" className="font-sans text-base font-semibold">
-        Invite people
-      </h2>
-      <p className="mt-1 text-sm text-silver">Only people with the link or code can join. Joining doesn’t share their location.</p>
+    <div className="p-4">
+      <p className="text-sm text-silver">Only people with the link or code can join. Joining doesn’t share their location.</p>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div>
@@ -222,6 +219,6 @@ export function InvitePanel({ circleId, circleName }: { circleId: string; circle
           <Notice tone="error">{describeError(invitations.error)}</Notice>
         </div>
       )}
-    </section>
+    </div>
   )
 }

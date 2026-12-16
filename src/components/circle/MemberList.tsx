@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { CARD, GROUP_TITLE } from '@/components/ui/grouped'
 import { UserMinus } from 'lucide-react'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
@@ -22,9 +23,11 @@ interface MemberListProps {
   myRole: CircleRole
   /** Members whose location is live right now. */
   liveIds?: ReadonlySet<string>
+  /** Last row of the card, e.g. Invite someone. */
+  children?: ReactNode
 }
 
-export function MemberList({ circleId, circleName, members, myUserId, myRole, liveIds }: MemberListProps) {
+export function MemberList({ circleId, circleName, members, myUserId, myRole, liveIds, children }: MemberListProps) {
   const [toRemove, setToRemove] = useState<CircleMember | null>(null)
   const remove = useRemoveMember()
 
@@ -34,19 +37,20 @@ export function MemberList({ circleId, circleName, members, myUserId, myRole, li
   }
 
   return (
-    <section aria-labelledby="members-heading">
+    <section aria-labelledby="members-heading" className="mt-5">
       <div className="flex items-baseline justify-between">
-        <h2 id="members-heading" className="font-sans text-base font-semibold">
-          Members
+        <h2 id="members-heading" className={GROUP_TITLE}>
+          People
         </h2>
         <span className="text-sm text-silver">{members.length}</span>
       </div>
 
-      <ul className="mt-3 divide-y divide-line border-y border-line">
+      <div className={`mt-2 ${CARD}`}>
+      <ul className="divide-y divide-line">
         {members.map((m) => {
           const isMe = m.userId === myUserId
           return (
-            <li key={m.userId} className="flex items-center gap-3 py-3">
+            <li key={m.userId} className="flex items-center gap-3 px-3.5 py-2.5">
               <Avatar name={m.displayName} url={m.avatarUrl} frame={m.avatarFrame} size={40} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-white">
@@ -80,6 +84,8 @@ export function MemberList({ circleId, circleName, members, myUserId, myRole, li
           )
         })}
       </ul>
+      {children}
+      </div>
 
       <Dialog open={toRemove !== null} onClose={close} title={`Remove ${toRemove?.displayName ?? ''}?`} tone="danger">
         <p className="text-silver">

@@ -19,11 +19,8 @@ export function CheckInForm({ circleId, circleName }: { circleId: string; circle
   }
 
   return (
-    <section aria-labelledby="check-in-heading" className="rounded-panel border border-line bg-deep p-4 sm:p-5">
-      <h2 id="check-in-heading" className="font-sans text-base font-semibold">
-        Check in with {circleName}
-      </h2>
-      <p className="mt-1 text-sm text-silver">Let everyone know how you’re doing. This doesn’t send your location.</p>
+    <div className="p-4">
+      <p className="text-sm text-silver">Let everyone know how you’re doing. This doesn’t send your location.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {QUICK.map((q) => (
           <Button key={q} variant="secondary" disabled={checkIn.isPending} onClick={() => send(q)}>
@@ -52,6 +49,6 @@ export function CheckInForm({ circleId, circleName }: { circleId: string; circle
         )}
         {checkIn.isSuccess && <p className="mt-3 text-sm text-cyan">Checked in. {circleName} can see it now.</p>}
       </div>
-    </section>
+    </div>
   )
 }

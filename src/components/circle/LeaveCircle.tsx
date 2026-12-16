@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { RowButton } from '@/components/ui/grouped'
 import { Dialog } from '@/components/ui/Dialog'
 import { Notice } from '@/components/ui/Notice'
 import { useLeaveCircle } from '@/hooks/useCircle'
@@ -28,7 +29,7 @@ export function LeaveCircle({ circleId, circleName, myRole, memberCount }: Leave
 
   if (ownerBlocked) {
     return (
-      <p className="text-sm text-silver">
+      <p className="px-3.5 py-3 text-sm text-silver">
         As the owner, you can leave {circleName} once you’re its only member. Remove the other members first.
       </p>
     )
@@ -36,9 +37,7 @@ export function LeaveCircle({ circleId, circleName, myRole, memberCount }: Leave
 
   return (
     <>
-      <Button variant="ghost" icon={<LogOut className="size-4" aria-hidden="true" />} onClick={() => setOpen(true)}>
-        {deletes ? 'Delete circle' : 'Leave circle'}
-      </Button>
+      <RowButton icon={LogOut} label={deletes ? 'Delete circle' : 'Leave circle'} onClick={() => setOpen(true)} />
       <Dialog open={open} onClose={close} title={deletes ? `Delete ${circleName}?` : `Leave ${circleName}?`} tone="danger">
         <p className="text-silver">
           {deletes
