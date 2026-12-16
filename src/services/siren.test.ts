@@ -138,3 +138,33 @@ describe('siren helpers', () => {
     siren.stop()
   })
 })
+
+describe('siren autoplay', () => {
+  const suspended = (resume: () => Promise<void>) =>
+    vi.stubGlobal(
+      'AudioContext',
+      class extends FakeContext {
+        state = 'suspended'
+        resume = vi.fn(async () => {
+          await resume()
+          this.state = 'running'
+        })
+      },
+    )
+
+  it('is true when the browser lets audio start without a tap', async () => {
+    suspended(async () => {})
+    const { siren } = await load()
+    await expect(siren.autoplay()).resolves.toBe(true)
+  })
+
+  it('is false when the browser holds audio back', async () => {
+    vi.useFakeTimers()
+    suspended(() => new Promise(() => {}))
+    const { siren } = await load()
+    const result = siren.autoplay()
+    await vi.advanceTimersByTimeAsync(2000)
+    await expect(result).resolves.toBe(false)
+    vi.useRealTimers()
+  })
+})

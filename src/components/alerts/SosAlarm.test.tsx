@@ -7,7 +7,7 @@ import { useSosSiren } from '@/hooks/useSosSiren'
 import { SosAlarm } from './SosAlarm'
 
 vi.mock('@/services/siren', () => ({
-  siren: { unlock: vi.fn(() => true), start: vi.fn(), stop: vi.fn(), nudge: vi.fn(), ready: vi.fn(() => false) },
+  siren: { unlock: vi.fn(() => true), start: vi.fn(), stop: vi.fn(), nudge: vi.fn(), ready: vi.fn(() => false), autoplay: vi.fn(async () => false) },
 }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }))
 vi.mock('@/hooks/useCircle', () => ({ useMyCircles: () => ({ data: [{ id: 'c1', name: 'Family' }] }) }))
@@ -44,6 +44,7 @@ const press = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(siren.ready).mockReturnValue(false)
+  vi.mocked(siren.autoplay).mockResolvedValue(false)
   localStorage.clear()
   useSirenStore.setState({ enabled: true, unlocked: false, silenced: [] })
   data.alerts = [sos('a1')]
@@ -66,6 +67,29 @@ describe('full-screen SOS alarm', () => {
     expect(siren.nudge).toHaveBeenCalled()
     expect(useSirenStore.getState().silenced).toEqual([])
     expect(button('Silence')).toBeInTheDocument()
+  })
+
+  it('sounds by itself when the browser allows it', async () => {
+    vi.mocked(siren.autoplay).mockResolvedValue(true)
+    render(ui())
+    expect(await screen.findByRole('button', { name: 'Silence' })).toBeInTheDocument()
+    expect(siren.start).toHaveBeenCalled()
+  })
+
+  it('keeps the button when the browser blocks sound', async () => {
+    render(ui())
+    await act(async () => {})
+    expect(siren.start).not.toHaveBeenCalled()
+    expect(button('Sound the alarm')).toBeInTheDocument()
+  })
+
+  it('doesn’t turn into Silence under a finger that was already down', async () => {
+    let allow!: (ok: boolean) => void
+    vi.mocked(siren.autoplay).mockReturnValue(new Promise((r) => (allow = r)))
+    render(ui())
+    act(() => void fireEvent.pointerDown(screen.getByRole('button', { name: 'Sound the alarm' })))
+    await act(async () => allow(true))
+    expect(button('Silence')).not.toBeInTheDocument()
   })
 
   it('shows Silence straight away if the alarm can already be heard', () => {

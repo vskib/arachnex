@@ -67,6 +67,18 @@ export const siren = {
     }
   },
 
+  /**
+   * Try to get sound without a tap. Chrome allows it for an app installed to
+   * the home screen; elsewhere resume() just hangs until someone taps.
+   */
+  async autoplay(): Promise<boolean> {
+    if (!this.unlock() || !ctx) return false
+    if (ctx.state !== 'running') {
+      await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 1500))])
+    }
+    return this.ready()
+  },
+
   /** Whether a sound started now would be heard. */
   ready(): boolean {
     return ctx?.state === 'running'
