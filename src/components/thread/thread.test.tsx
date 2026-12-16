@@ -109,6 +109,21 @@ describe('ThreadPanel', () => {
     expect(screen.getByRole('button', { name: 'I’m safe, let go' })).toBeInTheDocument()
   })
 
+  it('does not play the drop when switching to another circle', async () => {
+    given(thread({ ownerId: 'me', dueAt: inMinutes(30) }))
+    const { rerender } = show(panel)
+    await screen.findByRole('button', { name: 'I’m safe, let go' })
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <ThreadPanel circleId="c2" circleName="Work" myUserId="me" />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByRole('heading', { name: 'Heading out?' })).toBeInTheDocument()
+    expect(document.querySelector('svg[data-released="true"]')).toBeNull()
+  })
+
   it('does not play the drop on first load without a thread', async () => {
     show(panel)
     await screen.findByRole('button', { name: 'Tie a thread' })
