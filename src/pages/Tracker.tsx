@@ -133,7 +133,7 @@ export default function Tracker() {
 
   return (
     <div className="flex h-full">
-      <section className="relative min-w-0 flex-1" aria-label={`${circle.name} map`}>
+      <section className="relative min-w-0 flex-1" data-tour="tracker" aria-label={`${circle.name} map`}>
         <MapView
           ref={mapRef}
           presences={presences}

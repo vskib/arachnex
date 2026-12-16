@@ -1,40 +1,136 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router'
+import { useTourStore } from '@/stores/tourStore'
 import { FirstTimeTutorial } from './FirstTimeTutorial'
 
+const data = vi.hoisted(() => ({ alerts: [] as object[] }))
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }))
+vi.mock('@/hooks/useAlerts', () => ({ useOpenAlerts: () => ({ data: data.alerts }) }))
+
+const KEY = 'arx-first-time-tutorial-complete'
+let root: HTMLElement
+
+function Path() {
+  return <output data-testid="path">{useLocation().pathname}</output>
+}
+const ui = () => (
+  <MemoryRouter initialEntries={['/']}>
+    <Path />
+    <a data-tour="nav:/circle" href="#circle">
+      My circle
+    </a>
+    <FirstTimeTutorial />
+  </MemoryRouter>
+)
+const show = () => render(ui(), { container: root })
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+const title = () => screen.getByRole('dialog').querySelector('h2')?.textContent
+
+beforeEach(() => {
+  localStorage.clear()
+  data.alerts = []
+  useTourStore.setState({ run: 0 })
+  root = document.createElement('div')
+  root.id = 'root'
+  document.body.appendChild(root)
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 500, 80, 48))
+})
+afterEach(() => {
+  root.remove()
+  vi.restoreAllMocks()
+})
+
 describe('FirstTimeTutorial', () => {
-  beforeEach(() => {
-    localStorage.clear()
+  it('greets a new user and can be skipped', () => {
+    show()
+    expect(title()).toBe('Welcome to ARACHNEX')
+    click('Skip')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(localStorage.getItem(KEY)).toBe('true')
   })
 
-  it('shows the walkthrough and skips without losing app access', async () => {
-    const user = userEvent.setup()
-    render(<FirstTimeTutorial />)
-
-    expect(screen.getByRole('heading', { name: 'Welcome to ArachneX' })).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Skip tutorial' }))
-
-    expect(screen.queryByRole('heading', { name: 'Welcome to ArachneX' })).not.toBeInTheDocument()
-    expect(localStorage.getItem('arx-first-time-tutorial-complete')).toBe('true')
+  it('stays closed for someone who already finished it', () => {
+    localStorage.setItem(KEY, 'true')
+    show()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('advances through the tutorial and persists completion', async () => {
-    const user = userEvent.setup()
-    const { rerender } = render(<FirstTimeTutorial />)
+  it('points at the real button, and tapping there opens that page', () => {
+    show()
+    click('Show me around')
+    expect(title()).toBe('Tap My circle')
+    expect(screen.getByTestId('tour-spotlight')).toBeInTheDocument()
+    click('Tap here: My circle')
+    expect(screen.getByTestId('path')).toHaveTextContent('/circle')
+    expect(title()).toBe('Create or join a circle')
+  })
 
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByRole('heading', { name: 'Build your circle' })).toBeInTheDocument()
+  it('still shows the step when its button is not on screen', () => {
+    show()
+    click('Show me around')
+    click('Next')
+    click('Next')
+    expect(title()).toBe('Tap Tracker')
+    expect(screen.queryByTestId('tour-spotlight')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument()
+  })
 
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByRole('heading', { name: 'Know when help is needed' })).toBeInTheDocument()
+  it('goes back, including to the right page', () => {
+    show()
+    click('Show me around')
+    click('Next')
+    click('Next')
+    click('Back')
+    expect(title()).toBe('Create or join a circle')
+    expect(screen.getByTestId('path')).toHaveTextContent('/circle')
+  })
 
-    await user.click(screen.getByRole('button', { name: 'Get started' }))
-    expect(localStorage.getItem('arx-first-time-tutorial-complete')).toBe('true')
+  it('never offers to open SOS', () => {
+    show()
+    click('Show me around')
+    for (let i = 0; i < 6; i++) click('Next')
+    expect(title()).toBe('This is SOS')
+    expect(screen.queryByRole('button', { name: /Tap here/ })).not.toBeInTheDocument()
+  })
 
-    rerender(<FirstTimeTutorial />)
-    expect(screen.queryByRole('heading', { name: 'Know when help is needed' })).not.toBeInTheDocument()
+  it('finishes after the last step', () => {
+    show()
+    click('Show me around')
+    for (let i = 0; i < 9; i++) click('Next')
+    expect(title()).toBe('You’re all set')
+    click('Done')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(localStorage.getItem(KEY)).toBe('true')
+  })
+
+  it('closes on Escape', () => {
+    show()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('makes the app underneath unpressable, and releases it afterwards', () => {
+    show()
+    expect(root).toHaveAttribute('inert')
+    expect(root).not.toContainElement(screen.getByRole('dialog'))
+    click('Skip')
+    expect(root).not.toHaveAttribute('inert')
+  })
+
+  it('gets out of the way for a real SOS from someone else', () => {
+    const { rerender } = show()
+    data.alerts = [{ id: 'a1', senderId: 'ben', acknowledgments: [] }]
+    rerender(ui())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(root).not.toHaveAttribute('inert')
+    expect(localStorage.getItem(KEY)).toBeNull()
+  })
+
+  it('can be replayed after it was finished', () => {
+    localStorage.setItem(KEY, 'true')
+    show()
+    act(() => useTourStore.getState().replay())
+    expect(title()).toBe('Welcome to ARACHNEX')
   })
 })

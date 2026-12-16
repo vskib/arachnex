@@ -13,6 +13,7 @@ export function BottomNav() {
           <li key={to}>
             <NavLink
               to={to}
+            data-tour={`nav:${to}`}
               end={to === '/'}
               className={({ isActive }) =>
                 `relative flex h-13 flex-col items-center justify-center gap-1 text-[0.6875rem] ${

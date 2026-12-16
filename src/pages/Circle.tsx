@@ -33,7 +33,7 @@ function NoCircle() {
         A circle is a private group, like your family or close friends. You decide who to invite, and everyone chooses
         for themselves whether to share their location.
       </p>
-      <div className="mt-8">
+      <div className="mt-8" data-tour="circle-start">
         <CircleNameForm
           submitLabel="Create circle"
           onSubmit={(name) => createCircle.mutateAsync({ name })}
@@ -113,7 +113,7 @@ export default function Circle() {
             You’re {selected.myRole === 'owner' ? 'the owner' : selected.myRole === 'admin' ? 'an admin' : 'a member'}
           </p>
         </div>
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-3" data-tour="circle-start">
           <Button variant="secondary" icon={<MailPlus className="size-4" aria-hidden="true" />} onClick={() => setDialog('join')}>
             Join with a code
           </Button>

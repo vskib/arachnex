@@ -37,7 +37,7 @@ export default function Activity() {
       {circle && (
         <>
           {user && (
-            <div className="mt-6">
+            <div className="mt-6" data-tour="thread">
               <ThreadPanel key={circle.id} circleId={circle.id} circleName={circle.name} myUserId={user.id} />
             </div>
           )}

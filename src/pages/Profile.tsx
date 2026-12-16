@@ -15,6 +15,7 @@ import { SharingControls } from '@/components/circle/SharingControls'
 import type { RedirectState } from '@/routes/ProtectedRoute'
 import { describeError } from '@/services/errors'
 import { describeAuthError, signOut } from '@/services/auth'
+import { useTourStore } from '@/stores/tourStore'
 import { AppRatingEditor } from '@/components/profile/AppRatingEditor'
 import { DeveloperSection } from '@/components/profile/DeveloperSection'
 
@@ -106,6 +107,9 @@ export default function Profile() {
           </section>
 
           <NotificationPreferences />
+          <Button variant="secondary" className="mt-4" onClick={() => useTourStore.getState().replay()}>
+            Replay tutorial
+          </Button>
           {sharing.data && <PrivacySection sharing={sharing.data} />}
 
           <section id="accounts" aria-labelledby="accounts-heading" className="mt-10 scroll-mt-6">

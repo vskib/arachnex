@@ -25,6 +25,7 @@ export function Sidebar() {
           <NavLink
             key={to}
             to={to}
+            data-tour={`nav:${to}`}
             end={to === '/'}
             className={({ isActive }) =>
               `relative flex min-h-10 items-center gap-3 rounded-ctl px-3 text-sm transition-colors ${
