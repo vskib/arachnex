@@ -50,6 +50,19 @@ export function ThreadPanel({ circleId, circleName, myUserId }: ThreadPanelProps
   const others = here.filter((t) => t.ownerId !== myUserId)
   const isLate = (t: SafetyThread) => confirmedSnapped(t, threads.dataUpdatedAt, now)
 
+  // When my thread leaves the list (let go by hand or on arrival), keep a
+  // copy long enough to show it being cut. A failed let-go keeps it listed,
+  // so it never plays then.
+  const [seen, setSeen] = useState<SafetyThread | null>(null)
+  const [released, setReleased] = useState<SafetyThread | null>(null)
+  const current = mine ?? null
+  if (threads.data && current !== seen) {
+    if (current) setReleased(null)
+    else if (seen?.circleId === circleId) setReleased(seen)
+    setSeen(current)
+  }
+  const letGo = !mine && released?.circleId === circleId ? released : null
+
   const list = (items: SafetyThread[], edge: 'border-t' | 'border-b') =>
     items.length > 0 && (
       <ul className={`divide-y divide-line ${edge} border-line`}>
@@ -65,7 +78,7 @@ export function ThreadPanel({ circleId, circleName, myUserId }: ThreadPanelProps
       {list(others.filter(isLate), 'border-b')}
       <div className="p-4 sm:p-5">
         <h2 id="thread-heading" className="font-sans text-base font-semibold">
-          {mine ? 'Your safety thread' : 'Heading out?'}
+          {mine || letGo ? 'Your safety thread' : 'Heading out?'}
         </h2>
         {threads.isError && !threads.data ? (
           <div className="mt-3">
@@ -73,6 +86,13 @@ export function ThreadPanel({ circleId, circleName, myUserId }: ThreadPanelProps
           </div>
         ) : mine ? (
           <MyThread thread={mine} circleName={circleName} sharing={sharing} now={now} />
+        ) : letGo ? (
+          <>
+            <Line thread={letGo} snapped={false} released now={now} onDone={() => setReleased(null)} />
+            <p role="status" className="mt-4 text-sm">
+              Thread let go. You’re safe.
+            </p>
+          </>
         ) : (
           threads.data && <TieForm circleId={circleId} circleName={circleName} sharing={sharing} now={now} />
         )}
@@ -340,14 +360,22 @@ function TheirThread({ thread, myUserId, snapped, now }: TheirThreadProps) {
 }
 
 /** The drawing, with the same facts in words under each end. */
-function Line({ thread, snapped, now }: { thread: SafetyThread; snapped: boolean; now: Date }) {
+interface LineProps {
+  thread: SafetyThread
+  snapped: boolean
+  now: Date
+  released?: boolean
+  onDone?: () => void
+}
+
+function Line({ thread, snapped, now, released, onDone }: LineProps) {
   // Not confirmed yet: due, but the server hasn't been asked since.
   const waiting = !snapped && hasSnapped(thread, now)
   return (
     <div className="mt-3">
       {thread.place && <p className="text-sm break-words text-silver">Headed for {thread.place}</p>}
       {thread.note && <p className="text-sm break-words text-silver">{thread.note}</p>}
-      <ThreadLine progress={threadProgress(thread, now)} snapped={snapped} />
+      <ThreadLine progress={threadProgress(thread, now)} snapped={snapped} released={released} onDone={onDone} />
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-silver">Tied {formatClock(thread.tiedAt)}</span>
         <strong className={`font-semibold ${snapped ? 'text-alert' : ''}`}>

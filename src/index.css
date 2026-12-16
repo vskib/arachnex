@@ -369,3 +369,61 @@ html:has(.tab-bar) {
     opacity: 0;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Letting go of a thread: it's cut, the ends fall slack, and the spider drops
+ * away on its silk. About 1.2 s in all; with reduced motion, a short fade.
+ * ------------------------------------------------------------------------- */
+.thread-cut {
+  animation: thread-slack 400ms var(--ease-out-quart) both;
+}
+.thread-silk {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: thread-silk 900ms 250ms ease-in both;
+}
+.thread-drop {
+  animation: thread-drop 900ms 250ms ease-in both;
+}
+@keyframes thread-slack {
+  from {
+    transform: translateY(-4px);
+    opacity: 0.6;
+  }
+}
+@keyframes thread-silk {
+  from {
+    transform: scaleY(0);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+@keyframes thread-drop {
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(44px);
+    opacity: 0;
+  }
+}
+@keyframes thread-fade {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread-cut,
+  .thread-silk {
+    animation: none !important;
+  }
+  .thread-drop {
+    animation: thread-fade 300ms both !important;
+    animation-duration: 300ms !important;
+  }
+}

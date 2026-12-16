@@ -8,6 +8,7 @@ import * as service from '@/services/thread'
 import type { SafetyThread } from '@/types/activity'
 import { timeFieldIn } from '@/utils/thread'
 import { ThreadBanner } from './ThreadBanner'
+import { ThreadLine } from './ThreadLine'
 import { ThreadPanel } from './ThreadPanel'
 
 vi.mock('@/services/thread')
@@ -81,6 +82,37 @@ describe('ThreadPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'I’m safe, let go' }))
     await waitFor(() => expect(service.releaseThread).toHaveBeenCalledWith('t1'))
     expect(screen.queryByRole('button', { name: 'Tie a thread' })).not.toBeInTheDocument()
+  })
+
+  it('plays the drop when my thread lets go, then shows the form', async () => {
+    given(thread({ ownerId: 'me', dueAt: inMinutes(30) }))
+    vi.mocked(service.releaseThread).mockImplementation(async () => {
+      given()
+    })
+    show(panel)
+    await userEvent.click(await screen.findByRole('button', { name: 'I’m safe, let go' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Thread let go. You’re safe.')
+    expect(document.querySelector('svg[data-released="true"]')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'Tie a thread' })).not.toBeInTheDocument()
+    fireEvent.animationEnd(document.querySelector('[data-spider-drop]')!)
+    expect(await screen.findByRole('button', { name: 'Tie a thread' })).toBeInTheDocument()
+    expect(document.querySelector('svg[data-released="true"]')).toBeNull()
+  })
+
+  it('does not play the drop when letting go fails', async () => {
+    given(thread({ ownerId: 'me', dueAt: inMinutes(30) }))
+    vi.mocked(service.releaseThread).mockRejectedValue(new Error('You’re offline'))
+    show(panel)
+    await userEvent.click(await screen.findByRole('button', { name: 'I’m safe, let go' }))
+    expect(await screen.findByText(/You’re offline/)).toBeInTheDocument()
+    expect(document.querySelector('svg[data-released="true"]')).toBeNull()
+    expect(screen.getByRole('button', { name: 'I’m safe, let go' })).toBeInTheDocument()
+  })
+
+  it('does not play the drop on first load without a thread', async () => {
+    show(panel)
+    await screen.findByRole('button', { name: 'Tie a thread' })
+    expect(document.querySelector('svg[data-released="true"]')).toBeNull()
   })
 
   it('offers no actions on someone else’s thread while they have time', async () => {
@@ -192,5 +224,28 @@ describe('ThreadBanner', () => {
     given(thread({ ownerId: 'me', dueAt: inMinutes(8) }))
     show(<ThreadBanner />)
     expect(await screen.findByRole('alert')).toHaveTextContent(/Are you there yet\?/)
+  })
+})
+
+describe('ThreadLine when let go', () => {
+  it('finishes on the end of the drop, only once', () => {
+    vi.useFakeTimers()
+    const done = vi.fn()
+    render(<ThreadLine progress={0.5} snapped={false} released onDone={done} />)
+    fireEvent.animationEnd(document.querySelector('[data-spider-drop]')!)
+    vi.advanceTimersByTime(2000)
+    expect(done).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
+  })
+
+  it('finishes after 1.5 s even if nothing animates', () => {
+    vi.useFakeTimers()
+    const done = vi.fn()
+    render(<ThreadLine progress={0.5} snapped={false} released onDone={done} />)
+    vi.advanceTimersByTime(1499)
+    expect(done).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(done).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
   })
 })
