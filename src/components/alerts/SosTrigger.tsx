@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Siren } from 'lucide-react'
+import { MapPin, Siren, UsersRound } from 'lucide-react'
+import { Group } from '@/components/ui/grouped'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Notice } from '@/components/ui/Notice'
@@ -44,32 +45,24 @@ export function SosTrigger({ circles, circle, onSelectCircle, myUserId }: SosTri
   }
 
   return (
-    <section aria-labelledby="send-sos" className="rounded-panel border border-line bg-deep p-4 sm:p-5">
-      <h2 id="send-sos" className="text-xl">
-        Send an alert
-      </h2>
-      <label className="mt-4 flex flex-col gap-1.5 text-sm font-medium">
-        Circle to alert
-        <select
-          value={circle.id}
-          onChange={(e) => onSelectCircle(e.target.value)}
-          className="min-h-11 rounded-ctl border border-line-strong bg-abyss px-3 text-base font-normal text-white focus:border-cyan focus:outline-none"
-        >
-          {circles.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      {alone ? (
-        <p className="mt-4 text-sm text-silver">
-          You’re the only person in {circle.name}, so there’s no one to alert. Invite someone first.
-        </p>
-      ) : (
-        <p className="mt-4 text-sm text-silver">{locationLine}</p>
-      )}
+    <div>
+      <Group title="Circle to alert">
+        <label className="flex min-h-13 items-center gap-3 px-3.5">
+          <UsersRound className="size-5 shrink-0 text-cyan" aria-hidden="true" />
+          <select
+            value={circle.id}
+            onChange={(e) => onSelectCircle(e.target.value)}
+            aria-label="Circle to alert"
+            className="min-h-13 min-w-0 flex-1 bg-panel font-medium text-white"
+          >
+            {circles.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </Group>
 
       <button
         type="button"
@@ -80,12 +73,21 @@ export function SosTrigger({ circles, circle, onSelectCircle, myUserId }: SosTri
         <Siren className="size-6" aria-hidden="true" />
         Send SOS
       </button>
+      {!alone && <p className="mt-2 text-center text-sm text-silver">You’ll be asked to confirm before it’s sent.</p>}
 
-      {mode !== 'on' && !alone && (
-        <div className="mt-5 border-t border-line">
-          <SharingControls circleId={circle.id} circleName={circle.name} mode={mode} compact />
+      <Group title="What gets sent">
+        <div className="flex items-center gap-3 px-3.5 py-3">
+          <MapPin className={`size-5 shrink-0 ${myLocation ? 'text-live' : 'text-cyan'}`} aria-hidden="true" />
+          <p className="min-w-0 text-sm text-silver">
+            {alone ? `You’re the only person in ${circle.name}, so there’s no one to alert. Invite someone first.` : locationLine}
+          </p>
         </div>
-      )}
+        {mode !== 'on' && !alone && (
+          <div className="px-3.5">
+            <SharingControls circleId={circle.id} circleName={circle.name} mode={mode} compact />
+          </div>
+        )}
+      </Group>
 
       <Dialog open={confirming} onClose={closeDialog} title={`Alert ${circle.name}?`} tone="danger">
         <p>
@@ -121,6 +123,6 @@ export function SosTrigger({ circles, circle, onSelectCircle, myUserId }: SosTri
           </Button>
         </div>
       </Dialog>
-    </section>
+    </div>
   )
 }
