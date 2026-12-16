@@ -1,33 +1,51 @@
 /**
- * A two-tone siren made with Web Audio, so there's no file to download.
+ * Three sharp beeps and a pause, made with Web Audio so there's no file to
+ * download. Phones that can vibrate buzz along with it.
  * Browsers only allow sound after the person has touched the page: call
  * unlock() from a tap or key press first. The repeat is a looped buffer rather
  * than a timer, because background tabs slow timers down.
  */
-const TONES_HZ = [740, 988]
-const TONE_SECONDS = 0.55
+const HZ = 1900
+const BEEP_SECONDS = 0.28
+const BEEP_EVERY_SECONDS = 0.45
+const BEEPS = 3
+const CYCLE_SECONDS = 2
+/** On and off in ms, matching the beeps. */
+const BUZZ = [280, 170, 280, 170, 280]
 const VOLUME = 0.4
 const RAMP_SECONDS = 0.03
 
 let ctx: AudioContext | null = null
 let buffer: AudioBuffer | null = null
 let playing: { source: AudioBufferSourceNode; gain: GainNode } | null = null
+let buzzing: ReturnType<typeof setInterval> | undefined
+
+/** Android only: Safari has no vibration for websites. */
+function buzz(pattern: number | number[]) {
+  try {
+    navigator.vibrate?.(pattern)
+  } catch {
+    // the sound is what matters
+  }
+}
 
 function contextClass(): typeof AudioContext | undefined {
   return window.AudioContext ?? (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
 }
 
 function cycle(audio: AudioContext): AudioBuffer {
-  const per = Math.floor(audio.sampleRate * TONE_SECONDS)
-  const fade = Math.floor(audio.sampleRate * 0.01)
-  const out = audio.createBuffer(1, per * TONES_HZ.length, audio.sampleRate)
+  const rate = audio.sampleRate
+  const per = Math.floor(rate * BEEP_SECONDS)
+  const fade = Math.floor(rate * 0.008)
+  const out = audio.createBuffer(1, rate * CYCLE_SECONDS, rate)
   const data = out.getChannelData(0)
-  TONES_HZ.forEach((hz, tone) => {
+  for (let beep = 0; beep < BEEPS; beep++) {
+    const start = Math.floor(rate * BEEP_EVERY_SECONDS * beep)
     for (let i = 0; i < per; i++) {
       const edge = Math.min(1, i / fade, (per - i) / fade)
-      data[tone * per + i] = Math.sin((2 * Math.PI * hz * i) / audio.sampleRate) * edge
+      data[start + i] = Math.sin((2 * Math.PI * HZ * i) / rate) * edge
     }
-  })
+  }
   return out
 }
 
@@ -63,12 +81,16 @@ export const siren = {
     gain.connect(ctx.destination)
     source.start()
     playing = { source, gain }
+    buzz(BUZZ)
+    buzzing = setInterval(() => buzz(BUZZ), CYCLE_SECONDS * 1000)
   },
 
   stop(): void {
     if (!ctx || !playing) return
     const { source, gain } = playing
     playing = null
+    clearInterval(buzzing)
+    buzz(0)
     gain.gain.setValueAtTime(VOLUME, ctx.currentTime)
     gain.gain.linearRampToValueAtTime(0, ctx.currentTime + RAMP_SECONDS)
     source.stop(ctx.currentTime + RAMP_SECONDS)

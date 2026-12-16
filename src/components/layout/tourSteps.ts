@@ -45,7 +45,7 @@ export const TOUR_STEPS: TourStep[] = [
   { title: 'Tap Profile', text: 'Last stop: your settings.', target: nav('/profile'), tap: 'Profile' },
   {
     title: 'Turn on notifications',
-    text: 'Switch these on so an SOS reaches you even when ARACHNEX is closed. The SOS siren is here too.',
+    text: 'Switch these on so an SOS reaches you even when ARACHNEX is closed. The SOS alarm is here too.',
     target: '#notifications',
     path: '/profile',
   },

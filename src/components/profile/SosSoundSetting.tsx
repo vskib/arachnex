@@ -39,13 +39,13 @@ export function SosSoundSetting() {
   return (
     <div className="border-b border-line">
       <Toggle
-        label="SOS sound"
-        hint="A siren when someone in your circle sends an SOS, while ARACHNEX is open on this device. Your phone’s silent mode or volume can mute it."
+        label="SOS sound and vibration"
+        hint="An alarm when someone in your circle sends an SOS, while ARACHNEX is open on this device. Your phone’s silent mode or volume can mute it. Vibration works on Android; iPhone doesn’t allow it."
         checked={enabled}
         onChange={setEnabled}
       />
       <Button variant="secondary" className="mb-3" onClick={test}>
-        Test the siren
+        Test the alarm
       </Button>
     </div>
   )

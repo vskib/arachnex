@@ -134,6 +134,13 @@ describe('one event, one notification', () => {
     expect((await deliver(JSON.stringify(message), [{ visibilityState: 'visible' }]))[1]).toMatchObject({ silent: true })
   })
 
+  it('an SOS vibrates hard, but only an SOS and never while the app is on screen', async () => {
+    expect((await deliver(JSON.stringify(message)))[1].vibrate).toEqual(expect.arrayContaining([280, 170]))
+    expect((await deliver(JSON.stringify({ ...message, tag: 'meetup-1' })))[1]).not.toHaveProperty('vibrate')
+    // Chrome throws on a silent notification that has a vibration pattern.
+    expect((await deliver(JSON.stringify(message), [{ visibilityState: 'visible' }]))[1]).not.toHaveProperty('vibrate')
+  })
+
   it('always shows something, even for a push it can’t read', async () => {
     expect((await deliver('not json'))[0]).toBe('ARACHNEX')
   })

@@ -64,6 +64,50 @@ describe('siren', () => {
     expect(sources).toHaveLength(2)
   })
 
+  it('beeps three times, then pauses', async () => {
+    let buffer: Float32Array<ArrayBuffer> | null = null
+    vi.spyOn(FakeContext.prototype, 'createBuffer').mockImplementation((_c: number, length: number) => {
+      buffer = new Float32Array(length)
+      return { getChannelData: () => buffer! }
+    })
+    const { siren } = await load()
+    siren.unlock()
+    siren.start()
+    const data = buffer! as Float32Array<ArrayBuffer>
+    const loud = (from: number, to: number) => data.slice(from * 8000, to * 8000).some((v) => Math.abs(v) > 0.2)
+    expect(data).toHaveLength(16000)
+    expect([loud(0.05, 0.25), loud(0.5, 0.7), loud(0.95, 1.15)]).toEqual([true, true, true])
+    expect([loud(0.3, 0.44), loud(0.75, 0.89), loud(1.2, 2)]).toEqual([false, false, false])
+  })
+
+  it('vibrates for as long as it rings', async () => {
+    vi.useFakeTimers()
+    const vibrate = vi.fn()
+    vi.stubGlobal('navigator', { vibrate })
+    const { siren } = await load()
+    siren.unlock()
+    siren.start()
+    expect(vibrate).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(4000)
+    expect(vibrate).toHaveBeenCalledTimes(3)
+    siren.stop()
+    expect(vibrate).toHaveBeenLastCalledWith(0)
+    vi.advanceTimersByTime(6000)
+    expect(vibrate).toHaveBeenCalledTimes(4)
+    vi.useRealTimers()
+  })
+
+  it('still rings on a phone that can’t vibrate', async () => {
+    vi.stubGlobal('navigator', {})
+    const { siren } = await load()
+    siren.unlock()
+    expect(() => {
+      siren.start()
+      siren.stop()
+    }).not.toThrow()
+    expect(sources).toHaveLength(1)
+  })
+
   it('does nothing in a browser without Web Audio', async () => {
     vi.stubGlobal('AudioContext', undefined)
     const { siren } = await load()

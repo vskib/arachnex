@@ -21,6 +21,8 @@ self.addEventListener('push', (event) => {
         renotify: !inFront && Boolean(shown) && shown.data?.key !== key,
         silent: inFront,
         requireInteraction: !inFront,
+        // Android buzzes this; a silent notification isn't allowed to have it.
+        ...(!inFront && tag.startsWith('sos-') && { vibrate: [280, 170, 280, 170, 280, 820, 280, 170, 280, 170, 280] }),
         icon: '/icons/icon-192.png',
         data: { key, url },
       })

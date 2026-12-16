@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useOpenAlerts } from '@/hooks/useAlerts'
 import { useMyCircles } from '@/hooks/useCircle'
 import { useNow } from '@/hooks/useLocation'
-import { useRingingAlertIds } from '@/hooks/useSosSiren'
+import { useRingingAlertIds, useUnansweredAlertIds } from '@/hooks/useSosSiren'
 import { useSirenStore } from '@/stores/sirenStore'
 import { formatRelativeTime } from '@/utils/formatting'
 
@@ -19,14 +19,16 @@ export function SosBanner() {
   const { pathname } = useLocation()
   const now = useNow(30_000)
   const ringing = useRingingAlertIds()
+  const unanswered = useUnansweredAlertIds()
   const unlocked = useSirenStore((s) => s.unlocked)
   const silence = useSirenStore((s) => s.silence)
   if (!alerts || !user) return null
 
-  const silenceButton = unlocked && ringing.length > 0 && (
+  // Stops the sound, the vibration and the red flash.
+  const silenceButton = unanswered.length > 0 && (
     <button
       type="button"
-      onClick={() => silence(ringing)}
+      onClick={() => silence(unanswered)}
       className="mr-3 min-h-11 shrink-0 rounded-ctl border border-current px-3 text-sm font-medium"
     >
       Silence
@@ -37,7 +39,7 @@ export function SosBanner() {
     return silenceButton ? (
       <div className="flex min-h-12 items-center gap-3 bg-alert py-1 pl-4 text-sm font-medium text-abyss md:pl-6">
         <Siren className="size-5 shrink-0" aria-hidden="true" />
-        <span className="min-w-0 flex-1">The SOS siren is on.</span>
+        <span className="min-w-0 flex-1">{unlocked && ringing.length > 0 ? 'The SOS alarm is on.' : 'An SOS needs your response.'}</span>
         {silenceButton}
       </div>
     ) : null

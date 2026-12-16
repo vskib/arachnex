@@ -5,6 +5,7 @@ import { siren } from '@/services/siren'
 import { useSirenStore } from '@/stores/sirenStore'
 import { useSosSiren } from '@/hooks/useSosSiren'
 import { SosBanner } from './SosBanner'
+import { SosFlash } from './SosFlash'
 
 vi.mock('@/services/siren', () => ({
   siren: { unlock: vi.fn(() => true), start: vi.fn(), stop: vi.fn() },
@@ -25,7 +26,12 @@ const sos = (id: string, senderId = 'ben', ackBy: string[] = []) => ({
 
 function Harness() {
   useSosSiren()
-  return <SosBanner />
+  return (
+    <>
+      <SosFlash />
+      <SosBanner />
+    </>
+  )
 }
 const ui = (path = '/') => (
   <MemoryRouter initialEntries={[path]}>
@@ -98,6 +104,27 @@ describe('SOS siren', () => {
     render(ui())
     tap()
     expect(siren.start).not.toHaveBeenCalled()
+  })
+
+  const flash = () => screen.queryByTestId('sos-flash')
+
+  it('flashes red for someone else’s SOS, even before any tap', () => {
+    render(ui())
+    expect(flash()).toBeInTheDocument()
+  })
+
+  it('still flashes with the sound switched off, and Silence stops it', () => {
+    useSirenStore.setState({ enabled: false })
+    render(ui())
+    expect(flash()).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Silence' }))
+    expect(flash()).not.toBeInTheDocument()
+  })
+
+  it('doesn’t flash for my own SOS, or one I have acknowledged', () => {
+    data.alerts = [sos('a1', 'me'), sos('a2', 'ben', ['me'])]
+    render(ui())
+    expect(flash()).not.toBeInTheDocument()
   })
 
   it('stops when the signed-in app goes away', () => {
