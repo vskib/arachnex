@@ -23,7 +23,7 @@ export function AuthLayout() {
       <div className="relative hidden flex-1 overflow-hidden border-r border-line lg:block">
         <RedWeb />
         <div className="absolute bottom-12 left-12 max-w-lg">
-          <p className="font-display text-7xl leading-[0.9] font-extrabold text-white [font-stretch:75%]">
+          <p className="font-display text-5xl leading-[1.05] font-bold tracking-tight text-white">
             Stay connected.
             <br />
             Stay close.

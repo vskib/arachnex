@@ -22,7 +22,7 @@ _Last updated: 2026-12-14 · Phases 1–5 implemented. **Not yet deployed**, and
 | Live vs last seen | Judged on the **server receipt time**, with a 5-minute threshold | A wrong device clock can't make someone look live |
 | Own marker | Your device's latest fix, shown only while you share with that circle | "You are here" without implying sharing when you're not |
 | Clustering | Not implemented | Circles are capped at 50 and are usually a handful; avatars stay readable. Revisit if needed |
-| Fonts | Saira (display), IBM Plex Sans (body), bundled | No third-party font requests; works offline |
+| Fonts | Sora (display), Inter (body), Saira (wordmark), bundled | No third-party font requests; works offline |
 | Creator deletion | `circles.created_by` is nullable, `on delete set null` | Deleting one account must not delete a circle for everyone |
 | Sharing states | `location_shares.paused_at` added: on = enabled; paused = disabled with `paused_at` set (location kept but hidden); off = disabled, location deleted | Pause and Stop need to mean different things |
 | Owner leaving | Blocked while others are in the circle; as the last member, leaving deletes the circle after confirmation | There's no ownership transfer yet |

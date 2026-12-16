@@ -22,8 +22,9 @@
   --color-line-strong: rgb(255 143 154 / 0.3);
   --color-signal-hover: #d9d0d1;
 
-  --font-display: 'Saira Variable', 'Saira', system-ui, sans-serif;
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Sora Variable', 'Sora', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-brand: 'Saira Variable', 'Saira', system-ui, sans-serif; /* the ARACHNEX wordmark only */
 
   /* Type scale (1.2 minor third, 16px base) */
   --text-xs: 0.75rem;
