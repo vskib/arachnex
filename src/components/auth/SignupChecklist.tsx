@@ -33,7 +33,7 @@ export function SignupChecklist({ values }: { values: Partial<RegisterInput> }) 
   const current = steps.findIndex((s) => !s.done)
 
   return (
-    <ol aria-label="Sign-up progress" className="grid grid-cols-4 rounded-2xl bg-white px-1 py-4">
+    <ol aria-label="Sign-up progress" className="sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-10 grid grid-cols-4 rounded-2xl bg-white px-1 py-4 shadow-lg shadow-black/40">
       {steps.map((step, i) => {
         const state: State = step.done ? 'done' : i === current ? 'current' : 'todo'
         return (

@@ -56,6 +56,7 @@ export default function Register() {
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
+          hint="3–24 lowercase letters, numbers or underscores."
           error={errors.username?.message}
           {...register('username')}
         />

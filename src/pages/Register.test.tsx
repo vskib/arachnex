@@ -18,6 +18,9 @@ describe('Register stepper', () => {
       </MemoryRouter>,
     )
     expect(steps()).toEqual(['current', 'todo', 'todo', 'todo'])
+    expect(screen.getByLabelText('Username')).toHaveAccessibleDescription(
+      '3–24 lowercase letters, numbers or underscores.',
+    )
 
     await type('Display name', 'Maria')
     expect(steps()).toEqual(['current', 'todo', 'todo', 'todo'])
