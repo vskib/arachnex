@@ -4,21 +4,23 @@
  * e.g. bg-abyss, text-cyan, border-line, font-display.
  */
 @theme {
-  /* Official palette */
-  --color-abyss: #07111f;   /* main background */
-  --color-deep: #0b1d33;    /* secondary background */
-  --color-panel: #102a46;   /* cards and panels */
-  --color-cyan: #19c8e5;    /* primary highlights, live signal */
-  --color-signal: #2878ff;  /* interactive elements */
+  /* Palette: near-black with a red thread. Solid red fill is kept for SOS,
+     so ordinary buttons are light and red is for lines and the brand. */
+  --color-abyss: #0a0a0d;   /* main background */
+  --color-deep: #131013;    /* secondary background */
+  --color-panel: #1f181b;   /* cards and panels */
+  --color-cyan: #ff8f9a;    /* accent text and highlights (rose; name kept) */
+  --color-signal: #f3eeee;  /* primary buttons: light, with dark text */
   --color-alert: #f04452;   /* emergency only */
-  --color-thread: #c4172c;  /* web lines and selected tabs; never a warning */
-  --color-silver: #9eafbf;  /* secondary text */
-  --color-white: #f4f8fc;   /* primary text */
+  --color-thread: #e0263c;  /* web lines and selected tabs; never a warning */
+  --color-live: #34d399;    /* someone's location is live, on the map */
+  --color-silver: #b5aaac;  /* secondary text */
+  --color-white: #f8f5f5;   /* primary text */
 
-  /* Derived structural tones (from the palette, not new hues) */
-  --color-line: rgb(25 200 229 / 0.14);       /* hairline borders */
-  --color-line-strong: rgb(25 200 229 / 0.32);
-  --color-signal-hover: #4a8fff;
+  /* Derived structural tones */
+  --color-line: rgb(255 143 154 / 0.14);       /* hairline borders */
+  --color-line-strong: rgb(255 143 154 / 0.3);
+  --color-signal-hover: #d9d0d1;
 
   --font-display: 'Saira Variable', 'Saira', system-ui, sans-serif;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -36,7 +38,7 @@
   --radius-ctl: 0.375rem;
   --radius-panel: 0.25rem;
 
-  --shadow-glow: 0 0 0 1px rgb(25 200 229 / 0.35), 0 0 18px -6px rgb(25 200 229 / 0.55);
+  --shadow-glow: 0 0 0 1px rgb(224 38 60 / 0.35), 0 0 18px -6px rgb(224 38 60 / 0.55);
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }

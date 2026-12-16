@@ -2,45 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Star } from 'lucide-react'
 import { SiteFooter, SiteHeader } from '@/components/landing/SiteChrome'
-import { TownMap, type Time } from '@/components/landing/TownMap'
+import { HeroWeb } from '@/components/landing/HeroWeb'
 import { ThreadLine } from '@/components/thread/ThreadLine'
 import '@/styles/landing.css'
 import { fetchPublicAppRatings } from '@/services/appRating'
 import type { AppRatingPublicRow } from '@/types/database'
 
-const DAY: Array<{ time: Time; clock: string; title: string; body: string }> = [
-  {
-    time: 'morning',
-    clock: '7:10 am',
-    title: 'Everyone’s on the way',
-    body: 'Papa, Ana and Ben share with you, so you see them move.',
-  },
-  {
-    time: 'noon',
-    clock: '12:30 pm',
-    title: 'Ana checks in',
-    body: 'One tap tells the whole circle she’s fine. A check-in doesn’t send a location.',
-  },
-  {
-    time: 'evening',
-    clock: '5:45 pm',
-    title: 'Ben pauses',
-    body: 'He’s off your map straight away. Only he can turn it back on.',
-  },
-  {
-    time: 'night',
-    clock: '9:00 pm',
-    title: 'Everyone’s home',
-    body: 'And nobody had to text “where are you?”',
-  },
-]
-
 /** What signed-out visitors see at "/". */
 export default function Landing() {
-  const [time, setTime] = useState<Time>('morning')
   const [ratings, setRatings] = useState<AppRatingPublicRow[]>([])
   const [ratingsLoading, setRatingsLoading] = useState(true)
-  const moment = DAY.find((d) => d.time === time)!
   useEffect(() => {
     let active = true
     fetchPublicAppRatings()
@@ -67,40 +38,18 @@ export default function Landing() {
       <main>
         <section className="hero">
           <div className="hero-text">
-            <h1>Know when everyone’s home.</h1>
-            <p>
-              ARACHNEX is a private map for your family and close friends. You invite each person, and each person decides
-              when to be on it.
+            <p className="hero-kicker">Safety for your circle</p>
+            <h1>
+              One thread between you and <em>home.</em>
+            </h1>
+            <p className="hero-sub">
+              See your people, know they arrived, and reach them in one press when something’s wrong.
             </p>
             <Link to="/register" className="site-btn">
-              Create an account
+              Get started
             </Link>
           </div>
-
-          <div className="day">
-            <TownMap time={time} />
-            <div className="day-panel">
-              <fieldset>
-                <legend className="sr-only">See the map at another time of day</legend>
-                {DAY.map((d) => (
-                  <label key={d.time}>
-                    <input
-                      type="radio"
-                      name="time"
-                      value={d.time}
-                      checked={d.time === time}
-                      onChange={() => setTime(d.time)}
-                      className="sr-only"
-                    />
-                    {d.clock}
-                  </label>
-                ))}
-              </fieldset>
-              <p aria-live="polite">
-                <strong>{moment.title}.</strong> {moment.body}
-              </p>
-            </div>
-          </div>
+          <HeroWeb />
         </section>
 
         <section className="features" aria-labelledby="features-title">

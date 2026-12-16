@@ -21,6 +21,12 @@ const show = () =>
   )
 
 describe('Landing', () => {
+  it('leads with the headline and a way to sign up', () => {
+    show()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('One thread between you and home.')
+    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/register')
+  })
+
   it('explains the three features in one section', () => {
     show()
     for (const name of ['You choose who sees you', 'Tie a thread before you go', 'SOS in one press']) {

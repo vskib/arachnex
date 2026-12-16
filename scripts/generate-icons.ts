@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Generates favicon and PWA icons from the shared logo geometry.
  * Run: npm run icons   (outputs are committed to public/icons)
  */
@@ -9,7 +9,7 @@ import { FULL_LOGO, SMALL_LOGO, logoSvg } from '../src/components/brand/logoGeom
 const OUT = new URL('../public/icons/', import.meta.url)
 mkdirSync(OUT, { recursive: true })
 
-const ABYSS = '#07111F'
+const ABYSS = '#0A0A0D'
 
 function png(svg: string, width: number, file: string) {
   const data = new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng()

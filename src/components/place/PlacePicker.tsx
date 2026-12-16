@@ -56,8 +56,8 @@ export default function PlacePicker({ target, radiusM, onMove }: PlacePickerProp
     map.on('style.load', () => {
       applyArachnexTheme(map)
       map.addSource(SOURCE, { type: 'geojson', data: area(map, latest.current.radiusM) })
-      map.addLayer({ id: 'ax-picked-fill', type: 'fill', source: SOURCE, paint: { 'fill-color': '#19C8E5', 'fill-opacity': 0.15 } })
-      map.addLayer({ id: 'ax-picked-line', type: 'line', source: SOURCE, paint: { 'line-color': '#19C8E5', 'line-width': 1.5 } })
+      map.addLayer({ id: 'ax-picked-fill', type: 'fill', source: SOURCE, paint: { 'fill-color': '#FF8F9A', 'fill-opacity': 0.15 } })
+      map.addLayer({ id: 'ax-picked-line', type: 'line', source: SOURCE, paint: { 'line-color': '#FF8F9A', 'line-width': 1.5 } })
     })
     const report = () => {
       drawArea(map, latest.current.radiusM)

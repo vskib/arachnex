@@ -39,7 +39,7 @@ function NoCircle() {
         <p className="mt-2 text-silver">Create a circle, or join one with an invitation link or code, to see people on the map.</p>
         <Link
           to="/circle"
-          className="mt-6 inline-flex min-h-11 items-center rounded-ctl bg-signal px-4 text-sm font-medium hover:bg-signal-hover"
+          className="mt-6 inline-flex min-h-11 items-center rounded-ctl bg-signal px-4 text-sm font-medium text-abyss hover:bg-signal-hover"
         >
           Go to My circle
         </Link>

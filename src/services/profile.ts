@@ -35,7 +35,7 @@ async function toAvatarJpeg(file: File): Promise<Blob> {
   const x = (bitmap.width - side) / 2
   const y = (bitmap.height - side) / 2
   // Transparent images would otherwise turn black in JPEG.
-  ctx.fillStyle = '#102A46'
+  ctx.fillStyle = '#1F181B'
   ctx.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE)
   ctx.drawImage(bitmap, x, y, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE)
   bitmap.close()

@@ -63,7 +63,7 @@
   }
 
   ::selection {
-    background: rgb(25 200 229 / 0.3);
+    background: rgb(224 38 60 / 0.35);
   }
 }
 
@@ -188,9 +188,9 @@ html:has(.tab-bar) {
 
 /* ---------------------------------------------------------------------------
  * Map markers (MapLibre DOM markers)
- * live   cyan ring with one slow pulse   stale  dashed silver ring, dimmed
+ * live   green ring with one slow pulse   stale  dashed silver ring, dimmed
  * sos    red ring, whatever the freshness
- * me     signal-blue ring                selected  thicker ring + raised
+ * me     white ring                      selected  thicker ring + raised
  * ------------------------------------------------------------------------- */
 @layer components {
   .ax-place {
@@ -224,9 +224,9 @@ html:has(.tab-bar) {
     overflow: hidden;
     border-radius: 9999px;
     background: var(--color-panel);
-    color: var(--color-cyan);
+    color: var(--color-live);
     font: 600 13px/1 var(--font-sans);
-    box-shadow: 0 0 0 2px var(--color-abyss), 0 0 0 4px var(--color-cyan);
+    box-shadow: 0 0 0 2px var(--color-abyss), 0 0 0 4px var(--color-live);
     transition: transform 150ms var(--ease-out-quart);
   }
   .ax-marker__face img {
@@ -238,7 +238,7 @@ html:has(.tab-bar) {
     width: 2px;
     height: 8px;
     margin-top: -2px;
-    background: var(--color-cyan);
+    background: var(--color-live);
   }
   .ax-marker[data-state='live']::before {
     content: '';
@@ -248,7 +248,7 @@ html:has(.tab-bar) {
     width: 38px;
     height: 38px;
     border-radius: 9999px;
-    border: 2px solid var(--color-cyan);
+    border: 2px solid var(--color-live);
     animation: ax-ping 2.8s var(--ease-out-quart) infinite;
     pointer-events: none;
   }
@@ -267,7 +267,7 @@ html:has(.tab-bar) {
   .ax-marker[data-state='stale'] .ax-marker__face {
     color: var(--color-silver);
     opacity: 0.8;
-    box-shadow: 0 0 0 2px var(--color-abyss), 0 0 0 4px rgb(158 175 191 / 0.55);
+    box-shadow: 0 0 0 2px var(--color-abyss), 0 0 0 4px rgb(181 170 172 / 0.55);
     filter: grayscale(1);
   }
   .ax-marker[data-state='stale'] .ax-marker__tail {
@@ -336,7 +336,7 @@ html:has(.tab-bar) {
 
   /* MapLibre attribution, restyled to the palette */
   .maplibregl-ctrl-attrib {
-    background: rgb(7 17 31 / 0.8) !important;
+    background: rgb(10 10 13 / 0.8) !important;
     color: var(--color-silver) !important;
   }
   .maplibregl-ctrl-attrib a {

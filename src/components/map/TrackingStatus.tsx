@@ -49,7 +49,7 @@ export function TrackingStatus({ modes, now, compact = false, iconOnly = false }
         <button
           type="button"
           onClick={() => startTracking()}
-          className="mt-2 min-h-9 rounded-ctl bg-signal px-3 text-sm font-medium text-white hover:bg-signal-hover"
+          className="mt-2 min-h-9 rounded-ctl bg-signal px-3 text-sm font-medium text-abyss hover:bg-signal-hover"
         >
           {status === 'denied' ? 'Try again' : 'Allow location'}
         </button>

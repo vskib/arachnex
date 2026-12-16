@@ -85,13 +85,13 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
           id: 'ax-places-fill',
           type: 'fill',
           source: PLACE_SOURCE,
-          paint: { 'fill-color': '#F4F8FC', 'fill-opacity': 0.06 },
+          paint: { 'fill-color': '#F8F5F5', 'fill-opacity': 0.06 },
         })
         map.addLayer({
           id: 'ax-places-line',
           type: 'line',
           source: PLACE_SOURCE,
-          paint: { 'line-color': '#F4F8FC', 'line-opacity': 0.4, 'line-width': 1 },
+          paint: { 'line-color': '#F8F5F5', 'line-opacity': 0.4, 'line-width': 1 },
         })
       }
       if (!map.getSource(ACCURACY_SOURCE)) {
@@ -101,7 +101,7 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
           type: 'fill',
           source: ACCURACY_SOURCE,
           paint: {
-            'fill-color': ['case', ['get', 'me'], '#2878FF', ['==', ['get', 'state'], 'live'], '#19C8E5', '#9EAFBF'],
+            'fill-color': ['case', ['get', 'me'], '#F3EEEE', ['==', ['get', 'state'], 'live'], '#34D399', '#B5AAAC'],
             'fill-opacity': 0.1,
           },
         })
@@ -110,7 +110,7 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
           type: 'line',
           source: ACCURACY_SOURCE,
           paint: {
-            'line-color': ['case', ['get', 'me'], '#2878FF', ['==', ['get', 'state'], 'live'], '#19C8E5', '#9EAFBF'],
+            'line-color': ['case', ['get', 'me'], '#F3EEEE', ['==', ['get', 'state'], 'live'], '#34D399', '#B5AAAC'],
             'line-opacity': 0.35,
             'line-width': 1,
             'line-dasharray': ['case', ['==', ['get', 'state'], 'stale'], ['literal', [2, 2]], ['literal', [1, 0]]],

@@ -99,10 +99,10 @@ export interface LogoColors {
 }
 
 export const BRAND_COLORS: LogoColors = {
-  line: '#19C8E5',
-  node: '#F4F8FC',
-  core: '#19C8E5',
-  sweep: '#19C8E5',
+  line: '#E0263C',
+  node: '#F8F5F5',
+  core: '#E0263C',
+  sweep: '#E0263C',
 }
 
 /**

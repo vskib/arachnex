@@ -38,7 +38,7 @@ export function Toggle({ label, hint, checked, disabled, onChange }: ToggleProps
           }`}
         >
           <span
-            className={`size-4.5 rounded-full transition-transform ${checked ? 'translate-x-5 bg-white' : 'bg-silver'}`}
+            className={`size-4.5 rounded-full transition-transform ${checked ? 'translate-x-5 bg-abyss' : 'bg-silver'}`}
           />
         </span>
       </button>

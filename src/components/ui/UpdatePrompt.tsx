@@ -75,7 +75,7 @@ export function UpdatePrompt() {
                 ? updateNative
                 : () => void updateServiceWorker(true)
           }
-          className="rounded-ctl bg-signal px-3 py-1.5 text-sm font-medium hover:bg-signal-hover"
+          className="rounded-ctl bg-signal px-3 py-1.5 text-sm font-medium text-abyss hover:bg-signal-hover"
         >
           {developerAnnouncement ? 'Open link' : nativeUpdate ? 'Download' : 'Reload'}
         </button>

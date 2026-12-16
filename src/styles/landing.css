@@ -5,7 +5,7 @@
  * The sign-in screens' skyline is at the end.
  */
 .site {
-  --quiet: #b4c4d2; /* silver, a little lighter for reading at length */
+  --quiet: #c2b8ba; /* silver, a little lighter for reading at length */
   --gutter: clamp(1.25rem, 4.5vw, 4.5rem);
   min-height: 100%;
   overflow-x: clip;
@@ -52,14 +52,14 @@
   min-height: 3.25rem;
   margin-top: 1.75rem;
   padding: 0 1.5rem;
-  border-radius: var(--radius-ctl);
-  background: var(--color-signal);
-  color: var(--color-white);
+  border-radius: 9999px;
+  background: #cf1c31;
+  color: #fff;
   font-weight: 600;
   transition: background-color 150ms;
 }
 .site-btn:hover {
-  background: var(--color-signal-hover);
+  background: #b3172a;
 }
 
 .site-header {
@@ -93,194 +93,73 @@
 /* ------------------------------------------------------------------ hero */
 .hero {
   display: grid;
+  align-items: center;
+  background: radial-gradient(circle at 70% 75%, #3a0a12 0, transparent 70%);
 }
 .hero-text {
-  padding: 1.5rem var(--gutter) 2.25rem;
+  padding: 2rem var(--gutter) 0;
 }
-.hero-text p {
-  max-width: 27rem;
+.site .hero h1 {
+  margin-top: 1rem;
+  font-size: clamp(2.75rem, 9.5vw, 5.5rem);
+  line-height: 0.98;
+}
+.hero h1 em {
+  color: var(--color-thread);
+  font-style: normal;
+}
+.hero-kicker {
+  color: var(--color-cyan);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.hero-sub {
+  max-width: 29rem !important;
   margin-top: 1.25rem;
   color: var(--quiet);
   font-size: 1.1875rem;
   line-height: 1.5;
 }
-.day {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  height: min(40rem, 100svh);
-  min-height: 30rem;
-}
-.day-panel {
-  padding: 0 var(--gutter) 1.25rem;
-  background: var(--color-deep);
-}
-.day-panel fieldset {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 -0.75rem;
-}
-.day-panel label {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 3.5rem;
-  padding: 0 0.75rem;
-  color: var(--quiet);
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.day-panel label:hover {
-  color: #fff;
-}
-.day-panel label:has(:checked) {
-  color: #fff;
-  font-weight: 600;
-}
-.day-panel label:has(:checked)::before {
-  content: '';
-  position: absolute;
-  inset: 0 0.75rem auto;
-  height: 4px;
-  background: var(--color-thread);
-}
-.day-panel label:has(:focus-visible) {
-  outline: 2px solid #fff;
-  outline-offset: -4px;
-}
-.day-panel p {
-  max-width: 50rem;
-  min-height: 3.1em;
-}
-@media (max-width: 400px) {
-  .day-panel label {
-    padding: 0 0.5rem;
-    font-size: 0.9375rem;
-  }
-  .day-panel label:has(:checked)::before {
-    inset-inline: 0.5rem;
-  }
-}
-@media (min-width: 960px) {
-  .hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    height: calc(100svh - 4.5rem);
-    min-height: 36rem;
-    max-height: 56rem;
-  }
-  .hero-text {
-    align-self: center;
-    padding: 0 2rem 5rem var(--gutter);
-  }
-  .day {
-    height: 100%;
-    min-height: 0;
-  }
-  .day-panel {
-    padding: 0 var(--gutter) 1.25rem 2rem;
-  }
-  .day-panel fieldset {
-    justify-content: flex-start;
-    gap: 1rem;
-  }
-  .day-panel p {
-    min-height: 1.6em;
-  }
-}
-
-/* ------------------------------------------------------------ town map */
-/* The app's tracker map, in the same navy at every hour. */
-.tm {
+.hero-web {
   display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
+  width: min(100%, 30rem);
+  height: auto;
+  margin: 0.5rem auto 1rem;
 }
-.tm-land {
-  fill: #0a1829;
-}
-.tm-plots {
-  fill: #0f2640;
-}
-.tm-park {
-  fill: #0d2036;
-}
-.tm-river {
+.hero-web-lines {
   fill: none;
-  stroke: #12375c;
-  stroke-width: 62;
+  stroke: var(--color-thread);
+  stroke-opacity: 0.3;
 }
-.tm-minor,
-.tm-edge,
-.tm-main {
-  fill: none;
-  stroke: #1c3d60;
-  stroke-width: 7;
+.hero-web-pin circle {
+  fill: #15080a;
+  stroke: var(--color-white);
+  stroke-width: 4;
 }
-.tm-edge {
-  stroke: #0a1829;
-  stroke-width: 18;
+.hero-web-pin[data-me] circle {
+  stroke: var(--color-thread);
 }
-.tm-main {
-  stroke-width: 15;
-}
-.tm-place {
-  fill: var(--color-silver);
-}
-.tm text {
+.hero-web-pin text {
   fill: var(--color-white);
   font-family: var(--font-sans);
+  font-size: 20px;
   font-weight: 600;
   text-anchor: middle;
 }
-.tm-label {
-  stroke: var(--color-abyss);
-  stroke-width: 5;
-  paint-order: stroke;
-  stroke-linejoin: round;
-  font-size: 19px;
-}
-.tm-thread {
-  fill: none;
-  stroke: var(--color-thread);
-  stroke-width: 3;
-  transition: opacity 400ms;
-}
-.tm-person {
-  transition: opacity 400ms;
-}
-.tm-thread[data-off='true'],
-.tm-person[data-off='true'] {
-  opacity: 0;
-}
-/* Rings as on the tracker: cyan for live, blue for you. */
-.tm-face {
-  fill: var(--color-panel);
-  stroke: var(--color-cyan);
-  stroke-width: 3;
-}
-.tm-face[data-me='true'] {
-  stroke: var(--color-signal);
-  stroke-width: 4;
-}
-.tm-initials {
-  font-size: 17px;
-}
-.tm-note {
-  opacity: 0;
-  transition: opacity 250ms;
-}
-.tm-note[data-on='true'] {
-  opacity: 1;
-  transition-delay: 1400ms;
-}
-.tm-note path {
-  fill: var(--color-abyss);
-  stroke: var(--color-cyan);
-  stroke-width: 1.5;
-}
-.tm-note text {
-  font-size: 18px;
+@media (min-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    min-height: min(42rem, calc(100svh - 4.5rem));
+    background: radial-gradient(circle at 78% 48%, #3a0a12 0, transparent 60%);
+  }
+  .hero-text {
+    padding: 2rem 1rem 4rem var(--gutter);
+  }
+  .hero-web {
+    width: min(100%, 38rem);
+  }
 }
 
 /* ------------------------------------------------------------- sections */
@@ -647,7 +526,7 @@
   stroke-width: 2.5;
 }
 .sunrise-far {
-  fill: #1b3d63;
+  fill: #3a1218;
 }
 .sunrise-near {
   fill: var(--color-abyss);

@@ -4,7 +4,7 @@ import { LoaderCircle } from 'lucide-react'
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-signal text-white hover:bg-signal-hover',
+  primary: 'bg-signal text-abyss hover:bg-signal-hover',
   secondary: 'border border-line-strong text-white hover:border-cyan hover:bg-panel',
   ghost: 'text-silver hover:text-white hover:bg-panel',
   danger: 'bg-alert text-white hover:brightness-110',

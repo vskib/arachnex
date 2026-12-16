@@ -8,13 +8,13 @@ export const MAP_STYLE_URL: string = import.meta.env.VITE_MAP_STYLE_URL?.trim() 
 type PaintName = Parameters<MapLibreMap['setPaintProperty']>[1]
 
 const C = {
-  abyss: '#07111F',
-  deep: '#0B1D33',
-  panel: '#102A46',
-  cyan: '#19C8E5',
-  silver: '#9EAFBF',
-  roadMinor: '#163A5C',
-  green: '#0A1A2B',
+  abyss: '#0A0A0D',
+  deep: '#171114',
+  panel: '#1F181B',
+  road: '#B5757D',
+  silver: '#B5AAAC',
+  roadMinor: '#2C2226',
+  green: '#100D0F',
 }
 
 const MAJOR_ROAD = /motorway|trunk|primary|highway-major/
@@ -22,7 +22,7 @@ const ROAD = /road|highway|street|path|track|bridge|tunnel|transportation|aerowa
 
 /**
  * Recolours whichever base style is loaded into the ARACHNEX palette:
- * navy land, deeper water, cyan-tinted major roads ("threads"), quiet
+ * near-black land and water, rose-tinted major roads ("threads"), quiet
  * silver labels. Matches by layer type and id so it degrades gracefully
  * on other styles; a layer without a property is simply skipped.
  */
@@ -57,7 +57,7 @@ export function applyArachnexTheme(map: MapLibreMap) {
           paint('line-color', C.silver)
           paint('line-opacity', 0.25)
         } else if (MAJOR_ROAD.test(id)) {
-          paint('line-color', C.cyan)
+          paint('line-color', C.road)
           paint('line-opacity', 0.38)
         } else if (ROAD.test(id)) {
           paint('line-color', C.roadMinor)
