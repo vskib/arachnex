@@ -3,7 +3,7 @@ import { LoaderCircle, MapPinned } from 'lucide-react'
 import type { Place } from '@/types/place'
 import type { MemberPresence } from '@/utils/presence'
 import { GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker } from './maplibre'
-import { accuracyFeatures, createMarkerElement, createPlaceLabel, placeFeatures, updateMarkerElement } from './markers'
+import { accuracyFeatures, createMarkerElement, createMeetupPin, createPlaceLabel, placeFeatures, updateMarkerElement } from './markers'
 import { applyArachnexTheme, MAP_STYLE_URL } from './mapStyle'
 
 export interface MapViewHandle {
@@ -16,6 +16,8 @@ export interface MapViewHandle {
 interface MapViewProps {
   presences: MemberPresence[]
   places: Place[]
+  /** Where the circle is meeting up, if anywhere. */
+  meetup?: { name: string; latitude: number; longitude: number } | null
   selectedUserId: string | null
   onSelect: (userId: string | null) => void
   now: Date
@@ -34,7 +36,7 @@ const PLACE_SOURCE = 'ax-places'
 type MapPhase = 'loading' | 'ready' | 'error'
 
 export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
-  { presences, places, selectedUserId, onSelect, now, frameKey, fitPadding = { top: 80, right: 80, bottom: 80, left: 80 } },
+  { presences, places, meetup, selectedUserId, onSelect, now, frameKey, fitPadding = { top: 80, right: 80, bottom: 80, left: 80 } },
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -193,6 +195,16 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
     )
     return () => labels.forEach((l) => l.remove())
   }, [places, phase])
+
+  const meetupName = meetup?.name
+  const meetupLat = meetup?.latitude
+  const meetupLng = meetup?.longitude
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || phase !== 'ready' || meetupName === undefined || meetupLat === undefined || meetupLng === undefined) return
+    const pin = new Marker({ element: createMeetupPin(meetupName), anchor: 'bottom' }).setLngLat([meetupLng, meetupLat]).addTo(map)
+    return () => void pin.remove()
+  }, [meetupName, meetupLat, meetupLng, phase])
 
   useImperativeHandle(
     ref,

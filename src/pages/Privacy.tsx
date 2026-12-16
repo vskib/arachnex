@@ -52,6 +52,11 @@ const SECTIONS: LegalSection[] = [
             <td>Until someone removes the place or the circle is deleted</td>
           </tr>
           <tr>
+            <th scope="row">A meet-up someone in your circle sets: a spot, a time, and who says they’re going or arrived</th>
+            <td>So the circle can meet. If you say you’re going and share your location with the circle, you’re marked as arrived when you get there</td>
+            <td>Hidden 3 hours after the meet-up time and then deleted, or deleted sooner if it’s cancelled</td>
+          </tr>
+          <tr>
             <th scope="row">Your arrival at or departure from a place, if you turn that on</th>
             <td>To tell your circle you got there, or left</td>
             <td>

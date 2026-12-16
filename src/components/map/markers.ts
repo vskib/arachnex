@@ -92,6 +92,16 @@ export function createPlaceLabel(name: string): HTMLElement {
   return el
 }
 
+/** The circle's meet-up point. textContent only, like the markers. */
+export function createMeetupPin(name: string): HTMLElement {
+  const el = document.createElement('div')
+  el.className = 'ax-meetup'
+  const label = document.createElement('span')
+  label.textContent = name
+  el.appendChild(label)
+  return el
+}
+
 export function placeFeatures(places: Place[]): FeatureCollection<Polygon> {
   return {
     type: 'FeatureCollection',

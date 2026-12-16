@@ -204,6 +204,30 @@ html:has(.tab-bar) {
     text-shadow: 0 0 3px var(--color-abyss), 0 0 6px var(--color-abyss);
     pointer-events: none;
   }
+  .ax-meetup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+  .ax-meetup span {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: var(--color-cyan);
+    color: var(--color-abyss);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .ax-meetup::after {
+    content: '';
+    border: 6px solid transparent;
+    border-top-color: var(--color-cyan);
+    border-bottom: 0;
+  }
   .ax-marker {
     position: relative;
     display: grid;

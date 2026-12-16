@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router'
 import { ChevronUp, Radar } from 'lucide-react'
 import { MapView, type MapViewHandle } from '@/components/map/MapView'
 import { MapControls } from '@/components/map/MapControls'
+import { MeetupControl } from '@/components/meetup/MeetupControl'
+import type { Meetup } from '@/services/meetup'
 import { MemberPanel } from '@/components/map/MemberPanel'
 import { TrackingStatus } from '@/components/map/TrackingStatus'
 import { RedWeb } from '@/components/brand/webs'
@@ -67,6 +69,7 @@ export default function Tracker() {
   const mapRef = useRef<MapViewHandle>(null)
   const wide = useIsWide()
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [meetup, setMeetup] = useState<Meetup | null>(null)
   const route = useLocation()
   const focusUserId = (route.state as TrackerState | null)?.focusUserId ?? null
   const { data: openAlerts } = useOpenAlerts()
@@ -138,6 +141,7 @@ export default function Tracker() {
           ref={mapRef}
           presences={presences}
           places={places}
+          meetup={meetup}
           selectedUserId={selectedUserId}
           onSelect={onSelect}
           now={now}
@@ -164,6 +168,21 @@ export default function Tracker() {
             onZoomOut={() => mapRef.current?.zoomOut()}
             onRecenter={me?.location ? () => showOnMap(me) : null}
             onFitAll={anyLocated ? () => mapRef.current?.fitAll() : null}
+          />
+        </div>
+
+        <div
+          className={`pointer-events-none absolute left-3 flex max-w-[calc(100%-1.5rem)] ${
+            wide ? 'bottom-3' : 'bottom-[11.5rem] [@media(max-height:500px)]:bottom-[7rem]'
+          }`}
+        >
+          <MeetupControl
+            key={circle.id}
+            circleId={circle.id}
+            presences={presences}
+            now={now}
+            onMeetup={setMeetup}
+            onShowOnMap={(m) => mapRef.current?.flyTo(m.longitude, m.latitude)}
           />
         </div>
 

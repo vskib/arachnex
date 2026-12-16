@@ -218,6 +218,28 @@ export type UserSettingsRow = {
   updated_at: string
 }
 
+export type MeetupStatus = 'going' | 'cant_go' | 'arrived'
+
+export type MeetupRow = {
+  id: string
+  circle_id: string
+  created_by: string
+  name: string
+  latitude: number
+  longitude: number
+  meet_at: string
+  created_at: string
+}
+
+export type MeetupResponseRow = {
+  meetup_id: string
+  circle_id: string
+  user_id: string
+  status: MeetupStatus
+  arrived_at: string | null
+  updated_at: string
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -240,6 +262,8 @@ export interface Database {
         Partial<Pick<AppRatingRow, 'rating'>>
       >
       announcements: Table<AnnouncementRow, never, never>
+      meetups: Table<MeetupRow, never, never>
+      meetup_responses: Table<MeetupResponseRow, never, never>
     }
     Views: {
       app_ratings_public: Table<AppRatingPublicRow, never, never>
@@ -288,6 +312,12 @@ export interface Database {
         Returns: string
       }
       remove_place: { Args: { p_place: string }; Returns: undefined }
+      create_meetup: {
+        Args: { p_circle: string; p_name: string; p_latitude: number; p_longitude: number; p_at: string }
+        Returns: string
+      }
+      respond_meetup: { Args: { p_meetup: string; p_status: MeetupStatus }; Returns: undefined }
+      cancel_meetup: { Args: { p_meetup: string }; Returns: undefined }
       set_place_alerts: { Args: { p_circle: string; p_on: boolean }; Returns: undefined }
       save_push_subscription: { Args: { p_endpoint: string; p_p256dh: string; p_auth: string }; Returns: undefined }
       save_native_push: { Args: { p_token: string }; Returns: undefined }
