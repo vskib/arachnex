@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { ChevronUp, Radar } from 'lucide-react'
+import { Radar } from 'lucide-react'
 import { MapView, type MapViewHandle } from '@/components/map/MapView'
 import { MapControls } from '@/components/map/MapControls'
 import { MeetupControl } from '@/components/meetup/MeetupControl'
@@ -201,13 +201,9 @@ export default function Tracker() {
               onClick={() => setSheetOpen((o) => !o)}
               aria-expanded={sheetOpen}
               aria-label={sheetOpen ? 'Collapse member list' : 'Expand member list'}
-              className="flex w-full shrink-0 flex-col items-center pt-2 pb-1"
+              className="flex h-6 w-full shrink-0 items-center justify-center"
             >
               <span className="h-1 w-10 rounded-full bg-silver/40" aria-hidden="true" />
-              <ChevronUp
-                className={`mt-0.5 size-4 text-silver transition-transform ${sheetOpen ? 'rotate-180' : ''}`}
-                aria-hidden="true"
-              />
             </button>
             <div className="min-h-0 overflow-y-auto">{panel}</div>
           </div>

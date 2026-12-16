@@ -55,7 +55,7 @@ export function UpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 bottom-[calc(max(env(safe-area-inset-bottom),var(--native-safe-bottom,0px),0.75rem)+4.5rem)] z-50 mx-auto flex max-w-sm items-center gap-3 rounded-panel border border-line-strong bg-panel px-4 py-3 shadow-lg md:bottom-5"
+      className="fixed inset-x-3 bottom-[calc(var(--nav-bottom)+4.5rem)] z-50 mx-auto flex max-w-sm items-center gap-3 rounded-panel border border-line-strong bg-panel px-4 py-3 shadow-lg md:bottom-5"
     >
       <RefreshCw className="size-4 shrink-0 text-cyan" aria-hidden="true" />
       <p className="flex-1 text-sm">

@@ -86,15 +86,24 @@
 
   .tab-bar {
     padding-right: max(env(safe-area-inset-right), var(--native-safe-right, 0px), 0.75rem);
-    padding-bottom: max(env(safe-area-inset-bottom), var(--native-safe-bottom, 0px), 0.75rem);
+    padding-bottom: var(--nav-bottom);
     padding-left: max(env(safe-area-inset-left), var(--native-safe-left, 0px), 0.75rem);
+  }
+
+  /* How far the floating tab bar sits from the bottom of the screen. */
+  :root {
+    --nav-bottom: max(env(safe-area-inset-bottom), var(--native-safe-bottom, 0px), 0.75rem);
+  }
+  /* iPhone's inset is far taller than its home bar. Android's can be real buttons. */
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      --nav-bottom: max(calc(env(safe-area-inset-bottom) - 0.875rem), 0.75rem);
+    }
   }
 
   /* Height the floating tab bar takes from the bottom, plus a gap above it. */
   .nav-float {
-    --nav-space: calc(
-      max(env(safe-area-inset-bottom), var(--native-safe-bottom, 0px), 0.75rem) + 4.25rem
-    );
+    --nav-space: calc(var(--nav-bottom) + 4.25rem);
   }
 
   .code-field input {
