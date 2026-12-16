@@ -87,7 +87,7 @@ export function ThreadLine({ progress, snapped, released = false, onDone }: Thre
           <path d={`M${A}Q${spun} ${at}`} stroke="var(--color-thread)" />
         </g>
       )}
-      <circle cx={A[0]} cy={A[1]} r="4" fill="var(--color-thread)" />
+      <circle cx={A[0]} cy={A[1]} r="4" fill="var(--color-abyss)" stroke="var(--color-thread)" strokeWidth="1.5" />
       <circle cx={B[0] + 6} cy={B[1] - 1} r="6" fill="none" stroke="currentColor" strokeWidth="2" />
       {released ? (
         <g transform={`translate(${at})`} stroke="currentColor" fill="none" strokeWidth="1.1" strokeLinecap="round">

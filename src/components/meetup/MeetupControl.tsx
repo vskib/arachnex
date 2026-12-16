@@ -129,7 +129,7 @@ function MeetupDetails({ meetup, presences, now, onShowOnMap, onDone }: {
   const answer = (p: MemberPresence) => {
     const a = meetup.answers[p.member.userId]
     if (a?.status === 'arrived')
-      return { tone: 'text-live', text: a.arrivedAt ? `Arrived ${clock(new Date(a.arrivedAt))}` : 'Arrived' }
+      return { tone: 'text-white', text: a.arrivedAt ? `Arrived ${clock(new Date(a.arrivedAt))}` : 'Arrived' }
     if (a?.status === 'going') {
       const delay = DELAYS.find((d) => d.minutes === a.lateMinutes)
       return { tone: 'text-white', text: `Going${delay ? ` · ${delay.label} late` : ''}${distance(p, meetup)}` }

@@ -20,9 +20,11 @@ interface MemberListProps {
   members: CircleMember[]
   myUserId: string
   myRole: CircleRole
+  /** Members whose location is live right now. */
+  liveIds?: ReadonlySet<string>
 }
 
-export function MemberList({ circleId, circleName, members, myUserId, myRole }: MemberListProps) {
+export function MemberList({ circleId, circleName, members, myUserId, myRole, liveIds }: MemberListProps) {
   const [toRemove, setToRemove] = useState<CircleMember | null>(null)
   const remove = useRemoveMember()
 
@@ -57,7 +59,7 @@ export function MemberList({ circleId, circleName, members, myUserId, myRole }: 
                 </p>
               </div>
               <div className="flex flex-col items-end gap-0.5 text-right">
-                <SharingBadge mode={m.sharing} />
+                <SharingBadge mode={m.sharing} live={liveIds?.has(m.userId)} />
                 {m.sharingChangedAt && (
                   <span className="text-xs text-silver/80">
                     {m.sharing === 'on' ? 'since' : 'paused'} {formatRelativeTime(m.sharingChangedAt)}

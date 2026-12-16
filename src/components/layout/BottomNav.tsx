@@ -16,11 +16,15 @@ export function BottomNav() {
             data-tour={`nav:${to}`}
               end={to === '/'}
               className={({ isActive }) =>
-                `relative flex h-13 flex-col items-center justify-center gap-1 text-[0.6875rem] ${
-                  isActive
-                    ? 'text-white before:absolute before:top-0 before:h-0.5 before:w-10 before:bg-thread'
-                    : 'text-silver'
-                }`
+                to === '/sos'
+                  ? `mx-auto my-1 flex h-11 w-full max-w-16 flex-col items-center justify-center gap-0.5 rounded-2xl bg-alert text-[0.6875rem] font-semibold text-abyss ${
+                      isActive ? 'ring-2 ring-white' : ''
+                    }`
+                  : `relative flex h-13 flex-col items-center justify-center gap-1 text-[0.6875rem] ${
+                      isActive
+                        ? 'text-white before:absolute before:top-0 before:h-0.5 before:w-10 before:rounded-full before:bg-white'
+                        : 'text-silver'
+                    }`
               }
             >
               <Icon className="size-5" aria-hidden="true" />

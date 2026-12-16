@@ -86,3 +86,13 @@ describe('map markers', () => {
     expect(hit).toBe(1)
   })
 })
+
+describe('describeTracking tone', () => {
+  const now = new Date()
+  it.each(['active', 'updating'] as const)('%s is not live before a location has been sent', (status) => {
+    expect(describeTracking(status, ['on'], null, now, null).tone).toBe('quiet')
+  })
+  it.each(['active', 'updating'] as const)('%s is live once a location has been sent', (status) => {
+    expect(describeTracking(status, ['on'], now.getTime(), now, null).tone).toBe('live')
+  })
+})

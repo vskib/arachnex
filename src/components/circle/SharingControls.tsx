@@ -19,10 +19,12 @@ interface SharingControlsProps {
   mode: SharingMode
   /** Tighter layout for the Profile page list. */
   compact?: boolean
+  /** My location in this circle is live right now. */
+  live?: boolean
 }
 
 /** Explicit, per-circle consent: Share / Pause / Stop. */
-export function SharingControls({ circleId, circleName, mode, compact = false }: SharingControlsProps) {
+export function SharingControls({ circleId, circleName, mode, compact = false, live = false }: SharingControlsProps) {
   const setSharing = useSetSharing()
   const pending = setSharing.isPending ? setSharing.variables?.mode : undefined
   const change = (next: SharingMode) =>
@@ -98,7 +100,7 @@ export function SharingControls({ circleId, circleName, mode, compact = false }:
         <h2 id="sharing-heading" className="font-sans text-base font-semibold">
           Your location in this circle
         </h2>
-        <SharingBadge mode={mode} />
+        <SharingBadge mode={mode} live={live} />
       </div>
       <p className="mt-2 text-sm text-silver">{EXPLAIN[mode]}</p>
       <div className="mt-4">{buttons}</div>

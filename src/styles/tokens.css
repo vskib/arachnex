@@ -12,8 +12,8 @@
   --color-cyan: #ff8f9a;    /* accent text and highlights (rose; name kept) */
   --color-signal: #f3eeee;  /* primary buttons: light, with dark text */
   --color-alert: #f04452;   /* emergency only */
-  --color-thread: #e0263c;  /* web lines and selected tabs; never a warning */
-  --color-live: #34d399;    /* someone's location is live, on the map */
+  --color-thread: #e0263c;  /* web lines, never a fill or a warning */
+  --color-live: #34d399;    /* someone's location is live; nothing else */
   --color-silver: #b5aaac;  /* secondary text */
   --color-white: #f8f5f5;   /* primary text */
 
@@ -34,9 +34,9 @@
   --text-2xl: 1.62rem;
   --text-3xl: 2.33rem;
 
-  /* Radius hierarchy: controls are tight, containers tighter still */
-  --radius-ctl: 0.375rem;
-  --radius-panel: 0.25rem;
+  /* Radius hierarchy: controls, then the softer containers that hold them */
+  --radius-ctl: 0.625rem;
+  --radius-panel: 0.875rem;
 
   --shadow-glow: 0 0 0 1px rgb(224 38 60 / 0.35), 0 0 18px -6px rgb(224 38 60 / 0.55);
 

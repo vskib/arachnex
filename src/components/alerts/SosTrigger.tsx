@@ -75,7 +75,7 @@ export function SosTrigger({ circles, circle, onSelectCircle, myUserId }: SosTri
         type="button"
         disabled={alone}
         onClick={() => setConfirming(true)}
-        className="mt-5 flex min-h-16 w-full items-center justify-center gap-3 rounded-ctl bg-alert px-4 font-display text-lg font-semibold tracking-wide text-abyss transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-5 flex min-h-19 w-full items-center justify-center gap-3 rounded-2xl bg-alert px-4 font-display text-lg font-semibold tracking-wide text-abyss transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Siren className="size-6" aria-hidden="true" />
         Send SOS
@@ -110,7 +110,7 @@ export function SosTrigger({ circles, circle, onSelectCircle, myUserId }: SosTri
         )}
         <div className="mt-5 flex gap-2">
           <Button
-            variant="danger"
+            variant="sos"
             loading={create.isPending}
             onClick={() => create.mutate(circle.id, { onSuccess: closeDialog })}
           >

@@ -65,7 +65,7 @@ export function LogoMark({ size = 32, scanning = false, className }: LogoMarkPro
           <circle key={i} cx={p.x} cy={p.y} r={opts.nodeRadius} />
         ))}
       </g>
-      <circle cx={c} cy={c} r={opts.nodeRadius * 1.25} fill={BRAND_COLORS.core} />
+      <circle cx={c} cy={c} r={opts.nodeRadius * 1.25} fill="var(--color-abyss)" stroke={BRAND_COLORS.core} strokeWidth={opts.strokeWidth} />
     </svg>
   )
 }

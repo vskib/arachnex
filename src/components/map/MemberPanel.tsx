@@ -5,7 +5,7 @@ import { presenceLine, type MemberPresence } from '@/utils/presence'
 import { formatAccuracy, formatCoordinates } from '@/utils/formatting'
 
 const DOT: Record<MemberPresence['freshness'], string> = {
-  live: 'bg-cyan',
+  live: 'bg-live',
   stale: 'bg-silver/70',
   none: 'border border-silver/50',
 }
@@ -54,7 +54,7 @@ export function MemberPanel({ presences, selected, onSelect, onShowOnMap, now, r
                   {p.member.displayName}
                   {p.isMe && <span className="text-silver"> (you)</span>}
                 </span>
-                <span className="block truncate text-xs text-silver">
+                <span className={`block truncate text-xs ${p.freshness === 'live' ? 'text-live' : 'text-silver'}`}>
                   {p.sos && <strong className="font-medium text-alert">SOS active · </strong>}
                   {presenceLine(p, now)}
                 </span>
@@ -122,7 +122,7 @@ function MemberDetails({
         </Link>
       )}
 
-      <p className={`mt-4 text-sm ${p.freshness === 'live' ? 'text-cyan' : 'text-silver'}`}>{presenceLine(p, now)}</p>
+      <p className={`mt-4 text-sm ${p.freshness === 'live' ? 'text-live' : 'text-silver'}`}>{presenceLine(p, now)}</p>
 
       {l && (
         <dl className="mt-3 divide-y divide-line border-y border-line text-sm">

@@ -14,7 +14,9 @@ import { PlacesSection } from '@/components/place/PlacesSection'
 import { SharingControls } from '@/components/circle/SharingControls'
 import { useAuth } from '@/hooks/useAuth'
 import { useCircleMembers, useCreateCircle, useRenameCircle, useSelectedCircle } from '@/hooks/useCircle'
+import { useCircleLocations, useNow } from '@/hooks/useLocation'
 import { describeError } from '@/services/errors'
+import { buildPresence } from '@/utils/presence'
 import { canEditCircle, canManageInvitations } from '@/utils/permissions'
 
 export interface CirclePageState {
@@ -59,6 +61,8 @@ export default function Circle() {
   const { circles, selected, isLoading, error } = useSelectedCircle()
   const online = useOnline()
   const members = useCircleMembers(selected?.id)
+  const locations = useCircleLocations(selected?.id)
+  const now = useNow(15_000)
   const createCircle = useCreateCircle()
   const renameCircle = useRenameCircle()
   const [dialog, setDialog] = useState<'create' | 'rename' | 'join' | null>(null)
@@ -78,6 +82,11 @@ export default function Circle() {
 
   const me = members.data?.find((m) => m.userId === user.id)
   const isAdmin = canManageInvitations(selected.myRole)
+  const liveIds = new Set(
+    buildPresence(members.data ?? [], locations.data ?? [], user.id, now)
+      .filter((p) => p.freshness === 'live')
+      .map((p) => p.member.userId),
+  )
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-6 md:px-8 md:py-10">
@@ -127,7 +136,7 @@ export default function Circle() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
-          {me && <SharingControls circleId={selected.id} circleName={selected.name} mode={me.sharing} />}
+          {me && <SharingControls circleId={selected.id} circleName={selected.name} mode={me.sharing} live={liveIds.has(me.userId)} />}
           {me && members.data && (
             <PlacesSection
               key={selected.id}
@@ -147,6 +156,7 @@ export default function Circle() {
               members={members.data}
               myUserId={user.id}
               myRole={selected.myRole}
+              liveIds={liveIds}
             />
           )}
         </div>

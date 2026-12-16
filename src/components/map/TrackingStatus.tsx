@@ -5,7 +5,7 @@ import type { SharingMode } from '@/types/database'
 import { describeTracking, type TrackingView } from './trackingView'
 
 const TONE: Record<TrackingView['tone'], string> = {
-  live: 'border-cyan/50 text-cyan',
+  live: 'border-live/50 text-live',
   warn: 'border-silver/40 text-white',
   quiet: 'border-line-strong text-silver',
   alert: 'border-alert/60 text-white',

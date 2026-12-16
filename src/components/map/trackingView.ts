@@ -36,11 +36,11 @@ export function describeTracking(
       return {
         icon: Radio,
         label: 'Sharing active',
-        tone: 'live',
+        tone: lastSentAt ? 'live' : 'quiet',
         detail: lastSentAt ? `Updated ${formatRelativeTime(new Date(lastSentAt), now)}` : 'Waiting to send',
       }
     case 'updating':
-      return { icon: LoaderCircle, label: 'Updating…', tone: 'live' }
+      return { icon: LoaderCircle, label: 'Updating…', tone: lastSentAt ? 'live' : 'quiet' }
     case 'acquiring':
       return { icon: LocateFixed, label: 'Finding your location…', tone: 'quiet' }
     case 'background':

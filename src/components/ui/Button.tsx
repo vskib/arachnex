@@ -1,13 +1,15 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { LoaderCircle } from 'lucide-react'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'sos'
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-signal text-abyss hover:bg-signal-hover',
   secondary: 'border border-line-strong text-white hover:border-cyan hover:bg-panel',
   ghost: 'text-silver hover:text-white hover:bg-panel',
-  danger: 'bg-alert text-white hover:brightness-110',
+  danger: 'border border-alert/60 text-alert hover:bg-alert/10',
+  // The only solid red button. Don't use it for anything but sending an SOS.
+  sos: 'bg-alert text-white hover:brightness-110',
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

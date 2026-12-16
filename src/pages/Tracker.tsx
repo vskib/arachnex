@@ -192,7 +192,7 @@ export default function Tracker() {
         {/* Phones and tablets: bottom sheet */}
         {!wide && (
           <div
-            className={`absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-xl border-t border-line-strong bg-deep transition-[max-height] duration-200 ${
+            className={`absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-[1.25rem] border-t border-line-strong bg-deep transition-[max-height] duration-200 ${
               sheetOpen ? 'max-h-[72%]' : 'max-h-[9.5rem] [@media(max-height:500px)]:max-h-[5rem]'
             }`}
           >

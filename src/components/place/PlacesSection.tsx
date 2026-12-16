@@ -64,11 +64,11 @@ export function PlacesSection({ circleId, circleName, members, myUserId, myRole 
         </div>
       )}
       {places.data && places.data.length > 0 && (
-        <ul className="mt-3 divide-y divide-line border-y border-line">
+        <ul className="mt-3 flex flex-col gap-2">
           {places.data.map((p) => {
             const here = alerts?.filter((a) => a.placeId === p.id) ?? []
             return (
-              <li key={p.id} className="flex items-center gap-3 py-2">
+              <li key={p.id} className="flex min-h-14 items-center gap-3 rounded-ctl bg-panel py-2 pr-1 pl-3">
                 <MapPinHouse className="size-5 shrink-0 text-cyan" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate">{p.name}</p>
