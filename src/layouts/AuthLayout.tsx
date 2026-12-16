@@ -34,7 +34,7 @@ export function AuthLayout() {
         </div>
       </div>
 
-      <div className="relative flex w-full min-w-0 flex-col overflow-hidden supports-[overflow:clip]:overflow-clip px-5 sm:px-10 lg:w-[30rem] lg:shrink-0 lg:pb-8">
+      <div className="relative flex w-full min-w-0 flex-col overflow-hidden px-5 sm:px-10 lg:w-[30rem] lg:shrink-0 lg:pb-8">
         <div className="lg:hidden">
           <CornerWeb />
         </div>
