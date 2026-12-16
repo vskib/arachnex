@@ -24,23 +24,27 @@ beforeEach(() => {
 })
 
 describe('PlaceSearch', () => {
-  it('sends nothing while typing', async () => {
+  it('shows results as you type', async () => {
     show()
     await userEvent.type(box(), 'SM Naga')
+    expect(await screen.findByRole('button', { name: /SM Naga/ })).toBeTruthy()
+  })
+
+  it('doesn’t search for a single letter', async () => {
+    show()
+    await userEvent.type(box(), 's')
     expect(search).not.toHaveBeenCalled()
   })
 
-  it('searches on Enter without submitting the form around it', async () => {
+  it('doesn’t submit the form around it on Enter', async () => {
     show()
     await userEvent.type(box(), 'SM Naga{Enter}')
-    expect(search).toHaveBeenCalledWith('SM Naga', null)
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
   it('hands over the result that is tapped, and closes the list', async () => {
     show()
     await userEvent.type(box(), 'SM Naga')
-    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
     await userEvent.click(await screen.findByRole('button', { name: /SM Naga/ }))
     expect(onPick).toHaveBeenCalledWith(sm)
     expect(screen.queryByRole('list')).toBeNull()
@@ -57,6 +61,6 @@ describe('PlaceSearch', () => {
     search.mockRejectedValue(new Error('offline'))
     show()
     await userEvent.type(box(), 'sm{Enter}')
-    expect(await screen.findByText(/Search isn’t working/)).toBeTruthy()
+    expect(await screen.findByText(/Search couldn’t load/)).toBeTruthy()
   })
 })
