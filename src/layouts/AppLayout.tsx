@@ -5,6 +5,7 @@ import { BottomNav } from '@/components/layout/BottomNav'
 import { MobileHeader } from '@/components/layout/MobileHeader'
 import { OfflineBanner } from '@/components/layout/OfflineBanner'
 import { TopBar } from '@/components/layout/TopBar'
+import { SosAlarm } from '@/components/alerts/SosAlarm'
 import { SosBanner } from '@/components/alerts/SosBanner'
 import { SosFlash } from '@/components/alerts/SosFlash'
 import { PlaceToast } from '@/components/place/PlaceToast'
@@ -38,6 +39,7 @@ export function AppLayout() {
     <div className="app-shell flex">
       <FirstTimeTutorial />
       <SosFlash />
+      <SosAlarm />
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         {desktop ? <TopBar /> : <MobileHeader />}

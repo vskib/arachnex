@@ -67,6 +67,16 @@ export const siren = {
     }
   },
 
+  /** Whether a sound started now would be heard. */
+  ready(): boolean {
+    return ctx?.state === 'running'
+  },
+
+  /** Buzz now rather than on the next beat: Android drops buzzes from before the first full tap. */
+  nudge(): void {
+    if (playing) buzz(BUZZ)
+  },
+
   start(): void {
     if (!ctx || playing) return
     if (ctx.state !== 'running') void ctx.resume().catch(() => {})

@@ -115,3 +115,26 @@ describe('siren', () => {
     expect(() => siren.start()).not.toThrow()
   })
 })
+
+
+describe('siren helpers', () => {
+  it('is ready only once unlocked with audio running', async () => {
+    const { siren } = await load()
+    expect(siren.ready()).toBe(false)
+    siren.unlock()
+    expect(siren.ready()).toBe(true)
+  })
+
+  it('nudge buzzes right away, but only while ringing', async () => {
+    const vibrate = vi.fn()
+    vi.stubGlobal('navigator', { vibrate })
+    const { siren } = await load()
+    siren.unlock()
+    siren.nudge()
+    expect(vibrate).not.toHaveBeenCalled()
+    siren.start()
+    siren.nudge()
+    expect(vibrate).toHaveBeenCalledTimes(2)
+    siren.stop()
+  })
+})
