@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { LocateFixed } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { PlaceSearch } from './PlaceSearch'
 import { Notice } from '@/components/ui/Notice'
 import { TextField } from '@/components/ui/TextField'
 import { useAddPlace } from '@/hooks/usePlaces'
@@ -85,6 +86,13 @@ export function PlaceForm({ circleId, start, onDone }: PlaceFormProps) {
         onChange={(e) => {
           setName(e.target.value)
           setNameError(undefined)
+        }}
+      />
+      <PlaceSearch
+        near={spot && spot.zoom >= MIN_ZOOM ? spot : target}
+        onPick={(r) => {
+          setTarget({ latitude: r.latitude, longitude: r.longitude })
+          if (!name.trim()) setName(r.name.slice(0, PLACE_NAME_MAX))
         }}
       />
       <div>

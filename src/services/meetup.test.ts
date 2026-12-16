@@ -44,8 +44,17 @@ describe('getMeetup', () => {
       available: true,
       meetup: {
         id: 'm', createdBy: 'ana', name: 'SM', latitude: 14.5, longitude: 121, meetAt: 't',
-        answers: { ana: { status: 'arrived', arrivedAt: 't1' } },
+        canSayLate: false,
+        answers: { ana: { status: 'arrived', arrivedAt: 't1', lateMinutes: null } },
       },
     })
+  })
+
+  it('can say late once the database has the column', async () => {
+    db.results.meetups = { data: { id: 'm' }, error: null }
+    db.results.meetup_responses = { data: [{ user_id: 'ana', status: 'going', arrived_at: null, late_minutes: 15 }], error: null }
+    const { meetup } = await getMeetup('c')
+    expect(meetup?.canSayLate).toBe(true)
+    expect(meetup?.answers.ana?.lateMinutes).toBe(15)
   })
 })

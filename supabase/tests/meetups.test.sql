@@ -161,5 +161,23 @@ begin
 end $$;
 select is((select count(*)::int from private.push_queue where kind = 'meetup'), 2, 'making and cancelling over and over stops buzzing after three');
 
+-- running late (0022)
+select id as fourth from public.meetups \gset
+select tests.as_user(:ana);
+select throws_ok(format($$ select public.set_meetup_late(%L, 15) $$, :'fourth'), 'AX409', null, 'only someone who is going can be late');
+select public.respond_meetup(:'fourth', 'going');
+select throws_ok(format($$ select public.set_meetup_late(%L, 7) $$, :'fourth'), 'AX422', null, 'only the offered delays');
+select public.set_meetup_late(:'fourth', 15);
+select is((select late_minutes::int from public.meetup_responses where user_id = :ana), 15, 'someone going can say they are late');
+select public.set_meetup_late(:'fourth', null);
+select is((select late_minutes::int from public.meetup_responses where user_id = :ana), null, 'and take it back');
+select public.set_meetup_late(:'fourth', 30);
+select public.respond_meetup(:'fourth', 'cant_go');
+select is((select late_minutes::int from public.meetup_responses where user_id = :ana), null, 'changing the answer clears it');
+reset role;
+select tests.as_user(:dino);
+select throws_ok(format($$ select public.set_meetup_late(%L, 15) $$, :'fourth'), 'AX404', null, 'outsiders cannot');
+reset role;
+
 select * from finish();
 rollback;

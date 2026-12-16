@@ -237,6 +237,8 @@ export type MeetupResponseRow = {
   user_id: string
   status: MeetupStatus
   arrived_at: string | null
+  /** Missing until migration 0022 has run. */
+  late_minutes?: number | null
   updated_at: string
 }
 
@@ -317,6 +319,7 @@ export interface Database {
         Returns: string
       }
       respond_meetup: { Args: { p_meetup: string; p_status: MeetupStatus }; Returns: undefined }
+      set_meetup_late: { Args: { p_meetup: string; p_minutes: number | null }; Returns: undefined }
       cancel_meetup: { Args: { p_meetup: string }; Returns: undefined }
       set_place_alerts: { Args: { p_circle: string; p_on: boolean }; Returns: undefined }
       save_push_subscription: { Args: { p_endpoint: string; p_p256dh: string; p_auth: string }; Returns: undefined }

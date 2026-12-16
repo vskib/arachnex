@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
-import { MapPinned } from 'lucide-react'
+import { MapPinned, Navigation } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { PlaceSearch } from '@/components/place/PlaceSearch'
 import { Dialog } from '@/components/ui/Dialog'
 import { Notice } from '@/components/ui/Notice'
 import { TextField } from '@/components/ui/TextField'
-import { useCancelMeetup, useCreateMeetup, useMeetup, useRespondMeetup } from '@/hooks/useMeetup'
+import { useCancelMeetup, useCreateMeetup, useMeetup, useRespondMeetup, useSetMeetupLate } from '@/hooks/useMeetup'
 import { describeError } from '@/services/errors'
 import type { Meetup } from '@/services/meetup'
 import type { Spot } from '@/components/place/PlacePicker'
@@ -15,6 +16,11 @@ const PlacePicker = lazy(() => import('@/components/place/PlacePicker'))
 
 const MIN_ZOOM = 13
 const HOUR = 3_600_000
+const DELAYS = [
+  { minutes: 15, label: '15 min' },
+  { minutes: 30, label: '30 min' },
+  { minutes: 60, label: '1 hour' },
+]
 
 const clock = (d: Date) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 
@@ -39,7 +45,7 @@ function MeetupForm({ circleId, start, onDone }: { circleId: string; start: { la
   const [spot, setSpot] = useState<Spot | null>(null)
   // Where the map opens. Kept as it was then: a new object moves the map,
   // and my location refreshes while I'm picking the spot.
-  const [target] = useState(start)
+  const [target, setTarget] = useState(start)
   const [error, setError] = useState<string | null>(null)
 
   function submit(e: FormEvent) {
@@ -67,6 +73,13 @@ function MeetupForm({ circleId, start, onDone }: { circleId: string; start: { la
         onChange={(e) => setName(e.target.value)}
       />
       <TextField label="When" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+      <PlaceSearch
+        near={spot && spot.zoom >= MIN_ZOOM ? spot : target}
+        onPick={(r) => {
+          setTarget({ latitude: r.latitude, longitude: r.longitude })
+          if (!name.trim()) setName(r.name.slice(0, 40))
+        }}
+      />
       <div>
         <p className="mb-1.5 text-sm font-medium">Tap the spot, or drag the map under the pin</p>
         <div className="h-56 overflow-hidden rounded-ctl border border-line-strong bg-abyss [@media(max-height:700px)]:h-40">
@@ -103,19 +116,24 @@ function MeetupDetails({ meetup, presences, now, onShowOnMap, onDone }: {
 }) {
   const respond = useRespondMeetup(meetup.id)
   const cancel = useCancelMeetup()
+  const late = useSetMeetupLate(meetup.id)
   const [confirming, setConfirming] = useState(false)
   const me = presences.find((p) => p.isMe)
   const mine = me ? meetup.answers[me.member.userId]?.status : undefined
   const canCancel = me && (me.member.userId === meetup.createdBy || me.member.role !== 'member')
   const canArrive = now.getTime() >= new Date(meetup.meetAt).getTime() - 2 * HOUR
   const setter = presences.find((p) => p.member.userId === meetup.createdBy)
-  const error = respond.error ?? cancel.error
+  const error = respond.error ?? late.error ?? cancel.error
+  const myDelay = me ? (meetup.answers[me.member.userId]?.lateMinutes ?? null) : null
 
   const answer = (p: MemberPresence) => {
     const a = meetup.answers[p.member.userId]
     if (a?.status === 'arrived')
       return { tone: 'text-live', text: a.arrivedAt ? `Arrived ${clock(new Date(a.arrivedAt))}` : 'Arrived' }
-    if (a?.status === 'going') return { tone: 'text-white', text: `Going${distance(p, meetup)}` }
+    if (a?.status === 'going') {
+      const delay = DELAYS.find((d) => d.minutes === a.lateMinutes)
+      return { tone: 'text-white', text: `Going${delay ? ` · ${delay.label} late` : ''}${distance(p, meetup)}` }
+    }
     if (a?.status === 'cant_go') return { tone: 'text-silver', text: 'Can’t go' }
     return { tone: 'text-silver', text: 'No answer yet' }
   }
@@ -153,10 +171,42 @@ function MeetupDetails({ meetup, presences, now, onShowOnMap, onDone }: {
             Can’t go
           </Button>
         )}
+        <a
+          href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${meetup.latitude.toFixed(6)},${meetup.longitude.toFixed(6)}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 rounded-ctl border border-line-strong px-4 text-sm font-medium hover:bg-panel"
+        >
+          <Navigation className="size-4" aria-hidden="true" />
+          Directions
+        </a>
         <Button variant="secondary" onClick={onShowOnMap}>
           Show on map
         </Button>
       </div>
+      {mine === 'going' && meetup.canSayLate && (
+        <div className="mt-4">
+          <p className="mb-2 text-sm font-medium">Running late?</p>
+          <div className="flex flex-wrap gap-2">
+            {DELAYS.map((d) => (
+              <Button
+                key={d.minutes}
+                variant={myDelay === d.minutes ? 'primary' : 'secondary'}
+                aria-pressed={myDelay === d.minutes}
+                disabled={late.isPending}
+                onClick={() => late.mutate(d.minutes)}
+              >
+                {d.label}
+              </Button>
+            ))}
+            {myDelay !== null && (
+              <Button variant="ghost" disabled={late.isPending} onClick={() => late.mutate(null)}>
+                On time
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
       {mine === 'going' && (
         <p className="mt-3 text-sm text-silver">
           You’ll be marked as arrived when you get there, if you’re sharing your location with this circle and ARACHNEX is

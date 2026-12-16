@@ -175,6 +175,11 @@ const SECTIONS: LegalSection[] = [
             name or who is in your circle.
           </li>
           <li>
+            If you search for a place, Photon (run by Komoot) does the search. It gets what you typed, roughly which area the
+            map is on and your IP address, and only when you press search. If you tap <strong>Directions</strong>, a map
+            website opens with the destination filled in.
+          </li>
+          <li>
             If you turn on notifications, the maker of your browser (Google, Apple, Mozilla or Microsoft) delivers them to
             your device. They’re encrypted: that company can tell that a message came from ARACHNEX and when, but can’t read
             it.

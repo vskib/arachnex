@@ -11,6 +11,7 @@ const service = vi.hoisted(() => ({
   getMeetup: vi.fn(),
   createMeetup: vi.fn(),
   respondMeetup: vi.fn(),
+  setMeetupLate: vi.fn(),
   cancelMeetup: vi.fn(),
 }))
 vi.mock('@/services/meetup', () => service)
@@ -35,14 +36,15 @@ const now = new Date('2026-12-16T08:00:00Z')
 const meetup = (extra: Partial<Meetup> = {}): Meetup => ({
   id: 'm',
   createdBy: 'ana',
+  canSayLate: true,
   name: 'SM',
   latitude: 14.5,
   longitude: 121,
   meetAt: '2026-12-16T09:00:00Z',
   answers: {
-    ana: { status: 'arrived', arrivedAt: '2026-12-16T07:52:00Z' },
-    ben: { status: 'cant_go', arrivedAt: null },
-    pa: { status: 'going', arrivedAt: null },
+    ana: { status: 'arrived', arrivedAt: '2026-12-16T07:52:00Z', lateMinutes: null },
+    ben: { status: 'cant_go', arrivedAt: null, lateMinutes: null },
+    pa: { status: 'going', arrivedAt: null, lateMinutes: null },
   },
   ...extra,
 })
@@ -62,6 +64,7 @@ beforeEach(() => {
   service.createMeetup.mockResolvedValue(undefined)
   service.respondMeetup.mockResolvedValue(undefined)
   service.cancelMeetup.mockResolvedValue(undefined)
+  service.setMeetupLate.mockResolvedValue(undefined)
 })
 
 describe('MeetupControl', () => {
@@ -90,6 +93,48 @@ describe('MeetupControl', () => {
     await open()
     await userEvent.click(screen.getByRole('button', { name: label }))
     expect(service.respondMeetup).toHaveBeenCalledWith('m', status)
+  })
+
+  it('links to directions to the pin', async () => {
+    show()
+    await open()
+    expect(screen.getByRole('link', { name: 'Directions' }).getAttribute('href')).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=14.500000%2C121.000000',
+    )
+  })
+
+  const imGoing = (lateMinutes: number | null, canSayLate = true) =>
+    service.getMeetup.mockResolvedValue({
+      available: true,
+      meetup: meetup({ canSayLate, answers: { me: { status: 'going', arrivedAt: null, lateMinutes } } }),
+    })
+
+  it.each([
+    ['15 min', 15],
+    ['30 min', 30],
+    ['1 hour', 60],
+  ])('running late: %s', async (label, minutes) => {
+    imGoing(null)
+    show()
+    await open()
+    await userEvent.click(screen.getByRole('button', { name: label }))
+    expect(service.setMeetupLate).toHaveBeenCalledWith('m', minutes)
+  })
+
+  it('shows how late someone is, and lets them take it back', async () => {
+    imGoing(15)
+    show()
+    await open()
+    expect(screen.getByText('Going · 15 min late')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'On time' }))
+    expect(service.setMeetupLate).toHaveBeenCalledWith('m', null)
+  })
+
+  it('doesn’t offer running late until the database can keep it', async () => {
+    imGoing(null, false)
+    show()
+    await open()
+    expect(screen.queryByText('Running late?')).toBeNull()
   })
 
   it('doesn’t offer “I’m here” hours early', async () => {

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { cancelMeetup, createMeetup, getMeetup, respondMeetup } from '@/services/meetup'
+import { cancelMeetup, createMeetup, getMeetup, respondMeetup, setMeetupLate } from '@/services/meetup'
 
 export function useMeetup(circleId: string) {
   return useQuery({
@@ -20,4 +20,5 @@ function useMeetupMutation<V>(mutationFn: (v: V) => Promise<void>) {
 
 export const useCreateMeetup = () => useMeetupMutation(createMeetup)
 export const useRespondMeetup = (id: string) => useMeetupMutation((status: Parameters<typeof respondMeetup>[1]) => respondMeetup(id, status))
+export const useSetMeetupLate = (id: string) => useMeetupMutation((minutes: number | null) => setMeetupLate(id, minutes))
 export const useCancelMeetup = () => useMeetupMutation(cancelMeetup)

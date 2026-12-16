@@ -8,8 +8,10 @@ export interface Meetup {
   latitude: number
   longitude: number
   meetAt: string
+  /** False until the database has had migration 0022: hide "running late". */
+  canSayLate: boolean
   /** By user id. No entry means they haven't answered. */
-  answers: Record<string, { status: MeetupStatus; arrivedAt: string | null }>
+  answers: Record<string, { status: MeetupStatus; arrivedAt: string | null; lateMinutes: number | null }>
 }
 
 export interface MeetupState {
@@ -27,7 +29,7 @@ export async function getMeetup(circleId: string): Promise<MeetupState> {
   }
   if (!row) return { available: true, meetup: null }
 
-  const answers = await supabase.from('meetup_responses').select('user_id, status, arrived_at').eq('meetup_id', row.id)
+  const answers = await supabase.from('meetup_responses').select('*').eq('meetup_id', row.id)
   if (answers.error) throw answers.error
   return {
     available: true,
@@ -38,7 +40,10 @@ export async function getMeetup(circleId: string): Promise<MeetupState> {
       latitude: row.latitude,
       longitude: row.longitude,
       meetAt: row.meet_at,
-      answers: Object.fromEntries(answers.data.map((a) => [a.user_id, { status: a.status, arrivedAt: a.arrived_at }])),
+      canSayLate: answers.data.some((a) => 'late_minutes' in a),
+      answers: Object.fromEntries(
+        answers.data.map((a) => [a.user_id, { status: a.status, arrivedAt: a.arrived_at, lateMinutes: a.late_minutes ?? null }]),
+      ),
     },
   }
 }
@@ -64,6 +69,12 @@ export async function createMeetup(m: NewMeetup): Promise<void> {
 
 export async function respondMeetup(id: string, status: MeetupStatus): Promise<void> {
   const { error } = await getSupabase().rpc('respond_meetup', { p_meetup: id, p_status: status })
+  if (error) throw error
+}
+
+/** Null means on time again. */
+export async function setMeetupLate(id: string, minutes: number | null): Promise<void> {
+  const { error } = await getSupabase().rpc('set_meetup_late', { p_meetup: id, p_minutes: minutes })
   if (error) throw error
 }
 
