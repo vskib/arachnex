@@ -14,18 +14,22 @@ export async function fetchPublicAppRatings(): Promise<AppRatingPublicRow[]> {
 export async function fetchOwnAppRating(userId: string): Promise<AppRatingRow | null> {
   const { data, error } = await getSupabase()
     .from('app_ratings')
-    .select('user_id,rating,created_at,updated_at')
+    .select('user_id,rating,feedback,created_at,updated_at')
     .eq('user_id', userId)
     .maybeSingle()
   if (error) throw error
   return data
 }
 
-export async function saveOwnAppRating(_userId: string, rating: number): Promise<void> {
+export const FEEDBACK_MAX = 500
+
+export async function saveOwnAppRating(_userId: string, rating: number, feedback?: string | null): Promise<void> {
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     throw new Error('Choose a rating from 1 to 5')
   }
+  const text = feedback?.trim() || null
+  if (text && text.length > FEEDBACK_MAX) throw new Error(`Keep feedback to ${FEEDBACK_MAX} characters`)
   const { error } = await getSupabase()
-    .rpc('save_app_rating', { p_rating: rating })
+    .rpc('save_app_rating', { p_rating: rating, p_feedback: text })
   if (error) throw error
 }

@@ -182,6 +182,7 @@ export type PlaceAlertRow = {
 export type AppRatingRow = {
   user_id: string
   rating: number
+  feedback: string | null
   created_at: string
   updated_at: string
 }
@@ -228,7 +229,7 @@ export interface Database {
       app_ratings_public: Table<AppRatingPublicRow, never, never>
     }
     Functions: {
-      save_app_rating: { Args: { p_rating: number }; Returns: undefined }
+      save_app_rating: { Args: { p_rating: number; p_feedback?: string | null }; Returns: undefined }
       create_circle: { Args: { p_name: string; p_description?: string | null }; Returns: string }
       create_invitation: {
         Args: { p_circle: string; p_expires_in_hours?: number; p_max_uses?: number }
