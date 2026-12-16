@@ -15,7 +15,7 @@ begin
 end $$;
 grant execute on function tests.as_user(uuid), tests.as_anon() to anon, authenticated;
 
-select plan(9);
+select plan(10);
 
 \set mira '''6e000000-0000-4000-8000-000000000001'''
 \set noah '''6e000000-0000-4000-8000-000000000002'''
@@ -40,6 +40,8 @@ reset role;
 select tests.as_user(:mira);
 select public.save_app_rating(4, '  Add dark map tiles  ');
 select is((select feedback from public.app_ratings where user_id = :mira), 'Add dark map tiles', 'feedback is saved trimmed');
+select public.save_app_rating(2);
+select is((select feedback from public.app_ratings where user_id = :mira), 'Add dark map tiles', 'leaving feedback out keeps it (older apps, star taps)');
 select public.save_app_rating(4, '');
 select is((select feedback from public.app_ratings where user_id = :mira), null, 'empty feedback clears it');
 select throws_ok($$ select public.save_app_rating(4, repeat('x', 501)) $$, 'AX422', null, 'feedback over 500 is refused');

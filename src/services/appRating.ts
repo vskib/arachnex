@@ -27,9 +27,10 @@ export async function saveOwnAppRating(_userId: string, rating: number, feedback
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     throw new Error('Choose a rating from 1 to 5')
   }
-  const text = feedback?.trim() || null
+  // Left out, the saved feedback is kept; '' clears it.
+  const text = feedback == null ? undefined : feedback.trim()
   if (text && text.length > FEEDBACK_MAX) throw new Error(`Keep feedback to ${FEEDBACK_MAX} characters`)
   const { error } = await getSupabase()
-    .rpc('save_app_rating', { p_rating: rating, p_feedback: text })
+    .rpc('save_app_rating', text === undefined ? { p_rating: rating } : { p_rating: rating, p_feedback: text })
   if (error) throw error
 }

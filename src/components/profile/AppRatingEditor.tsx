@@ -10,8 +10,6 @@ const FEEDBACK_MAX = 500
 export function AppRatingEditor({ userId }: { userId: string }) {
   const [rating, setRating] = useState<number>(0)
   const [hovered, setHovered] = useState<number>(0)
-  // What the developer has, and what's in the box now.
-  const [savedFeedback, setSavedFeedback] = useState('')
   const [feedback, setFeedback] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -24,7 +22,6 @@ export function AppRatingEditor({ userId }: { userId: string }) {
       .then((own) => {
         if (!active) return
         setRating(own?.rating ?? 0)
-        setSavedFeedback(own?.feedback ?? '')
         setFeedback(own?.feedback ?? '')
       })
       .catch((err) => {
@@ -38,14 +35,16 @@ export function AppRatingEditor({ userId }: { userId: string }) {
     }
   }, [userId])
 
-  async function save(nextRating: number, nextFeedback: string, what: 'rating' | 'feedback') {
+  /** Without `nextFeedback` the saved feedback is kept as it is. */
+  async function save(nextRating: number, what: 'rating' | 'feedback', nextFeedback?: string) {
     setSaving(true)
     setError(null)
     setSaved(null)
     try {
-      await saveOwnAppRating(userId, nextRating, nextFeedback)
+      await (nextFeedback === undefined
+        ? saveOwnAppRating(userId, nextRating)
+        : saveOwnAppRating(userId, nextRating, nextFeedback))
       setRating(nextRating)
-      setSavedFeedback(nextFeedback.trim())
       setSaved(what)
     } catch (err) {
       setError(describeError(err))
@@ -54,15 +53,16 @@ export function AppRatingEditor({ userId }: { userId: string }) {
     }
   }
 
-  // A star tap keeps the feedback already sent, never a half-typed draft.
+  // A star tap never touches feedback: not a half-typed draft, and not an
+  // empty box after a failed load.
   const rate = (value: number) => {
     setRating(value)
-    void save(value, savedFeedback, 'rating')
+    void save(value, 'rating')
   }
 
   const send = (e: FormEvent) => {
     e.preventDefault()
-    if (rating > 0) void save(rating, feedback, 'feedback')
+    if (rating > 0) void save(rating, 'feedback', feedback.trim())
   }
 
   return (

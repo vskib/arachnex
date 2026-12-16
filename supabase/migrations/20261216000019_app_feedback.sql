@@ -3,6 +3,9 @@
 -- Optional text saved with each person's rating. Only its author and the
 -- developer (0020, list_app_feedback) can read it; the public landing-page
 -- view never selects it.
+--
+-- Leaving p_feedback out (or null) keeps what was saved, so a star tap, or an
+-- older app that doesn't know about feedback, never erases it. '' clears it.
 
 alter table public.app_ratings add column if not exists feedback text;
 alter table public.app_ratings drop constraint if exists app_ratings_feedback_length;
@@ -38,7 +41,8 @@ begin
   insert into public.app_ratings (user_id, rating, feedback)
   values (v_uid, p_rating, v_feedback)
   on conflict (user_id) do update
-    set rating = excluded.rating, feedback = excluded.feedback;
+    set rating = excluded.rating,
+        feedback = case when p_feedback is null then public.app_ratings.feedback else excluded.feedback end;
 end;
 $$;
 

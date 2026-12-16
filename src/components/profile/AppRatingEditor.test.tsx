@@ -61,7 +61,23 @@ describe('AppRatingEditor feedback', () => {
     render(<AppRatingEditor userId="u1" />)
     await box()
     await userEvent.click(screen.getByRole('button', { name: '5 stars' }))
-    expect(service.saveOwnAppRating).toHaveBeenCalledWith('u1', 5, 'Old')
+    expect(service.saveOwnAppRating).toHaveBeenCalledWith('u1', 5)
+  })
+
+  it('never sends feedback with a star tap, even if loading failed', async () => {
+    vi.mocked(service.fetchOwnAppRating).mockRejectedValue(new Error('offline'))
+    render(<AppRatingEditor userId="u1" />)
+    await screen.findByText(/offline/)
+    await userEvent.click(screen.getByRole('button', { name: '4 stars' }))
+    expect(service.saveOwnAppRating).toHaveBeenCalledWith('u1', 4)
+  })
+
+  it('clears feedback when the box is emptied and sent', async () => {
+    own(3, 'Old')
+    render(<AppRatingEditor userId="u1" />)
+    await userEvent.clear(await box())
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(service.saveOwnAppRating).toHaveBeenCalledWith('u1', 3, '')
   })
 
   it('says only the developer sees feedback', async () => {
