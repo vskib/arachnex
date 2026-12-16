@@ -4,6 +4,8 @@ import { useAuth } from '@/hooks/useAuth'
 import { useOpenAlerts } from '@/hooks/useAlerts'
 import { useMyCircles } from '@/hooks/useCircle'
 import { useNow } from '@/hooks/useLocation'
+import { useRingingAlertIds } from '@/hooks/useSosSiren'
+import { useSirenStore } from '@/stores/sirenStore'
 import { formatRelativeTime } from '@/utils/formatting'
 
 /**
@@ -16,7 +18,30 @@ export function SosBanner() {
   const { data: circles } = useMyCircles()
   const { pathname } = useLocation()
   const now = useNow(30_000)
-  if (!alerts || !user || pathname === '/sos') return null
+  const ringing = useRingingAlertIds()
+  const unlocked = useSirenStore((s) => s.unlocked)
+  const silence = useSirenStore((s) => s.silence)
+  if (!alerts || !user) return null
+
+  const silenceButton = unlocked && ringing.length > 0 && (
+    <button
+      type="button"
+      onClick={() => silence(ringing)}
+      className="mr-3 min-h-11 shrink-0 rounded-ctl border border-current px-3 text-sm font-medium"
+    >
+      Silence
+    </button>
+  )
+  // The SOS page shows the alerts itself; it only needs a way to stop the noise.
+  if (pathname === '/sos') {
+    return silenceButton ? (
+      <div className="flex min-h-12 items-center gap-3 bg-alert py-1 pl-4 text-sm font-medium text-abyss md:pl-6">
+        <Siren className="size-5 shrink-0" aria-hidden="true" />
+        <span className="min-w-0 flex-1">The SOS siren is on.</span>
+        {silenceButton}
+      </div>
+    ) : null
+  }
 
   const unseen = alerts.filter((a) => a.senderId !== user.id && !a.acknowledgments.some((k) => k.userId === user.id))
   const first = unseen[0]
@@ -33,12 +58,16 @@ export function SosBanner() {
       }`
 
   return (
-    <div role="alert" className={first ? 'bg-alert text-abyss' : 'border-b border-alert/60 bg-deep text-white'}>
-      <Link to="/sos" className="flex min-h-12 items-center gap-3 px-4 py-2 text-sm font-medium md:px-6">
+    <div
+      role="alert"
+      className={`flex items-center ${first ? 'bg-alert text-abyss' : 'border-b border-alert/60 bg-deep text-white'}`}
+    >
+      <Link to="/sos" className="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-4 py-2 text-sm font-medium md:px-6">
         <Siren className="size-5 shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1">{text}</span>
         <span className="shrink-0 underline underline-offset-2">{first ? 'Respond' : 'View'}</span>
       </Link>
+      {silenceButton}
     </div>
   )
 }

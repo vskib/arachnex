@@ -9,6 +9,7 @@ import { SosBanner } from '@/components/alerts/SosBanner'
 import { PlaceToast } from '@/components/place/PlaceToast'
 import { ThreadBanner } from '@/components/thread/ThreadBanner'
 import { useAlertRuntime } from '@/hooks/useAlerts'
+import { useSosSiren } from '@/hooks/useSosSiren'
 import { useMyCircles } from '@/hooks/useCircle'
 import { useIsDesktop } from '@/hooks/useIsDesktop'
 import { useLocationRuntime } from '@/hooks/useLocation'
@@ -24,6 +25,7 @@ import { FirstTimeTutorial } from '@/components/layout/FirstTimeTutorial'
 export function AppLayout() {
   useLocationRuntime()
   useAlertRuntime()
+  useSosSiren()
   useThreadRuntime()
   usePushRuntime()
   const { data: circles } = useMyCircles()
