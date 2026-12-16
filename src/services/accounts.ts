@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { isRejected } from './errors'
+import { wipeOfflineCache } from './offlineCache'
 import { createDetachedClient, getSupabase } from './supabase'
 
 /**
@@ -50,6 +51,7 @@ export function rememberAccount(session: Session) {
 }
 
 export function forgetAccount(userId: string) {
+  wipeOfflineCache(userId)
   write(listAccounts().filter((a) => a.userId !== userId))
 }
 

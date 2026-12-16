@@ -1,3 +1,4 @@
+import { useOnline } from '@/hooks/useOnline'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { MailPlus, Pencil, Plus, UsersRound } from 'lucide-react'
@@ -56,6 +57,7 @@ export default function Circle() {
   const location = useLocation()
   const navigate = useNavigate()
   const { circles, selected, isLoading, error } = useSelectedCircle()
+  const online = useOnline()
   const members = useCircleMembers(selected?.id)
   const createCircle = useCreateCircle()
   const renameCircle = useRenameCircle()
@@ -137,7 +139,7 @@ export default function Circle() {
             />
           )}
           {members.isLoading && <p className="text-silver">Loading members…</p>}
-          {members.isError && <Notice tone="error">Couldn’t load members. {describeError(members.error)}</Notice>}
+          {members.isError && (online || !members.data) && <Notice tone="error">Couldn’t load members. {describeError(members.error)}</Notice>}
           {members.data && (
             <MemberList
               circleId={selected.id}

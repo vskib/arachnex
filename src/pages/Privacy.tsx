@@ -205,8 +205,10 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Your browser’s storage holds your sign-in, any other accounts you added, the circle you last opened, an unfinished
-        invitation and your notification choice. These are needed for the app to work. Signing out removes that account from
-        the device, and stops its notifications there. There are no advertising or analytics cookies.
+        invitation and your notification choice. So the app still shows something without internet, it also holds a copy of
+        your circles, their members, the last locations they shared with you and any meet-up, for up to 24 hours; anyone who
+        can open the app on your unlocked device can see that copy. Signing out removes the account and that copy from the
+        device, and stops its notifications there. There are no advertising or analytics cookies.
       </p>
     ),
   },

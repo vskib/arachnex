@@ -66,8 +66,9 @@ export default defineConfig({
         navigateFallback: '/index.html',
         // Never treat Supabase API/auth/realtime/storage as navigations.
         navigateFallbackDenylist: [/^\/auth\//, /^\/rest\//, /^\/realtime\//, /^\/storage\//],
-        // No runtimeCaching entries: private API responses (locations,
-        // circles, alerts) are deliberately never written to any cache.
+        // No runtimeCaching entries: private API responses are never cached
+        // here. What's kept for offline use is per account and wiped on
+        // sign-out: see src/services/offlineCache.ts.
         runtimeCaching: [],
         importScripts: ['/notification-click.js'],
         globIgnores: ['notification-click.js'],

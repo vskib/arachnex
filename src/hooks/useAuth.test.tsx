@@ -2,6 +2,8 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuthStore } from '@/stores/authStore'
 import { useAuthListener } from './useAuth'
+import { queryClient } from '@/services/queryClient'
+import { closeOfflineCache } from '@/services/offlineCache'
 
 const auth = vi.hoisted(() => ({
   stored: null as unknown,
@@ -31,6 +33,9 @@ describe('useAuthListener', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     auth.stored = null
+    closeOfflineCache()
+    queryClient.clear()
+    localStorage.clear()
     useAuthStore.setState({ status: 'loading', session: null })
   })
   afterEach(() => vi.useRealTimers())
@@ -63,6 +68,46 @@ describe('useAuthListener', () => {
     auth.stored = null
     act(() => auth.emit('SIGNED_OUT', null))
     expect(status()).toBe('signed_out')
+  })
+
+  const copy = () => {
+    const query = {
+      queryKey: ['circles', 'u1'],
+      queryHash: '["circles","u1"]',
+      state: { data: [{ id: 'c1' }], status: 'success', dataUpdatedAt: Date.now() },
+    }
+    localStorage.setItem('arx-offline-v1-u1', JSON.stringify({ mutations: [], queries: [query] }))
+  }
+
+  it('has the saved circles ready by the time the app opens with no signal', async () => {
+    auth.stored = saved
+    copy()
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: new Error('Failed to fetch') })
+    renderHook(() => useAuthListener())
+    await flush()
+    expect(status()).toBe('signed_in')
+    expect(queryClient.getQueryData(['circles', 'u1'])).toEqual([{ id: 'c1' }])
+    act(() => auth.emit('INITIAL_SESSION', null))
+    expect(queryClient.getQueryData(['circles', 'u1'])).toEqual([{ id: 'c1' }])
+  })
+
+  it('wipes the saved copy when the server signs this device out', async () => {
+    auth.stored = saved
+    copy()
+    auth.getSession.mockReturnValue(new Promise(() => {}))
+    renderHook(() => useAuthListener())
+    await flush(3000)
+    auth.stored = null
+    act(() => auth.emit('SIGNED_OUT', null))
+    expect(localStorage.getItem('arx-offline-v1-u1')).toBeNull()
+  })
+
+  it('wipes a copy left behind by a session that is already gone', async () => {
+    copy()
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
+    renderHook(() => useAuthListener())
+    await flush()
+    expect(localStorage.getItem('arx-offline-v1-u1')).toBeNull()
   })
 
   it('treats a device with nothing saved as signed out', async () => {

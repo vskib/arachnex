@@ -4,6 +4,7 @@ import { getSupabase, isSupabaseConfigured, readStoredSession } from '@/services
 import { forgetAccount, rememberAccount } from '@/services/accounts'
 import { fetchOwnProfile } from '@/services/auth'
 import { disconnectPush } from '@/services/push'
+import { closeOfflineCache, openOfflineCache, wipeAllOfflineCaches } from '@/services/offlineCache'
 import { queryClient } from '@/services/queryClient'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -32,6 +33,7 @@ export function useAuthListener() {
       const stored = readStoredSession()
       if (!stored || useAuthStore.getState().status !== 'loading') return
       lastUserId = stored.user.id
+      openOfflineCache(queryClient, stored.user.id) // before the app renders
       setSession(stored)
     }, RESTORE_WAIT_MS)
 
@@ -42,6 +44,8 @@ export function useAuthListener() {
         // can renew it, or rejects it.
         const session = data.session ?? readStoredSession()
         lastUserId = session?.user.id ?? null
+        if (session) openOfflineCache(queryClient, session.user.id)
+        else wipeAllOfflineCaches()
         setSession(session)
       })
       .catch((err: unknown) => {
@@ -59,10 +63,15 @@ export function useAuthListener() {
         // supabase-js holds its lock until this listener returns.
         void disconnectPush()
       }
-      if (userId !== lastUserId) {
+      const changed = userId !== lastUserId
+      if (changed) {
+        closeOfflineCache()
         queryClient.clear()
         lastUserId = userId
-      } else if (event === 'TOKEN_REFRESHED') {
+      }
+      if (userId) openOfflineCache(queryClient, userId)
+      else wipeAllOfflineCaches()
+      if (!changed && event === 'TOKEN_REFRESHED') {
         // Requests made while the old token was expired have failed.
         void queryClient.invalidateQueries({ predicate: (q) => q.state.status === 'error' })
       }

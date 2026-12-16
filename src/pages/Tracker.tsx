@@ -14,6 +14,7 @@ import { useCircleMembers, useMySharing, useSelectedCircle } from '@/hooks/useCi
 import { useOpenAlerts } from '@/hooks/useAlerts'
 import { useIsWide } from '@/hooks/useIsDesktop'
 import { useCircleLocations, useNow } from '@/hooks/useLocation'
+import { useOnline } from '@/hooks/useOnline'
 import { usePlaces } from '@/hooks/usePlaces'
 import { useCircleRealtime } from '@/hooks/useRealtime'
 import { describeError } from '@/services/errors'
@@ -68,6 +69,7 @@ export default function Tracker() {
   const now = useNow(15_000)
   const mapRef = useRef<MapViewHandle>(null)
   const wide = useIsWide()
+  const online = useOnline()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [meetup, setMeetup] = useState<Meetup | null>(null)
   const route = useLocation()
@@ -112,7 +114,8 @@ export default function Tracker() {
   const me = presences.find((p) => p.isMe)
   const anyLocated = presences.some((p) => p.location)
   const modes = Object.values(mySharing.data ?? {})
-  const loadError = members.error ?? locations.error
+  // Offline, a failed refresh is expected and the banner already says so.
+  const loadError = !online && members.data ? null : (members.error ?? locations.error)
 
   const showOnMap = (p: MemberPresence) => {
     if (p.location) mapRef.current?.flyTo(p.location.longitude, p.location.latitude)
