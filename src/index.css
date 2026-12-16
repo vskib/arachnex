@@ -84,18 +84,20 @@
     position: fixed;
     inset: 0;
     overflow: hidden;
-    container-type: size; /* for .tab-bar */
+    container-type: size;
   }
 
-  /*
-   * iPhones reserve 34px for the home bar, about twice what it needs. When
-   * the drawn area already stops short of the screen, that gap (100vh less the
-   * shell's height) is room enough.
-   */
   .tab-bar {
-    padding-right: max(env(safe-area-inset-right), var(--native-safe-right, 0px));
-    padding-bottom: max(env(safe-area-inset-bottom), var(--native-safe-bottom, 0px));
-    padding-left: max(env(safe-area-inset-left), var(--native-safe-left, 0px));
+    padding-right: max(env(safe-area-inset-right), var(--native-safe-right, 0px), 0.75rem);
+    padding-bottom: max(env(safe-area-inset-bottom), var(--native-safe-bottom, 0px), 0.75rem);
+    padding-left: max(env(safe-area-inset-left), var(--native-safe-left, 0px), 0.75rem);
+  }
+
+  /* Height the floating tab bar takes from the bottom, plus a gap above it. */
+  .nav-float {
+    --nav-space: calc(
+      max(env(safe-area-inset-bottom), var(--native-safe-bottom, 0px), 0.75rem) + 4.25rem
+    );
   }
 
   .code-field input {
@@ -126,9 +128,9 @@
   }
 }
 
-/* Anything below the drawn area continues the tab bar. */
+/* Anything below the drawn area continues the page under the tab bar. */
 html:has(.tab-bar) {
-  background: var(--color-deep);
+  background: var(--color-abyss);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -364,12 +366,12 @@ html:has(.tab-bar) {
   /* Keep the attribution visible above the collapsed bottom sheet (9.5rem). */
   @media (max-width: 1023px) {
     .maplibregl-ctrl-bottom-right {
-      bottom: 9.5rem !important;
+      bottom: calc(9.5rem + var(--nav-space, 0.75rem)) !important;
     }
   }
   @media (max-width: 1023px) and (max-height: 500px) {
     .maplibregl-ctrl-bottom-right {
-      bottom: 5rem !important;
+      bottom: calc(5rem + var(--nav-space, 0.75rem)) !important;
     }
   }
 }

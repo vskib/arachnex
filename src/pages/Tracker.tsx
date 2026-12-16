@@ -26,7 +26,7 @@ import { buildPresence, deviceLocation, sortPresence, type MemberPresence } from
 // Padding when framing everyone: markers hang ~52px above their point, the
 // controls sit top-right, and on smaller screens the bottom sheet covers the bottom.
 const WIDE_FIT = { top: 130, right: 120, bottom: 70, left: 70 }
-const SHEET_FIT = { top: 150, right: 80, bottom: 200, left: 50 }
+const SHEET_FIT = { top: 150, right: 80, bottom: 280, left: 50 }
 
 const NO_PLACES: Place[] = []
 
@@ -176,7 +176,7 @@ export default function Tracker() {
 
         <div
           className={`absolute left-3 flex max-w-[calc(100%-1.5rem)] ${
-            wide ? 'bottom-3' : 'bottom-[11.5rem] [@media(max-height:500px)]:bottom-[7rem]'
+            wide ? 'bottom-3' : 'bottom-[calc(11.5rem+var(--nav-space,0.75rem))] [@media(max-height:500px)]:bottom-[calc(7rem+var(--nav-space,0.75rem))]'
           }`}
         >
           <MeetupControl
@@ -192,7 +192,7 @@ export default function Tracker() {
         {/* Phones and tablets: bottom sheet */}
         {!wide && (
           <div
-            className={`absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-[1.25rem] border-t border-line-strong bg-deep transition-[max-height] duration-200 ${
+            className={`absolute inset-x-3 bottom-[var(--nav-space,0.75rem)] z-10 flex flex-col rounded-[1.25rem] border border-line-strong bg-deep transition-[max-height] duration-200 ${
               sheetOpen ? 'max-h-[72%]' : 'max-h-[9.5rem] [@media(max-height:500px)]:max-h-[5rem]'
             }`}
           >

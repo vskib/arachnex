@@ -22,7 +22,7 @@ import { FirstTimeTutorial } from '@/components/layout/FirstTimeTutorial'
 
 /**
  * Desktop: sidebar | top bar + content (the Tracker adds its own right panel).
- * Mobile: compact header, full-height content, bottom tab bar.
+ * Mobile: compact header, full-height content, floating tab bar over it.
  */
 export function AppLayout() {
   useLocationRuntime()
@@ -41,15 +41,15 @@ export function AppLayout() {
       <SosFlash />
       <SosAlarm />
       <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className={`relative flex min-w-0 flex-1 flex-col ${desktop ? '' : 'nav-float'}`}>
         {desktop ? <TopBar /> : <MobileHeader />}
         <OfflineBanner />
         <SosBanner />
         <ThreadBanner />
         <PlaceToast />
-        <main className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+        <main className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain scroll-pb-[var(--nav-space,0px)]">
           {!onMap && <CornerWeb />}
-          <div className={onMap ? 'h-full' : 'relative'}>
+          <div className={onMap ? 'h-full' : 'relative pb-[var(--nav-space,0px)]'}>
             <Outlet />
           </div>
         </main>
