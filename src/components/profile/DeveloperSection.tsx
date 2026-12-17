@@ -158,7 +158,7 @@ function Compose() {
       <Dialog open={confirming} onClose={() => setConfirming(false)} title="Send this announcement?">
         <p className="text-silver">This notifies every ARACHNEX user.</p>
         <p className="mt-3 font-medium break-words">{title.trim()}</p>
-        <p className="mt-1 text-sm break-words whitespace-pre-line text-silver">{message.trim()}</p>
+        <p className="mt-1 max-h-[35dvh] overflow-y-auto text-sm break-words whitespace-pre-line text-silver">{message.trim()}</p>
         <div className="mt-5 flex gap-2">
           <Button onClick={confirm} loading={send.isPending}>
             Send

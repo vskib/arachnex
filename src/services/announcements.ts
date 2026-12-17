@@ -10,7 +10,7 @@ export interface DeveloperAnnouncement {
 }
 
 export const ANNOUNCEMENT_TITLE_MAX = 80
-export const ANNOUNCEMENT_MESSAGE_MAX = 500
+export const ANNOUNCEMENT_MESSAGE_MAX = 5000
 export const ANNOUNCEMENT_LINKS_MAX = 5
 const SHOWN_FOR_DAYS = 30
 

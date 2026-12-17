@@ -96,7 +96,7 @@ describe('DeveloperSection', () => {
   it('limits lengths', async () => {
     show()
     expect(await screen.findByLabelText('Title')).toHaveAttribute('maxLength', '80')
-    expect(screen.getByLabelText('Message')).toHaveAttribute('maxLength', '500')
+    expect(screen.getByLabelText('Message')).toHaveAttribute('maxLength', '5000')
   })
 
   it('shows the hourly limit error', async () => {
