@@ -204,6 +204,7 @@ _Last updated: 2026-12-14 · Phases 1–5 implemented. **Not yet deployed**, and
 | `20261216000020_announcements.sql` | Developer account, announcements, `announcement` push to every device. Needs 0014 and 0019 |
 | `20261216000023_more_avatar_frames.sql` | Eight more borders allowed in `profiles.avatar_frame`. Needs 0008 |
 | `20261217000024_circle_roles.sql` | Promoting and demoting admins, transferring ownership. Apply before deploying the app build that uses it. Needs 0013 |
+| `20261217000025_member_battery.sql` | Battery level and charging state on shared locations. Apply before deploying the app build that uses it: without it, sending and reading locations fails |
 
 ## Testing status
 

@@ -1,7 +1,8 @@
 import { Link } from 'react-router'
 import { ArrowLeft, Crosshair, Navigation } from 'lucide-react'
 import { Avatar } from '@/components/ui/Avatar'
-import { presenceLine, type MemberPresence } from '@/utils/presence'
+import { PresenceLine } from './PresenceLine'
+import type { MemberPresence } from '@/utils/presence'
 import { formatAccuracy, formatCoordinates } from '@/utils/formatting'
 
 const DOT: Record<MemberPresence['freshness'], string> = {
@@ -56,7 +57,7 @@ export function MemberPanel({ presences, selected, onSelect, onShowOnMap, now, r
                 </span>
                 <span className={`block truncate text-xs ${p.freshness === 'live' ? 'text-live' : 'text-silver'}`}>
                   {p.sos && <strong className="font-medium text-alert">SOS active · </strong>}
-                  {presenceLine(p, now)}
+                  <PresenceLine presence={p} now={now} />
                 </span>
               </span>
             </button>
@@ -122,7 +123,9 @@ function MemberDetails({
         </Link>
       )}
 
-      <p className={`mt-4 text-sm ${p.freshness === 'live' ? 'text-live' : 'text-silver'}`}>{presenceLine(p, now)}</p>
+      <p className={`mt-4 text-sm ${p.freshness === 'live' ? 'text-live' : 'text-silver'}`}>
+        <PresenceLine presence={p} now={now} />
+      </p>
 
       {l && (
         <dl className="mt-3 divide-y divide-line border-y border-line text-sm">

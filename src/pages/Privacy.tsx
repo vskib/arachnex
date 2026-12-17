@@ -47,6 +47,11 @@ const SECTIONS: LegalSection[] = [
             </td>
           </tr>
           <tr>
+            <th scope="row">Your phone’s battery level and whether it’s charging, if your browser or app reports it</th>
+            <td>So your circles can tell a flat battery from something worse when your location stops updating</td>
+            <td>Sent with your location. Seen by the same people, hidden and erased at the same times.</td>
+          </tr>
+          <tr>
             <th scope="row">Places your circle saves: a name, a spot on the map, a size and who added it</th>
             <td>So the circle can be told when someone arrives</td>
             <td>Until someone removes the place or the circle is deleted</td>

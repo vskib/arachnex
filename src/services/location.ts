@@ -1,5 +1,6 @@
 import { getSupabase } from './supabase'
 import { isDbError } from './errors'
+import { readBattery } from '@/utils/battery'
 import type { Fix, MemberLocation, SubmitResult, TrackingStatus } from '@/types/location'
 import { DEFAULT_SUBMIT_POLICY, sanitizePosition, shouldSubmit, type SubmitPolicy } from '@/utils/geo'
 import { useTrackingStore } from '@/stores/trackingStore'
@@ -9,6 +10,7 @@ import { useTrackingStore } from '@/stores/trackingStore'
 // ---------------------------------------------------------------------------
 
 export async function submitLocation(fix: Fix): Promise<SubmitResult> {
+  const battery = await readBattery()
   const { data, error } = await getSupabase().rpc('submit_location', {
     p_latitude: fix.latitude,
     p_longitude: fix.longitude,
@@ -16,6 +18,7 @@ export async function submitLocation(fix: Fix): Promise<SubmitResult> {
     p_recorded_at: fix.recordedAt.toISOString(),
     p_speed_mps: fix.speed,
     p_heading: fix.heading,
+    ...(battery && { p_battery: battery.pct, p_charging: battery.charging }),
   })
   if (error) throw error
   const r = data as { accepted: boolean; circles?: number; reason?: string; retry_after_ms?: number }
@@ -34,6 +37,8 @@ type LocationRowView = {
   heading: number | null
   recorded_at: string
   received_at: string
+  battery_pct?: number | null
+  charging?: boolean | null
 }
 
 export function toMemberLocation(r: LocationRowView): MemberLocation | null {
@@ -48,6 +53,8 @@ export function toMemberLocation(r: LocationRowView): MemberLocation | null {
     heading: r.heading,
     recordedAt: r.recorded_at,
     receivedAt: r.received_at,
+    batteryPct: r.battery_pct ?? null,
+    charging: r.charging ?? null,
   }
 }
 
@@ -55,7 +62,7 @@ export function toMemberLocation(r: LocationRowView): MemberLocation | null {
 export async function getCircleLocations(circleId: string): Promise<MemberLocation[]> {
   const { data, error } = await getSupabase()
     .from('member_locations')
-    .select('user_id, circle_id, latitude, longitude, accuracy_m, speed_mps, heading, recorded_at, received_at')
+    .select('user_id, circle_id, latitude, longitude, accuracy_m, speed_mps, heading, battery_pct, charging, recorded_at, received_at')
     .eq('circle_id', circleId)
   if (error) throw error
   return data.map(toMemberLocation).filter((l): l is MemberLocation => l !== null)

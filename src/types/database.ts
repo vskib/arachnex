@@ -114,6 +114,8 @@ export type MemberLocationRow = {
   heading: number | null
   recorded_at: string
   received_at: string
+  battery_pct: number | null
+  charging: boolean | null
 }
 
 export type ActivityLogRow = {
@@ -298,6 +300,8 @@ export interface Database {
           p_recorded_at: string
           p_speed_mps?: number | null
           p_heading?: number | null
+          p_battery?: number | null
+          p_charging?: boolean | null
         }
         Returns: Json
       }

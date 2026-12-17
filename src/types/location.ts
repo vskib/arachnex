@@ -20,6 +20,9 @@ export interface MemberLocation {
   heading: number | null
   recordedAt: string
   receivedAt: string
+  /** Battery when this was sent. Absent or null if the phone didn't say. */
+  batteryPct?: number | null
+  charging?: boolean | null
 }
 
 /**
