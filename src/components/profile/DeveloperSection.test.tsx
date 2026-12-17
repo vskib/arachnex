@@ -58,7 +58,7 @@ describe('DeveloperSection', () => {
     expect(service.sendAnnouncement).toHaveBeenCalledWith({
       title: 'Version 1.5',
       message: 'Download the new APK.',
-      url: 'https://github.com/vskib/arachnex/releases/latest',
+      links: ['https://github.com/vskib/arachnex/releases/latest'],
     })
     await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue(''))
     await waitFor(() => expect(service.listAnnouncements).toHaveBeenCalledTimes(2))
@@ -75,7 +75,22 @@ describe('DeveloperSection', () => {
     expect(screen.queryByLabelText('Link')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Send to everyone' }))
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Send' }))
-    expect(service.sendAnnouncement).toHaveBeenCalledWith({ title: 'Hi', message: 'No link this time.', url: '' })
+    expect(service.sendAnnouncement).toHaveBeenCalledWith({ title: 'Hi', message: 'No link this time.', links: [] })
+  })
+
+  it('sends more than one link', async () => {
+    show()
+    await userEvent.type(await screen.findByLabelText('Title'), 'Hi')
+    await userEvent.type(screen.getByLabelText('Message'), 'Two links.')
+    await userEvent.click(screen.getByRole('button', { name: 'Add link' }))
+    await userEvent.type(screen.getByLabelText('Link'), 'https://a.ph')
+    await userEvent.click(screen.getByRole('button', { name: 'Add another link' }))
+    await userEvent.type(screen.getByLabelText('Link 2'), 'https://b.ph')
+    await userEvent.click(screen.getByRole('button', { name: 'Send to everyone' }))
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Send' }))
+    expect(service.sendAnnouncement).toHaveBeenCalledWith({
+      title: 'Hi', message: 'Two links.', links: ['https://a.ph', 'https://b.ph'],
+    })
   })
 
   it('limits lengths', async () => {

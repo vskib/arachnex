@@ -36,7 +36,12 @@ describe('latestAnnouncement', () => {
 
   it('maps a missing link to an empty one', async () => {
     db.rows = [{ id: 'a1', title: 'New APK', message: 'Out now', url: null, created_at: '2026-12-16T00:00:00Z' }]
-    expect(await latestAnnouncement()).toEqual({ id: 'a1', title: 'New APK', message: 'Out now', url: '' })
+    expect(await latestAnnouncement()).toEqual({ id: 'a1', title: 'New APK', message: 'Out now', links: [] })
+  })
+
+  it('puts the first link and the rest together, dropping unsafe ones', async () => {
+    db.rows = [{ id: 'a1', title: 't', message: 'm', url: 'https://a.ph', more_urls: ['http://no', 'https://b.ph'] }]
+    expect((await latestAnnouncement())?.links).toEqual(['https://a.ph', 'https://b.ph'])
   })
 
   it('is null when there is none', async () => {
@@ -56,8 +61,16 @@ describe('safeLink', () => {
 describe('sendAnnouncement', () => {
   it('sends trimmed text and leaves out an empty link', async () => {
     db.rpc.mockResolvedValue({ data: 'a2', error: null })
-    expect(await sendAnnouncement({ title: ' Hi ', message: ' There ', url: ' ' })).toBe('a2')
+    expect(await sendAnnouncement({ title: ' Hi ', message: ' There ', links: [' '] })).toBe('a2')
     expect(db.rpc).toHaveBeenCalledWith('send_announcement', { p_title: 'Hi', p_message: 'There', p_url: null })
+  })
+
+  it('sends extra links separately', async () => {
+    db.rpc.mockResolvedValue({ data: 'a2', error: null })
+    await sendAnnouncement({ title: 'Hi', message: 'There', links: ['https://a.ph', ' https://b.ph '] })
+    expect(db.rpc).toHaveBeenCalledWith('send_announcement', {
+      p_title: 'Hi', p_message: 'There', p_url: 'https://a.ph', p_more_urls: ['https://b.ph'],
+    })
   })
 
   it('throws the database error', async () => {

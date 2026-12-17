@@ -5,6 +5,8 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 export interface AppUpdate {
   version: string
   downloadUrl: string
+  /** What's new, shown behind "See more" in the bell. */
+  notes?: string
 }
 
 const DISMISSED_KEY = 'arx-dismissed-app-version'
@@ -62,7 +64,8 @@ export async function checkNativeAppUpdate(): Promise<AppUpdate | null> {
     if (!isNewerVersion(latest, version || build)) return null
     if (localStorage.getItem(DISMISSED_KEY) === latest) return null
 
-    return { version: latest, downloadUrl }
+    const notes = typeof update.notes === 'string' ? update.notes.trim() : ''
+    return { version: latest, downloadUrl, ...(notes && { notes }) }
   } catch (error) {
     console.error('[app-update] check failed', error)
     return null

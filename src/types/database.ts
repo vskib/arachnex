@@ -208,6 +208,7 @@ export type AnnouncementRow = {
   title: string
   message: string
   url: string | null
+  more_urls?: string[]
   created_at: string
 }
 
@@ -284,7 +285,7 @@ export interface Database {
     Functions: {
       save_app_rating: { Args: { p_rating: number; p_feedback?: string | null }; Returns: undefined }
       am_i_developer: { Args: Record<string, never>; Returns: boolean }
-      send_announcement: { Args: { p_title: string; p_message: string; p_url?: string | null }; Returns: string }
+      send_announcement: { Args: { p_title: string; p_message: string; p_url?: string | null; p_more_urls?: string[] }; Returns: string }
       delete_announcement: { Args: { p_id: string }; Returns: undefined }
       list_app_feedback: { Args: Record<string, never>; Returns: AppFeedbackRow[] }
       create_circle: { Args: { p_name: string; p_description?: string | null }; Returns: string }

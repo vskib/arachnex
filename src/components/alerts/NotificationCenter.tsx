@@ -10,7 +10,7 @@ import { useNow } from '@/hooks/useLocation'
 import { usePopover } from '@/hooks/usePopover'
 import { describeError } from '@/services/errors'
 import { useAppUpdate } from '@/components/app/AppUpdateProvider'
-import { safeLink } from '@/services/announcements'
+import { linkLabel } from '@/services/announcements'
 import { useCircleStore } from '@/stores/circleStore'
 import { formatRelativeTime } from '@/utils/formatting'
 
@@ -82,24 +82,25 @@ export function NotificationCenter() {
             )}
             <ul className="divide-y divide-line">
               {nativeUpdate && (
-                <li>
-                  <a
-                    href={nativeUpdate.downloadUrl}
-                    onClick={() => setOpen(false)}
-                    className="flex gap-3 px-4 py-3 hover:bg-panel/60"
-                  >
-                    <RefreshCw className="mt-0.5 size-4 shrink-0 text-cyan" aria-hidden="true" />
-                    <span className="min-w-0 flex-1 text-sm">
-                      <span className="block font-medium">ARACHNEX {nativeUpdate.version} is available</span>
-                      <span className="block break-words text-silver">
-                        A new update is ready. Download the latest APK for fixes and improvements.
-                      </span>
-                      <span className="mt-1 block text-xs text-cyan">Download update</span>
-                    </span>
-                    <span className="mt-1.5 size-2 shrink-0 rounded-full bg-cyan">
-                      <span className="sr-only">New</span>
-                    </span>
-                  </a>
+                <li className="flex gap-3 px-4 py-3">
+                  <RefreshCw className="mt-0.5 size-4 shrink-0 text-cyan" aria-hidden="true" />
+                  <div className="min-w-0 flex-1 text-sm">
+                    <p className="font-medium">ARACHNEX {nativeUpdate.version} is available</p>
+                    <p className="text-silver">A new update is ready.</p>
+                    {nativeUpdate.notes ? (
+                      <SeeMore text={nativeUpdate.notes} hidden />
+                    ) : null}
+                    <a
+                      href={nativeUpdate.downloadUrl}
+                      onClick={() => setOpen(false)}
+                      className="flex min-h-9 items-center text-cyan hover:underline"
+                    >
+                      Download update
+                    </a>
+                  </div>
+                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-cyan">
+                    <span className="sr-only">New</span>
+                  </span>
                 </li>
               )}
               {announcement && (
@@ -107,7 +108,7 @@ export function NotificationCenter() {
                   <AnnouncementItem
                     title={announcement.title}
                     message={announcement.message}
-                    link={safeLink(announcement.url)}
+                    links={announcement.links}
                     unread={announcementUnread}
                     onOpen={() => {
                       markAnnouncementRead()
@@ -161,34 +162,61 @@ export function NotificationCenter() {
 interface AnnouncementItemProps {
   title: string
   message: string
-  /** Opened in the browser; null when there's none, or it isn't https. */
-  link: string | null
+  /** Opened in the browser; https only. */
+  links: string[]
   unread: boolean
   onOpen: () => void
 }
 
 /** A message from the ARACHNEX developer to everyone. */
-function AnnouncementItem({ title, message, link, unread, onOpen }: AnnouncementItemProps) {
-  const body = (
-    <>
+function AnnouncementItem({ title, message, links, unread, onOpen }: AnnouncementItemProps) {
+  return (
+    <div className="flex gap-3 px-4 py-3">
       <Megaphone className="mt-0.5 size-4 shrink-0 text-cyan" aria-hidden="true" />
-      <span className="min-w-0 flex-1 text-sm">
-        <span className="block font-medium">{title}</span>
-        <span className="block break-words text-silver">{message}</span>
-        {link && <span className="mt-1 block text-xs text-cyan">Open link</span>}
-      </span>
+      <div className="min-w-0 flex-1 text-sm">
+        <p className="font-medium break-words">{title}</p>
+        <SeeMore text={message} />
+        {links.map((link, i) => (
+          <a
+            key={i}
+            href={link}
+            target="_blank"
+            rel="noreferrer"
+            onClick={onOpen}
+            className="flex min-h-9 items-center text-cyan hover:underline"
+          >
+            Open {linkLabel(link)}
+          </a>
+        ))}
+      </div>
       {unread && (
         <span className="mt-1.5 size-2 shrink-0 rounded-full bg-cyan">
           <span className="sr-only">New</span>
         </span>
       )}
-    </>
+    </div>
   )
-  return link ? (
-    <a href={link} target="_blank" rel="noreferrer" onClick={onOpen} className="flex gap-3 px-4 py-3 hover:bg-panel/60">
-      {body}
-    </a>
-  ) : (
-    <div className="flex gap-3 px-4 py-3">{body}</div>
+}
+
+/** Long text behind "See more". With `hidden`, none of it shows until tapped. */
+function SeeMore({ text, hidden = false }: { text: string; hidden?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const long = hidden || text.length > 140 || text.split('\n').length > 3
+  return (
+    <>
+      {(open || !hidden) && (
+        <p className={`break-words whitespace-pre-line text-silver ${long && !open ? 'line-clamp-3' : ''}`}>{text}</p>
+      )}
+      {long && (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="flex min-h-9 items-center text-cyan hover:underline"
+        >
+          {open ? 'See less' : 'See more'}
+        </button>
+      )}
+    </>
   )
 }

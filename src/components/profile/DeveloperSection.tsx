@@ -11,7 +11,12 @@ import {
   useSendAnnouncement,
   useSentAnnouncements,
 } from '@/hooks/useAnnouncements'
-import { ANNOUNCEMENT_MESSAGE_MAX, ANNOUNCEMENT_TITLE_MAX, safeLink } from '@/services/announcements'
+import {
+  ANNOUNCEMENT_LINKS_MAX,
+  ANNOUNCEMENT_MESSAGE_MAX,
+  ANNOUNCEMENT_TITLE_MAX,
+  safeLink,
+} from '@/services/announcements'
 import { describeError } from '@/services/errors'
 
 const FIELD =
@@ -44,11 +49,10 @@ function Compose() {
   const send = useSendAnnouncement()
   const [title, setTitle] = useState('')
   const [message, setMessage] = useState('')
-  const [url, setUrl] = useState('')
-  const [withLink, setWithLink] = useState(false)
+  const [links, setLinks] = useState<string[]>([])
   const [confirming, setConfirming] = useState(false)
   const [sent, setSent] = useState(false)
-  const linkOk = url.trim() === '' || safeLink(url.trim()) !== null
+  const linkOk = links.every((l) => l.trim() === '' || safeLink(l.trim()) !== null)
   const ready = title.trim() !== '' && message.trim() !== '' && linkOk
 
   const ask = (e: FormEvent) => {
@@ -59,13 +63,12 @@ function Compose() {
 
   const confirm = () => {
     send.mutate(
-      { title, message, url },
+      { title, message, links: links.map((l) => l.trim()).filter(Boolean) },
       {
         onSuccess: () => {
           setTitle('')
           setMessage('')
-          setUrl('')
-          setWithLink(false)
+          setLinks([])
           setSent(true)
         },
         onSettled: () => setConfirming(false),
@@ -98,40 +101,41 @@ function Compose() {
         />
       </label>
       <p className="mt-1 text-xs text-silver">{`${message.length}/${ANNOUNCEMENT_MESSAGE_MAX}`}</p>
-      {withLink ? (
-        <div className="mt-3 flex items-end gap-2">
-          <label className="block min-w-0 flex-1 text-sm">
-            Link
-            <input
-              type="url"
-              inputMode="url"
-              autoFocus
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://github.com/vskib/arachnex/releases/latest"
-              className={`min-h-11 ${FIELD}`}
-            />
-          </label>
-          <button
-            type="button"
-            aria-label="Remove link"
-            onClick={() => {
-              setUrl('')
-              setWithLink(false)
-            }}
-            className="grid size-11 shrink-0 place-items-center rounded-ctl border border-line text-silver hover:border-cyan hover:text-white"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-        </div>
-      ) : (
+      {links.map((link, i) => {
+        const label = i === 0 ? 'Link' : `Link ${i + 1}`
+        return (
+          <div key={i} className="mt-3 flex items-end gap-2">
+            <label className="block min-w-0 flex-1 text-sm">
+              {label}
+              <input
+                type="url"
+                inputMode="url"
+                autoFocus
+                value={link}
+                onChange={(e) => setLinks(links.map((l, j) => (j === i ? e.target.value : l)))}
+                placeholder="https://"
+                className={`min-h-11 ${FIELD}`}
+              />
+            </label>
+            <button
+              type="button"
+              aria-label={`Remove ${label.toLowerCase()}`}
+              onClick={() => setLinks(links.filter((_, j) => j !== i))}
+              className="grid size-11 shrink-0 place-items-center rounded-ctl border border-line text-silver hover:border-cyan hover:text-white"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+        )
+      })}
+      {links.length < ANNOUNCEMENT_LINKS_MAX && (
         <button
           type="button"
-          onClick={() => setWithLink(true)}
+          onClick={() => setLinks([...links, ''])}
           className="mt-2 flex min-h-11 items-center gap-2 text-sm text-cyan hover:underline"
         >
           <Plus className="size-5" aria-hidden="true" />
-          Add link
+          {links.length === 0 ? 'Add link' : 'Add another link'}
         </button>
       )}
       {!linkOk && <p className="mt-1 text-xs text-alert">The link must start with https://</p>}
@@ -154,7 +158,7 @@ function Compose() {
       <Dialog open={confirming} onClose={() => setConfirming(false)} title="Send this announcement?">
         <p className="text-silver">This notifies every ARACHNEX user.</p>
         <p className="mt-3 font-medium break-words">{title.trim()}</p>
-        <p className="mt-1 text-sm break-words text-silver">{message.trim()}</p>
+        <p className="mt-1 text-sm break-words whitespace-pre-line text-silver">{message.trim()}</p>
         <div className="mt-5 flex gap-2">
           <Button onClick={confirm} loading={send.isPending}>
             Send
@@ -191,7 +195,7 @@ function Sent() {
           <li key={a.id} className="flex items-start gap-3 py-3">
             <div className="min-w-0 flex-1 text-sm">
               <p className="font-medium break-words">{a.title}</p>
-              <p className="break-words text-silver">{a.message}</p>
+              <p className="break-words whitespace-pre-line text-silver">{a.message}</p>
               <p className="mt-1 text-xs text-silver">{when(a.created_at)}</p>
             </div>
             <Button
