@@ -1,4 +1,4 @@
-import { WifiOff } from 'lucide-react'
+import { WifiOff } from '@/components/ui/icons'
 import { useOnline } from '@/hooks/useOnline'
 
 export function OfflineBanner() {

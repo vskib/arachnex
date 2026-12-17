@@ -1,4 +1,4 @@
-import { LocateFixed, Minus, Plus, Scan } from 'lucide-react'
+import { LocateFixed, Minus, Plus, Scan } from '@/components/ui/icons'
 import type { ReactNode } from 'react'
 
 interface MapControlsProps {

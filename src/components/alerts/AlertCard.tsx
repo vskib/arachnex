@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { CircleCheck, Crosshair, Eye, Navigation } from 'lucide-react'
+import { CircleCheck, Crosshair, Eye, Navigation } from '@/components/ui/icons'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'

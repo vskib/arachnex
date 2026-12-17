@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft } from '@/components/ui/icons'
 import { Logo } from '@/components/brand/Logo'
 import { CornerWeb, RedWeb } from '@/components/brand/webs'
 import { Sunrise } from '@/components/landing/Sunrise'

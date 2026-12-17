@@ -1,5 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { RefreshCw, X } from 'lucide-react'
+import { RefreshCw, X } from '@/components/ui/icons'
 import { useAppUpdate } from '@/components/app/AppUpdateProvider'
 import { safeLink } from '@/services/announcements'
 

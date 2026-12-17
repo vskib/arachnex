@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Siren } from 'lucide-react'
+import { Siren } from '@/components/ui/icons'
 import { useOpenAlerts } from '@/hooks/useAlerts'
 import { useMyCircles } from '@/hooks/useCircle'
 import { useUnansweredAlertIds } from '@/hooks/useSosSiren'

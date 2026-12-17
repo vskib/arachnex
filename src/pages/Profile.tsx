@@ -15,8 +15,8 @@ import {
   Star,
   UserPlus,
   Users,
-  type LucideIcon,
-} from 'lucide-react'
+  type IconType,
+} from '@/components/ui/icons'
 import { AccountList } from '@/components/auth/AccountList'
 import { AccessibilitySettings, SosAlertSettings } from '@/components/profile/AccessibilitySettings'
 import { AppRatingEditor } from '@/components/profile/AppRatingEditor'
@@ -61,7 +61,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function Row({ to, icon: Icon, label, value }: { to: string; icon: LucideIcon; label: string; value?: string }) {
+function Row({ to, icon: Icon, label, value }: { to: string; icon: IconType; label: string; value?: string }) {
   return (
     <Link to={to} className={ROW}>
       <Icon className="size-5 shrink-0 text-cyan" aria-hidden="true" />

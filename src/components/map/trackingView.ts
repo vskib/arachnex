@@ -9,7 +9,7 @@ import {
   Pause,
   Radio,
   ShieldAlert,
-} from 'lucide-react'
+} from '@/components/ui/icons'
 import { Capacitor } from '@capacitor/core'
 import type { SharingMode } from '@/types/database'
 import type { TrackingStatus as Status } from '@/types/location'

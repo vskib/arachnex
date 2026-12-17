@@ -1,7 +1,7 @@
 import { SkeletonMap, SkeletonRows } from '@/components/ui/Skeleton'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { ChevronUp, Radar } from 'lucide-react'
+import { ChevronUp, Radar } from '@/components/ui/icons'
 import { MapView, type MapViewHandle } from '@/components/map/MapView'
 import { MapControls } from '@/components/map/MapControls'
 import { MeetupControl } from '@/components/meetup/MeetupControl'

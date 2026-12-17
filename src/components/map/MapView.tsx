@@ -1,7 +1,7 @@
 import { SkeletonMap } from '@/components/ui/Skeleton'
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useAccessibilityStore } from '@/stores/accessibilityStore'
-import { MapPinned } from 'lucide-react'
+import { MapPinned } from '@/components/ui/icons'
 import type { Place } from '@/types/place'
 import type { MemberPresence } from '@/utils/presence'
 import { GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker } from './maplibre'

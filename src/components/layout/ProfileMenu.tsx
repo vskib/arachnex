@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowLeftRight, ChevronDown, LogOut, UserRound } from 'lucide-react'
+import { ArrowLeftRight, ChevronDown, LogOut, UserRound } from '@/components/ui/icons'
 import { Avatar } from '@/components/ui/Avatar'
 import { useProfile } from '@/hooks/useAuth'
 import { usePopover } from '@/hooks/usePopover'

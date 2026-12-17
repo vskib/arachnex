@@ -1,6 +1,6 @@
 import { SkeletonForm } from '@/components/ui/Skeleton'
 import { Link } from 'react-router'
-import { Phone } from 'lucide-react'
+import { Phone } from '@/components/ui/icons'
 import { CARD, Group } from '@/components/ui/grouped'
 import { AlertCard } from '@/components/alerts/AlertCard'
 import { SosTrigger } from '@/components/alerts/SosTrigger'

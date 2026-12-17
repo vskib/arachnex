@@ -1,6 +1,6 @@
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, type FormEvent } from 'react'
-import { Megaphone, Star } from 'lucide-react'
+import { Megaphone, Star } from '@/components/ui/icons'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Notice } from '@/components/ui/Notice'

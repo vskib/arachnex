@@ -1,6 +1,6 @@
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState } from 'react'
-import { MapPinHouse, Plus, Trash2 } from 'lucide-react'
+import { MapPinHouse, Plus, Trash2 } from '@/components/ui/icons'
 import { CARD, GROUP_TITLE, RowButton } from '@/components/ui/grouped'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'

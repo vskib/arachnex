@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { LoaderCircle } from 'lucide-react'
+import { LoaderCircle } from '@/components/ui/icons'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'sos'
 

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { MapPinOff } from 'lucide-react'
+import { MapPinOff } from '@/components/ui/icons'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
 import { setSharing } from '@/services/circle'

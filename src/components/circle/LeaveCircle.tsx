@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LogOut } from 'lucide-react'
+import { LogOut } from '@/components/ui/icons'
 import { Button } from '@/components/ui/Button'
 import { RowButton } from '@/components/ui/grouped'
 import { Dialog } from '@/components/ui/Dialog'

@@ -1,6 +1,6 @@
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useId, useState } from 'react'
-import { Check, Copy, Link2, Share2 } from 'lucide-react'
+import { Check, Copy, Link2, Share2 } from '@/components/ui/icons'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
 import { useCreateInvitation, useInvitations, useRevokeInvitation } from '@/hooks/useCircle'

@@ -1,7 +1,7 @@
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Bell, Megaphone, RefreshCw } from 'lucide-react'
+import { Bell, Megaphone, RefreshCw } from '@/components/ui/icons'
 import { describeActivity } from '@/components/activity/describeActivity'
 import { useAuth } from '@/hooks/useAuth'
 import { useNotifications, useSaveNotificationSettings } from '@/hooks/useActivity'

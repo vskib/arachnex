@@ -1,5 +1,5 @@
 import { SkeletonForm } from '@/components/ui/Skeleton'
-import { Cable } from 'lucide-react'
+import { Cable } from '@/components/ui/icons'
 import { RowButton } from '@/components/ui/grouped'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'

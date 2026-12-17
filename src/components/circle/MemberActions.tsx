@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Crown, Ellipsis, ShieldMinus, ShieldPlus, UserMinus } from 'lucide-react'
+import { Crown, Ellipsis, ShieldMinus, ShieldPlus, UserMinus } from '@/components/ui/icons'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Notice } from '@/components/ui/Notice'

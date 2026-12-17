@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { CARD, GROUP_TITLE } from '@/components/ui/grouped'
-import { UserMinus } from 'lucide-react'
+import { UserMinus } from '@/components/ui/icons'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'

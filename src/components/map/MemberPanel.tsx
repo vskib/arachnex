@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { ArrowLeft, Crosshair, Navigation } from 'lucide-react'
+import { ArrowLeft, Crosshair, Navigation } from '@/components/ui/icons'
 import { Avatar } from '@/components/ui/Avatar'
 import { PresenceLine } from './PresenceLine'
 import type { MemberPresence } from '@/utils/presence'

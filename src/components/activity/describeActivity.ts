@@ -15,13 +15,13 @@ import {
   Timer,
   UserMinus,
   UserPlus,
-  type LucideIcon,
-} from 'lucide-react'
+  type IconType,
+} from '@/components/ui/icons'
 import type { ActivityEntry } from '@/types/activity'
 import { formatClock } from '@/utils/thread'
 
 export interface ActivityView {
-  icon: LucideIcon
+  icon: IconType
   tone: 'default' | 'live' | 'alert'
   text: string
   /** Free text written by the person (a check-in note). */

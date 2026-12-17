@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router'
-import { Spline } from 'lucide-react'
+import { Spline } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
 import { useMyCircles } from '@/hooks/useCircle'
 import { useNow } from '@/hooks/useLocation'

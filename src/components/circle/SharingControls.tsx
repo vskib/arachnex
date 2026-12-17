@@ -1,4 +1,4 @@
-import { MapPinOff, Pause, Play, Radio } from 'lucide-react'
+import { MapPinOff, Pause, Play, Radio } from '@/components/ui/icons'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
 import { useSetSharing } from '@/hooks/useCircle'

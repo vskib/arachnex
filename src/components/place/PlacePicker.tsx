@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MapPin } from 'lucide-react'
+import { MapPinFilled } from '@/components/ui/icons'
 import { applyArachnexTheme, MAP_STYLE_URL } from '@/components/map/mapStyle'
 import { GeoJSONSource, Map as MapLibreMap } from '@/components/map/maplibre'
 import { circleRing } from '@/utils/geo'
@@ -85,8 +85,8 @@ export default function PlacePicker({ target, radiusM, onMove }: PlacePickerProp
   return (
     <div className="relative size-full">
       <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} role="region" aria-label="Map. Tap the place, or move the map until the pin is on it." />
-      <MapPin
-        className="pointer-events-none absolute top-1/2 left-1/2 size-8 -translate-x-1/2 -translate-y-full fill-abyss text-cyan"
+      <MapPinFilled
+        className="pointer-events-none absolute top-1/2 left-1/2 size-8 -translate-x-1/2 -translate-y-full text-cyan"
         aria-hidden="true"
       />
     </div>

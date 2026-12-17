@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Search } from 'lucide-react'
+import { Search } from '@/components/ui/icons'
 import { Avatar } from '@/components/ui/Avatar'
 import { useCircleMembers, useSelectedCircle } from '@/hooks/useCircle'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'

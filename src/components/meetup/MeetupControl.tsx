@@ -1,6 +1,6 @@
 import { SkeletonMap } from '@/components/ui/Skeleton'
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
-import { MapPinned, Navigation } from 'lucide-react'
+import { MapPinned, Navigation } from '@/components/ui/icons'
 import { Button } from '@/components/ui/Button'
 import { PlaceSearch } from '@/components/place/PlaceSearch'
 import { Dialog } from '@/components/ui/Dialog'

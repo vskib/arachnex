@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MapPinHouse, X } from 'lucide-react'
+import { MapPinHouse, X } from '@/components/ui/icons'
 import { useNotificationSettings } from '@/hooks/useActivity'
 import { useAuth } from '@/hooks/useAuth'
 import { useMyCircles } from '@/hooks/useCircle'

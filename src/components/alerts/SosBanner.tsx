@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router'
-import { Siren } from 'lucide-react'
+import { Siren } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
 import { useOpenAlerts } from '@/hooks/useAlerts'
 import { useMyCircles } from '@/hooks/useCircle'

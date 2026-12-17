@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Send } from 'lucide-react'
+import { Send } from '@/components/ui/icons'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
 import { useCheckIn } from '@/hooks/useActivity'

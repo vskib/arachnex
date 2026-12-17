@@ -1,6 +1,6 @@
 import { Bone } from '@/components/ui/Skeleton'
 import { useId } from 'react'
-import { ChevronsUpDown } from 'lucide-react'
+import { ChevronsUpDown } from '@/components/ui/icons'
 import { useSelectedCircle } from '@/hooks/useCircle'
 
 /**

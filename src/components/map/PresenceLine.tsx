@@ -1,4 +1,4 @@
-import { Zap } from 'lucide-react'
+import { Zap } from '@/components/ui/icons'
 import { presenceLine, type MemberPresence } from '@/utils/presence'
 
 /** "Last seen 40 min ago · 4%": where someone's sharing stands, with their battery if their phone says. */

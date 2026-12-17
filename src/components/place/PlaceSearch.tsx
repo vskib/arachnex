@@ -1,6 +1,6 @@
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useEffect, useRef, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Search } from '@/components/ui/icons'
 import { searchPlaces, type PlaceResult } from '@/services/placeSearch'
 
 interface PlaceSearchProps {

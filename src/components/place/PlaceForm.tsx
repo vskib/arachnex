@@ -1,6 +1,6 @@
 import { SkeletonMap } from '@/components/ui/Skeleton'
 import { lazy, Suspense, useState, type FormEvent } from 'react'
-import { LocateFixed } from 'lucide-react'
+import { LocateFixed } from '@/components/ui/icons'
 import { Button } from '@/components/ui/Button'
 import { PlaceSearch } from './PlaceSearch'
 import { Notice } from '@/components/ui/Notice'

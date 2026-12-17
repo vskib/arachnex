@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MapPin, Siren, UsersRound } from 'lucide-react'
+import { MapPin, Siren, UsersRound } from '@/components/ui/icons'
 import { Group } from '@/components/ui/grouped'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'

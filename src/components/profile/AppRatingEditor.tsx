@@ -1,6 +1,6 @@
 import { SkeletonForm } from '@/components/ui/Skeleton'
 import { useEffect, useState, type FormEvent } from 'react'
-import { Star } from 'lucide-react'
+import { Star } from '@/components/ui/icons'
 import { fetchOwnAppRating, saveOwnAppRating } from '@/services/appRating'
 import { describeError } from '@/services/errors'
 import { Button } from '@/components/ui/Button'

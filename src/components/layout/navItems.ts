@@ -1,9 +1,9 @@
-import { Activity, Radar, Siren, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
+import { Activity, Radar, Siren, UserRound, UsersRound, type IconType } from '@/components/ui/icons'
 
 export interface NavItem {
   to: string
   label: string
-  icon: LucideIcon
+  icon: IconType
 }
 
 export const NAV_ITEMS: NavItem[] = [

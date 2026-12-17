@@ -1,5 +1,5 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { ChevronRight, type LucideIcon } from 'lucide-react'
+import { ChevronRight, type IconType } from '@/components/ui/icons'
 
 /* The grouped lists of Settings, My circle and Activity: a small title over one card of rows. */
 
@@ -18,7 +18,7 @@ export function Group({ title, children }: { title: string; children: ReactNode 
 }
 
 interface RowButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  icon: LucideIcon
+  icon: IconType
   label: string
   sub?: ReactNode
   open?: boolean
@@ -48,7 +48,7 @@ export function Disclosure({
   defaultOpen = false,
   children,
 }: {
-  icon: LucideIcon
+  icon: IconType
   label: string
   sub?: ReactNode
   defaultOpen?: boolean

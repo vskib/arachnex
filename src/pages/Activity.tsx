@@ -1,6 +1,6 @@
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { Link } from 'react-router'
-import { MessageSquare } from 'lucide-react'
+import { MessageSquare } from '@/components/ui/icons'
 import { Disclosure, Group } from '@/components/ui/grouped'
 import { ActivityTimeline } from '@/components/activity/ActivityTimeline'
 import { CheckInForm } from '@/components/activity/CheckInForm'

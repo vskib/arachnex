@@ -1,7 +1,7 @@
 import { Bone } from '@/components/ui/Skeleton'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { Star } from 'lucide-react'
+import { Star } from '@/components/ui/icons'
 import { SiteFooter, SiteHeader } from '@/components/landing/SiteChrome'
 import { HeroWeb } from '@/components/landing/HeroWeb'
 import { ThreadLine } from '@/components/thread/ThreadLine'
