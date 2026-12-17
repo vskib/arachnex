@@ -165,7 +165,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          <strong>Your circles</strong> see your name, username, photo and activity, and your location while you share it.
+          <strong>Your circles</strong> see your name, username, photo and activity, and, while you share it, your location and your phone’s battery level.
           There’s no public directory: nobody outside your circles can look you up.
         </p>
         <p>

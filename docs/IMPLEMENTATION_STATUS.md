@@ -231,3 +231,4 @@ Verified on 2026-12-13 unless noted.
 | Landing page and staying signed in, in Chromium with a simulated server | ✅ Three screen sizes, reduced motion, no signal, signal returning, rejected session. The 32-step run above was made before these changes and not repeated |
 | Vercel deployment | ⚠️ **Not done** |
 | Real iPhone and Android devices (install, GPS, lock screen) | ⚠️ **Not run.** Only Chromium was used; Safari is untested |
+| Battery level on the Android app and Chrome for Android | ⚠️ **Not run on a device.** Safari and iOS show no battery by design |
