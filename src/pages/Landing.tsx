@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { Star } from '@/components/ui/icons'
 import { SiteFooter, SiteHeader } from '@/components/landing/SiteChrome'
 import { HeroWeb } from '@/components/landing/HeroWeb'
-import { ThreadLine } from '@/components/thread/ThreadLine'
+import { ThreadDemo } from '@/components/landing/ThreadDemo'
 import '@/styles/landing.css'
 import { fetchPublicAppRatings } from '@/services/appRating'
 import type { AppRatingPublicRow } from '@/types/database'
@@ -39,9 +39,8 @@ export default function Landing() {
       <main>
         <section className="hero">
           <div className="hero-text">
-            <p className="hero-kicker">Safety for your circle</p>
             <h1>
-              One thread between you and <em>home.</em>
+              One thread between you and home.
             </h1>
             <p className="hero-sub">
               See your people, know they arrived, and reach them in one press when something’s wrong.
@@ -62,7 +61,7 @@ export default function Landing() {
             </li>
             <li>
               <h3>Tie a thread before you go</h3>
-              <ThreadLine progress={1} snapped />
+              <ThreadDemo />
               <p>Say when you’ll be home. If you don’t let go by then, the thread snaps and your circle is told to check on you.</p>
             </li>
             <li className="features-sos">

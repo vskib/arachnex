@@ -46,7 +46,7 @@ export default defineConfig({
       manifest: {
         name: 'ARACHNEX',
         short_name: 'ARACHNEX',
-        description: 'Private location-sharing network for friends and family. Stay connected. Stay close.',
+        description: 'Private location sharing for your circle of friends and family. One thread between you and home.',
         theme_color: '#0A0A0D',
         background_color: '#0A0A0D',
         display: 'standalone',

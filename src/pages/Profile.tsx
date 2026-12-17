@@ -11,6 +11,7 @@ import {
   Lock,
   LogOut,
   MapPin,
+  ShieldCheck,
   Siren,
   Star,
   UserPlus,
@@ -31,6 +32,7 @@ import { SharingControls } from '@/components/circle/SharingControls'
 import { BackgroundSharing } from '@/components/profile/BackgroundSharing'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
+import { Group, ROW } from '@/components/ui/grouped'
 import { Notice } from '@/components/ui/Notice'
 import { useIsDeveloper } from '@/hooks/useAnnouncements'
 import { useAuth, useProfile } from '@/hooks/useAuth'
@@ -49,20 +51,6 @@ const OLD_HASHES: Record<string, string> = {
 }
 
 const PAGE = 'mx-auto max-w-xl px-5 py-8 md:px-8 md:py-12'
-const ROW =
-  'flex min-h-13 w-full items-center gap-3 px-3.5 py-2 text-left font-medium text-white hover:bg-white/5'
-
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-5">
-      <h2 className="font-sans text-sm font-medium text-silver">{title}</h2>
-      <div className="mt-2 divide-y divide-line overflow-hidden rounded-panel border border-line bg-panel">
-        {children}
-      </div>
-    </section>
-  )
-}
-
 function Row({ to, icon: Icon, label, value }: { to: string; icon: IconType; label: string; value?: string }) {
   return (
     <Link to={to} className={ROW}>
@@ -140,7 +128,7 @@ function SettingsHome() {
       </Group>
 
       <Group title="Account">
-        <Row to="/profile/privacy" icon={Lock} label="Privacy" />
+        <Row to="/profile/privacy" icon={ShieldCheck} label="Privacy" />
         <Row to="/profile/accounts" icon={Users} label="Accounts on this device" />
       </Group>
 

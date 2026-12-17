@@ -45,9 +45,9 @@ export default function Login() {
   return (
     <>
       <h1 className="text-5xl">{user ? 'Add an account' : 'Sign in'}</h1>
-      <p className="mt-2 text-silver">
-        {user ? `${user.email} stays signed in on this device, so you can switch back.` : 'Welcome back to your network.'}
-      </p>
+      {user && (
+        <p className="mt-2 text-silver">{user.email} stays signed in on this device, so you can switch back.</p>
+      )}
 
       {!user && (
         <div className="mt-6 empty:hidden">

@@ -31,7 +31,6 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div>
         <Logo size={28} />
-        <p>Stay connected. Stay close.</p>
       </div>
       <nav aria-label="Legal and help">
         <Link to="/terms">User agreement</Link>

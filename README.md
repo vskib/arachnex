@@ -1,6 +1,6 @@
 # ARACHNEX
 
-**Stay connected. Stay close.**
+**One thread between you and home.**
 
 A private, invitation-only location-sharing web app for friends and family. Installable as a PWA, built on React + Vite + TypeScript with Supabase (Auth, Postgres + PostGIS, Realtime).
 

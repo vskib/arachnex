@@ -24,12 +24,10 @@ export function AuthLayout() {
         <RedWeb />
         <div className="absolute bottom-12 left-12 max-w-lg">
           <p className="font-display text-5xl leading-[1.05] font-bold tracking-tight text-white">
-            Stay connected.
-            <br />
-            Stay close.
+            One thread between you and home.
           </p>
           <p className="mt-5 max-w-sm text-silver">
-            A private network for the people you care about. Invitation only, and you choose when to share.
+            See your people, know they got home, and choose when they can see you.
           </p>
         </div>
       </div>
