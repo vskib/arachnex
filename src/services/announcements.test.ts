@@ -93,7 +93,7 @@ describe('sendAnnouncement', () => {
   })
 
   it('throws the database error', async () => {
-    db.rpc.mockResolvedValue({ data: null, error: { code: 'AX429', message: 'You can send 3 announcements an hour' } })
-    await expect(sendAnnouncement({ title: 'a', message: 'b' })).rejects.toMatchObject({ code: 'AX429' })
+    db.rpc.mockResolvedValue({ data: null, error: { code: 'AX403', message: 'Only the ARACHNEX developer can do that' } })
+    await expect(sendAnnouncement({ title: 'a', message: 'b' })).rejects.toMatchObject({ code: 'AX403' })
   })
 })

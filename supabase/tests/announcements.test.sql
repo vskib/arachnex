@@ -123,10 +123,9 @@ select is((select count(*)::int from public.announcements where pinned_at is not
 reset role;
 select is((select count(*)::int from private.push_queue), 0, 'pinning sends no push');
 
--- three an hour
+-- no hourly limit
 select tests.as_user(:dev);
-select public.send_announcement('Two', 'x');
-select throws_ok($$ select public.send_announcement('Four', 'x') $$, 'AX429', null, 'at most 3 an hour');
+select lives_ok($$ select public.send_announcement('Again ' || n, 'x') from generate_series(1, 10) n $$, 'the developer can send as many as they like');
 reset role;
 
 select * from finish();

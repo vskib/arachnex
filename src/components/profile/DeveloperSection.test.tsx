@@ -101,14 +101,14 @@ describe('DeveloperSection', () => {
     expect(screen.getByLabelText('Message')).toHaveAttribute('maxLength', '5000')
   })
 
-  it('shows the hourly limit error', async () => {
-    vi.mocked(service.sendAnnouncement).mockRejectedValue({ code: 'AX429', message: 'You can send 3 announcements an hour' })
+  it('shows the server’s error when a send fails', async () => {
+    vi.mocked(service.sendAnnouncement).mockRejectedValue({ code: 'AX422', message: 'The link must start with https://' })
     show()
     await userEvent.type(await screen.findByLabelText('Title'), 'Hi')
     await userEvent.type(screen.getByLabelText('Message'), 'There')
     await userEvent.click(screen.getByRole('button', { name: 'Send to everyone' }))
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Send' }))
-    expect(await screen.findByText(/You can send 3 announcements an hour/)).toBeInTheDocument()
+    expect(await screen.findByText(/The link must start with https/)).toBeInTheDocument()
   })
 
   it('deletes a sent announcement', async () => {

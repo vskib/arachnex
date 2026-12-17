@@ -145,7 +145,7 @@ APK files are release assets and are not stored or committed in the repository.
 
 ### Developer account and announcements
 
-One account can be the ARACHNEX developer. It gets a **Developer** section in Profile to send an announcement to every user, see what was sent, delete it, and read the feedback people write with their ratings. An announcement appears in everyone's bell (the newest from the last 30 days) and is pushed once to every device with notifications on. At most 3 can be sent an hour.
+One account can be the ARACHNEX developer. It gets a **Developer** section in Profile to send an announcement to every user, see what was sent, delete it, and read the feedback people write with their ratings. An announcement appears in everyone's bell (the newest from the last 30 days) and is pushed once to every device with notifications on.
 
 Nothing in the app can make an account the developer. After migration `0020`, run this once in the Supabase SQL editor with your own email:
 
