@@ -90,7 +90,7 @@ describe('a late thread', () => {
     vi.mocked(threads.releaseThread).mockRejectedValueOnce(needsPin)
     show()
     await userEvent.click(await screen.findByRole('button', { name: 'I’m safe, let go' }))
-    expect(await screen.findByText(/Whoever is checking on you can confirm you’re safe/)).toBeInTheDocument()
+    expect(await screen.findByText(/whoever checks on you can confirm you’re safe/)).toBeInTheDocument()
   })
 
   it('shows no PIN box to someone who never set one', async () => {
@@ -98,6 +98,28 @@ describe('a late thread', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'I’m safe, let go' }))
     await waitFor(() => expect(threads.releaseThread).toHaveBeenCalledWith('t1'))
     expect(screen.queryByLabelText('Your PIN')).not.toBeInTheDocument()
+  })
+})
+
+describe('my ride', () => {
+  beforeEach(() => {
+    given(mine(30))
+    vi.mocked(rides.listRides).mockResolvedValue({ t1: { plate: 'ABC 1234', photos: [] } })
+  })
+
+  it('can’t be removed or have its plate changed when I have a PIN', async () => {
+    show()
+    await screen.findByText('ABC 1234')
+    await userEvent.click(await screen.findByRole('button', { name: 'Add or change' }))
+    expect(await screen.findByText(/can’t be changed now/)).toBeInTheDocument()
+    expect(screen.queryByLabelText('Plate number')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument()
+  })
+
+  it('stays editable without a PIN', async () => {
+    vi.mocked(pins.hasThreadPin).mockResolvedValue(false)
+    show()
+    expect(await screen.findByRole('button', { name: 'Remove' })).toBeInTheDocument()
   })
 })
 

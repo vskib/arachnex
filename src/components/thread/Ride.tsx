@@ -5,6 +5,7 @@ import { Notice } from '@/components/ui/Notice'
 import { Camera, Copy, Plus, X } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
 import { useRide } from '@/hooks/useRides'
+import { useHasThreadPin } from '@/hooks/useThreadPin'
 import { describeError } from '@/services/errors'
 import { queryClient } from '@/services/queryClient'
 import { clearRide, MAX_RIDE_PHOTOS, PLATE_MAX, type NewRide, type Ride } from '@/services/ride'
@@ -78,7 +79,7 @@ export function RideFields({ value, onChange, onClose, circleName, room = MAX_RI
       </div>
       {lockedPlate ? (
         <p className="mt-1 text-sm text-silver">
-          Plate <strong className="text-white">{lockedPlate}</strong> can’t be changed while your thread is late. You can still add photos.
+          Plate <strong className="text-white">{lockedPlate}</strong> can’t be changed now. You can still add photos.
         </p>
       ) : (
       <label className="mt-1 block text-sm">
@@ -188,8 +189,10 @@ export function MyRide({ thread, threadIds, circleName, snapped }: MyRideProps) 
   const [error, setError] = useState<unknown>(null)
 
   const room = MAX_RIDE_PHOTOS - (ride?.photos.length ?? 0)
-  // Once it has snapped, a plate that was given stays as it is.
-  const plateLocked = snapped && Boolean(ride?.plate)
+  // Once it has snapped, or if there's a PIN, what was given stays as it is.
+  const hasPin = useHasThreadPin().data
+  const locked = snapped || Boolean(hasPin && ride)
+  const plateLocked = locked && Boolean(ride?.plate)
   const plate = draft?.plate?.trim()
   const plateChanged = !plateLocked && plate !== undefined && plate !== (ride?.plate ?? '')
   const canSend = Boolean(draft && (plateChanged || draft.files.length > 0))
@@ -249,7 +252,7 @@ export function MyRide({ thread, threadIds, circleName, snapped }: MyRideProps) 
                 onClick={() => setDraft({ plate: plateLocked ? '' : (ride?.plate ?? ''), files: [] })}
               />
             )}
-            {ride && !snapped && (
+            {ride && !locked && (
               <button type="button" disabled={removing} onClick={remove} className="mt-3 min-h-11 text-sm text-silver hover:text-white">
                 Remove
               </button>

@@ -109,7 +109,7 @@ const SECTIONS: LegalSection[] = [
           </tr>
           <tr>
             <th scope="row">A safety thread PIN, if you set one</th>
-            <td>So only you can let go of a safety thread once it’s late. It’s stored scrambled (hashed), so it can’t be read back.</td>
+            <td>So only you can let go of a safety thread once it’s late or has ride details on it. It’s stored scrambled (hashed), so it can’t be read back.</td>
             <td>Until you remove it or delete your account.</td>
           </tr>
           <tr>

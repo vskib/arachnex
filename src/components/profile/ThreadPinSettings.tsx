@@ -80,8 +80,8 @@ export function ThreadPinSettings() {
   return (
     <form onSubmit={submit} className="mt-4">
       <p className="text-sm text-silver">
-        If your safety thread is late, you’ll need this PIN to let go of it or add more time. That way someone who takes
-        your phone can’t tell your circle you’re safe.
+        You’ll need this PIN to let go of a safety thread or add more time once it’s late, or any time it has a plate
+        number or photo on it. That way someone who takes your phone can’t tell your circle you’re safe.
       </p>
       <div className="mt-5 flex max-w-xs flex-col gap-4">
         {has.data &&

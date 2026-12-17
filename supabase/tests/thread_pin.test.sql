@@ -1,4 +1,5 @@
--- ARACHNEX 0027 tests (pgTAP): the PIN on a late safety thread. Rolled back.
+-- ARACHNEX 0027 and 0028 tests (pgTAP): the PIN on a safety thread that is late
+-- or has ride details. Rolled back.
 --
 -- Cast: ana (owner of the circle), ben (member, has a PIN).
 
@@ -69,6 +70,22 @@ update public.safety_threads set created_at = now() - interval '2 hours', due_at
 select tests.as_user(:ana);
 select public.check_on_thread(:'t2');
 select is(public.release_thread(:'t2') ->> 'ok', 'true', 'the person checking can confirm they''re safe');
+reset role;
+
+-- ride details: the PIN is needed before it's late, and they become add-only
+select tests.as_user(:ben);
+select public.tie_thread(:'circle', 30) as t3 \gset
+select is(public.extend_thread(:'t3', 15) ->> 'ok', 'true', 'no ride, not late: no PIN');
+select public.set_thread_ride(:'t3', 'ABC 1234');
+select throws_ok(format($$ select public.release_thread(%L) $$, :'t3'), 'AX423', null, 'ride: letting go needs the PIN');
+select throws_ok(format($$ select public.extend_thread(%L, 15) $$, :'t3'), 'AX423', null, 'ride: so does more time');
+select throws_ok(format($$ select public.set_thread_ride(%L, '', '{}') $$, :'t3'), 'AX409', null, 'ride: cannot be removed');
+select throws_ok(format($$ select public.set_thread_ride(%L, 'XYZ 999') $$, :'t3'), 'AX409', null, 'ride: plate cannot be changed');
+select lives_ok(format($$ select public.set_thread_ride(%L, null, array[%L]) $$, :'t3',
+  '8e000000-0000-4000-8000-000000000002/' || :'t3' || '/11111111-1111-4111-8111-111111111111.jpg'), 'ride: a photo can still be added');
+select throws_ok($$ select public.set_thread_pin(null, null, 'whatever') $$, 'AX409', null, 'ride: no password reset either');
+select is(public.extend_thread(:'t3', 15, '4821') ->> 'ok', 'true', 'ride: more time with the PIN');
+select is(public.release_thread(:'t3', '4821') ->> 'ok', 'true', 'ride: letting go with the PIN');
 reset role;
 
 select is((select count(*)::int from pg_proc where proname in ('release_thread', 'extend_thread') and pronamespace = 'public'::regnamespace), 2, 'no old overloads are left');

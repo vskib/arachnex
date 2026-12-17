@@ -32,7 +32,7 @@ export function PinDialog({ action, onSubmit, onClose }: PinDialogProps) {
   return (
     <Dialog open onClose={onClose} title="Enter your PIN">
       <form onSubmit={submit}>
-        <p className="text-sm text-silver">Your thread is late, so we need to know it’s really you.</p>
+        <p className="text-sm text-silver">Before this thread changes, we need to know it’s really you.</p>
         <label className="mt-4 block text-sm">
           Your PIN
           <input
@@ -58,7 +58,7 @@ export function PinDialog({ action, onSubmit, onClose }: PinDialogProps) {
             Cancel
           </Button>
         </div>
-        <p className="mt-4 text-xs text-silver">Forgot it? Whoever is checking on you can confirm you’re safe.</p>
+        <p className="mt-4 text-xs text-silver">Forgot it? Once your thread is late, whoever checks on you can confirm you’re safe.</p>
       </form>
     </Dialog>
   )

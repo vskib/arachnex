@@ -185,7 +185,7 @@ describe('my own running thread', () => {
     show()
     await userEvent.click(await screen.findByRole('button', { name: 'Add or change' }))
     expect(screen.queryByLabelText('Plate number')).not.toBeInTheDocument()
-    expect(screen.getByText(/can’t be changed while your thread is late/)).toBeInTheDocument()
+    expect(screen.getByText(/can’t be changed now/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Send to Family' })).toBeDisabled()
     pick()
     await userEvent.click(screen.getByRole('button', { name: 'Send to Family' }))
