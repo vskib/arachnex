@@ -14,6 +14,9 @@ const FIX_INTERVAL_MS = 20_000
 
 export const backgroundLocationAvailable = () => Capacitor.getPlatform() === 'android'
 
+/** Opens ARACHNEX's page in the phone's settings. */
+export const openAppSettings = () => void BackgroundGeolocation.openSettings().catch(() => {})
+
 // start() and stop() are asynchronous on the native side; keep them in order.
 let queue: Promise<unknown> = Promise.resolve()
 const enqueue = (job: () => Promise<unknown>) => {

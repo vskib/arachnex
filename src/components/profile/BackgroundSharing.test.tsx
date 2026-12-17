@@ -2,8 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-const { available, check, ask } = vi.hoisted(() => ({ available: vi.fn(), check: vi.fn(), ask: vi.fn() }))
-vi.mock('@/services/backgroundLocation', () => ({ backgroundLocationAvailable: available }))
+const { available, check, ask, openSettings } = vi.hoisted(() => ({
+  available: vi.fn(),
+  check: vi.fn(),
+  ask: vi.fn(),
+  openSettings: vi.fn(),
+}))
+vi.mock('@/services/backgroundLocation', () => ({ backgroundLocationAvailable: available, openAppSettings: openSettings }))
 vi.mock('@capacitor/local-notifications', () => ({
   LocalNotifications: { checkPermissions: check, requestPermissions: ask },
 }))
@@ -51,6 +56,21 @@ describe('BackgroundSharing', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Turn on' }))
     expect(await screen.findByText(/Allow notifications/)).toBeInTheDocument()
     expect(on()).toBeFalsy()
+  })
+
+  it('turns itself on when they come back having allowed notifications', async () => {
+    check.mockResolvedValue({ display: 'denied' })
+    ask.mockResolvedValue({ display: 'denied' })
+    render(<BackgroundSharing />)
+    await userEvent.click(screen.getByRole('switch', { name }))
+    await userEvent.click(screen.getByRole('button', { name: 'Turn on' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Open settings' }))
+    expect(openSettings).toHaveBeenCalled()
+
+    check.mockResolvedValue({ display: 'granted' })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await waitFor(() => expect(on()).toBe(true))
+    expect(screen.queryByText(/Allow notifications/)).not.toBeInTheDocument()
   })
 
   it('turns off in one tap', async () => {

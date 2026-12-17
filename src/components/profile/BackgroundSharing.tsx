@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Notice } from '@/components/ui/Notice'
 import { Toggle } from '@/components/ui/Toggle'
 import { useAuth } from '@/hooks/useAuth'
-import { backgroundLocationAvailable } from '@/services/backgroundLocation'
+import { backgroundLocationAvailable, openAppSettings } from '@/services/backgroundLocation'
 import { useBackgroundSharing } from '@/stores/backgroundSharing'
 
 async function notificationsAllowed(): Promise<boolean> {
@@ -21,6 +21,25 @@ export function BackgroundSharing() {
   const set = useBackgroundSharing((s) => s.set)
   const [asking, setAsking] = useState(false)
   const [refused, setRefused] = useState(false)
+
+  // They were sent to settings to allow notifications: finish turning it on when they come back.
+  useEffect(() => {
+    if (!refused || !userId) return
+    const recheck = () => {
+      if (document.visibilityState !== 'visible') return
+      void LocalNotifications.checkPermissions().then(
+        ({ display }) => {
+          if (display !== 'granted') return
+          setRefused(false)
+          set(userId, true)
+        },
+        () => {},
+      )
+    }
+    document.addEventListener('visibilitychange', recheck)
+    return () => document.removeEventListener('visibilitychange', recheck)
+  }, [refused, userId, set])
+
   if (!userId || !backgroundLocationAvailable()) return null
 
   const turnOn = async () => {
@@ -48,6 +67,9 @@ export function BackgroundSharing() {
             Allow notifications for ARACHNEX in your phone’s settings, then try again. The notification is how you know your
             location is being shared.
           </Notice>
+          <Button variant="secondary" className="mt-3" onClick={openAppSettings}>
+            Open settings
+          </Button>
         </div>
       )}
       <Dialog open={asking} onClose={() => setAsking(false)} title="Keep sharing when the app is closed?">
