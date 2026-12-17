@@ -48,7 +48,8 @@ describe('DeveloperSection', () => {
     show()
     await userEvent.type(await screen.findByLabelText('Title'), 'Version 1.5')
     await userEvent.type(screen.getByLabelText('Message'), 'Download the new APK.')
-    await userEvent.type(screen.getByLabelText(/Link/), 'https://github.com/vskib/arachnex/releases/latest')
+    await userEvent.click(screen.getByRole('button', { name: 'Add link' }))
+    await userEvent.type(screen.getByLabelText('Link'), 'https://github.com/vskib/arachnex/releases/latest')
     await userEvent.click(screen.getByRole('button', { name: 'Send to everyone' }))
     const dialog = await screen.findByRole('dialog')
     expect(dialog).toHaveTextContent('This notifies every ARACHNEX user.')
@@ -61,6 +62,20 @@ describe('DeveloperSection', () => {
     })
     await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue(''))
     await waitFor(() => expect(service.listAnnouncements).toHaveBeenCalledTimes(2))
+  })
+
+  it('shows the link box only after tapping +, and drops the link when it’s removed', async () => {
+    show()
+    await userEvent.type(await screen.findByLabelText('Title'), 'Hi')
+    await userEvent.type(screen.getByLabelText('Message'), 'No link this time.')
+    expect(screen.queryByLabelText('Link')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Add link' }))
+    await userEvent.type(screen.getByLabelText('Link'), 'http://not-safe')
+    await userEvent.click(screen.getByRole('button', { name: 'Remove link' }))
+    expect(screen.queryByLabelText('Link')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Send to everyone' }))
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Send' }))
+    expect(service.sendAnnouncement).toHaveBeenCalledWith({ title: 'Hi', message: 'No link this time.', url: '' })
   })
 
   it('limits lengths', async () => {

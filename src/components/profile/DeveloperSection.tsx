@@ -1,6 +1,6 @@
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, type FormEvent } from 'react'
-import { Megaphone, Star } from '@/components/ui/icons'
+import { Megaphone, Plus, Star, X } from '@/components/ui/icons'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Notice } from '@/components/ui/Notice'
@@ -45,6 +45,7 @@ function Compose() {
   const [title, setTitle] = useState('')
   const [message, setMessage] = useState('')
   const [url, setUrl] = useState('')
+  const [withLink, setWithLink] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [sent, setSent] = useState(false)
   const linkOk = url.trim() === '' || safeLink(url.trim()) !== null
@@ -64,6 +65,7 @@ function Compose() {
           setTitle('')
           setMessage('')
           setUrl('')
+          setWithLink(false)
           setSent(true)
         },
         onSettled: () => setConfirming(false),
@@ -96,17 +98,42 @@ function Compose() {
         />
       </label>
       <p className="mt-1 text-xs text-silver">{`${message.length}/${ANNOUNCEMENT_MESSAGE_MAX}`}</p>
-      <label className="mt-3 block text-sm">
-        Link <span className="text-silver">(optional)</span>
-        <input
-          type="url"
-          inputMode="url"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://github.com/vskib/arachnex/releases/latest"
-          className={`min-h-11 ${FIELD}`}
-        />
-      </label>
+      {withLink ? (
+        <div className="mt-3 flex items-end gap-2">
+          <label className="block min-w-0 flex-1 text-sm">
+            Link
+            <input
+              type="url"
+              inputMode="url"
+              autoFocus
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://github.com/vskib/arachnex/releases/latest"
+              className={`min-h-11 ${FIELD}`}
+            />
+          </label>
+          <button
+            type="button"
+            aria-label="Remove link"
+            onClick={() => {
+              setUrl('')
+              setWithLink(false)
+            }}
+            className="grid size-11 shrink-0 place-items-center rounded-ctl border border-line text-silver hover:border-cyan hover:text-white"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setWithLink(true)}
+          className="mt-2 flex min-h-11 items-center gap-2 text-sm text-cyan hover:underline"
+        >
+          <Plus className="size-5" aria-hidden="true" />
+          Add link
+        </button>
+      )}
       {!linkOk && <p className="mt-1 text-xs text-alert">The link must start with https://</p>}
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={!ready || send.isPending}>
