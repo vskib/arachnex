@@ -17,6 +17,7 @@ export type ActivityEventType =
   | 'member_left'
   | 'member_removed'
   | 'owner_changed'
+  | 'member_role_changed'
   | 'sharing_enabled'
   | 'sharing_paused'
   | 'sharing_stopped'

@@ -80,6 +80,11 @@ select tests.as_user(:olga);
 select lives_ok(format($$ select public.set_member_role(%L, %L, 'admin') $$, :'family', :mia), 'owner promotes a member');
 reset role;
 select is(tests.role_of(:'family', :mia), 'admin', 'mia is now an admin');
+select is(
+  (select count(*)::int from public.activity_logs
+    where circle_id = :'family' and event_type = 'member_role_changed' and actor_id = :olga
+      and metadata @> jsonb_build_object('user_id', :mia::uuid, 'display_name', 'Mia', 'role', 'admin')),
+  1, 'the promotion is logged, so other phones refresh');
 
 select tests.as_user(:olga);
 select throws_ok(format($$ select public.set_member_role(%L, %L, 'owner') $$, :'family', :mia), 'AX422', null, 'owner is not a role you can set');
@@ -97,6 +102,11 @@ select tests.as_user(:olga);
 select lives_ok(format($$ select public.set_member_role(%L, %L, 'member') $$, :'family', :adam), 'owner demotes an admin');
 reset role;
 select is(tests.role_of(:'family', :adam), 'member', 'adam is now a member');
+select is(
+  (select count(*)::int from public.activity_logs
+    where circle_id = :'family' and event_type = 'member_role_changed' and actor_id = :olga
+      and metadata @> jsonb_build_object('user_id', :adam::uuid, 'role', 'member')),
+  1, 'the demotion is logged');
 select is((select status from public.circle_invitations where token_hash = sha256('roles-test-family')), 'revoked', 'their invitation here is cancelled');
 select is((select status from public.circle_invitations where token_hash = sha256('roles-test-oscars')), 'active', 'their invitation to another circle is untouched');
 

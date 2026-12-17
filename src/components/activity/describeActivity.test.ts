@@ -21,6 +21,15 @@ describe('describeActivity', () => {
     expect(describeActivity(entry('check_in', {}, null), undefined).text).toBe('Someone checked in')
   })
 
+  it('describes role changes, speaking to the person it happened to', () => {
+    const up = entry('member_role_changed', { actor_name: 'Ben', user_id: 'mia', display_name: 'Mia', role: 'admin' })
+    expect(describeActivity(up, 'ana').text).toBe('Ben made Mia an admin')
+    expect(describeActivity(up, 'mia').text).toBe('Ben made you an admin')
+    expect(describeActivity(up, 'ben').text).toBe('You made Mia an admin')
+    const down = entry('member_role_changed', { actor_name: 'Ben', user_id: 'mia', display_name: 'Mia', role: 'member' })
+    expect(describeActivity(down, 'ana').text).toBe('Ben made Mia a member')
+  })
+
   it('shows a check-in note', () => {
     expect(describeActivity(entry('check_in', { actor_name: 'Ben', note: 'Home safe' }), 'ana').note).toBe('Home safe')
   })

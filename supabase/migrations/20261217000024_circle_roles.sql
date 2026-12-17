@@ -3,6 +3,15 @@
 -- Both functions lock the whole roster before reading any roles, so two
 -- changes to the same circle happen one after the other.
 
+alter table public.activity_logs drop constraint if exists activity_logs_event_type_valid;
+alter table public.activity_logs add constraint activity_logs_event_type_valid check (event_type in (
+  'circle_created', 'member_joined', 'member_left', 'member_removed', 'owner_changed', 'member_role_changed',
+  'sharing_enabled', 'sharing_paused', 'sharing_stopped', 'check_in',
+  'sos_created', 'sos_acknowledged', 'sos_resolved', 'sos_cancelled',
+  'thread_tied', 'thread_extended', 'thread_checking', 'thread_released',
+  'place_added', 'place_removed'
+));
+
 create or replace function public.set_member_role(p_circle uuid, p_user uuid, p_role text)
 returns void
 language plpgsql
@@ -37,8 +46,17 @@ begin
     raise exception 'Make someone else the owner first' using errcode = 'AX409';
   end if;
 
+  if v_target = p_role then
+    return;
+  end if;
+
   update public.circle_members set role = p_role
    where circle_id = p_circle and user_id = p_user;
+
+  -- Also what tells other phones to reload the roster.
+  insert into public.activity_logs (circle_id, actor_id, event_type, metadata)
+  values (p_circle, v_uid, 'member_role_changed',
+          jsonb_build_object('user_id', p_user, 'display_name', private.display_name_of(p_user), 'role', p_role));
 
   -- Members can't invite, so links they made as an admin stop working.
   if p_role = 'member' then

@@ -64,6 +64,11 @@ export function describeActivity(e: ActivityEntry, myUserId: string | undefined)
       return { icon: UserMinus, tone: 'default', text: `${who} removed ${subject}` }
     case 'owner_changed':
       return { icon: Crown, tone: 'default', text: `${subject} is now the circle owner` }
+    case 'member_role_changed': {
+      const whom = e.metadata.user_id === myUserId ? 'you' : subject
+      const role = e.metadata.role === 'admin' ? 'an admin' : 'a member'
+      return { icon: Crown, tone: 'default', text: `${who} made ${whom} ${role}` }
+    }
     case 'sharing_enabled':
       return { icon: Radio, tone: 'live', text: `${who} turned on location sharing` }
     case 'sharing_paused':
