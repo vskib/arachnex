@@ -1,25 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const db = vi.hoisted(() => ({ rows: [] as object[], rpc: vi.fn(), calls: [] as [string, unknown[]][] }))
+const db = vi.hoisted(() => ({ rows: [] as object[], error: null as null | { code: string }, rpc: vi.fn(), calls: [] as [string, unknown[]][] }))
 vi.mock('./supabase', () => ({
   getSupabase: () => {
     const chain: Record<string, unknown> = {}
-    for (const name of ['from', 'select', 'gte', 'order', 'limit']) {
+    for (const name of ['from', 'select', 'gte', 'not', 'order', 'limit']) {
       chain[name] = (...args: unknown[]) => {
         db.calls.push([name, args])
         return chain
       }
     }
-    chain.then = (resolve: (v: unknown) => void) => resolve({ data: db.rows, error: null })
+    chain.then = (resolve: (v: unknown) => void) => resolve({ data: db.error ? null : db.rows, error: db.error })
     chain.rpc = db.rpc
     return chain
   },
 }))
 
-import { latestAnnouncement, safeLink, sendAnnouncement } from './announcements'
+import { latestAnnouncement, pinnedAnnouncement, safeLink, sendAnnouncement } from './announcements'
 
 beforeEach(() => {
   db.rows = []
+  db.error = null
   db.calls = []
   db.rpc.mockReset()
 })
@@ -46,6 +47,24 @@ describe('latestAnnouncement', () => {
 
   it('is null when there is none', async () => {
     expect(await latestAnnouncement()).toBeNull()
+  })
+})
+
+describe('pinnedAnnouncement', () => {
+  it('is found whatever its age', async () => {
+    db.rows = [{ id: 'p1', title: 'Rules', message: 'Read me', url: null, created_at: '2025-01-01T00:00:00Z' }]
+    expect(await pinnedAnnouncement()).toEqual({ id: 'p1', title: 'Rules', message: 'Read me', links: [] })
+    expect(db.calls.some(([n]) => n === 'gte')).toBe(false)
+  })
+
+  it('is null before the database has the column', async () => {
+    db.error = { code: '42703' }
+    expect(await pinnedAnnouncement()).toBeNull()
+  })
+
+  it('throws any other error', async () => {
+    db.error = { code: '57014' }
+    await expect(pinnedAnnouncement()).rejects.toMatchObject({ code: '57014' })
   })
 })
 

@@ -10,6 +10,7 @@ import {
   useIsDeveloper,
   useSendAnnouncement,
   useSentAnnouncements,
+  useSetAnnouncementPin,
 } from '@/hooks/useAnnouncements'
 import {
   ANNOUNCEMENT_LINKS_MAX,
@@ -175,9 +176,18 @@ function Compose() {
 function Sent() {
   const sent = useSentAnnouncements(true)
   const remove = useDeleteAnnouncement()
+  const pin = useSetAnnouncementPin()
   return (
     <div className="mt-8">
       <h3 className="font-sans text-base font-semibold">Sent</h3>
+      <p className="mt-1 text-xs text-silver">
+        You can pin one. It stays at the top of everyone’s ARACHNEX tab until you unpin it.
+      </p>
+      {pin.isError && (
+        <div className="mt-2">
+          <Notice tone="error">Not changed. {describeError(pin.error)}</Notice>
+        </div>
+      )}
       {sent.isError && (
         <div className="mt-2">
           <Notice tone="error">Couldn’t load them. {describeError(sent.error)}</Notice>
@@ -196,8 +206,18 @@ function Sent() {
             <div className="min-w-0 flex-1 text-sm">
               <p className="font-medium break-words">{a.title}</p>
               <p className="break-words whitespace-pre-line text-silver">{a.message}</p>
-              <p className="mt-1 text-xs text-silver">{when(a.created_at)}</p>
+              <p className="mt-1 text-xs text-silver">
+                {a.pinned_at && <span className="font-medium text-cyan">Pinned · </span>}
+                {when(a.created_at)}
+              </p>
             </div>
+            <Button
+              variant="ghost"
+              disabled={pin.isPending}
+              onClick={() => pin.mutate({ id: a.id, pinned: !a.pinned_at })}
+            >
+              {a.pinned_at ? 'Unpin' : 'Pin'}
+            </Button>
             <Button
               variant="ghost"
               className="text-alert"

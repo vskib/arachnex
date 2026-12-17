@@ -209,6 +209,8 @@ export type AnnouncementRow = {
   message: string
   url: string | null
   more_urls?: string[]
+  /** Set on the one announcement pinned in the bell. Missing before migration 0031. */
+  pinned_at?: string | null
   created_at: string
 }
 
@@ -284,6 +286,7 @@ export interface Database {
     }
     Functions: {
       save_app_rating: { Args: { p_rating: number; p_feedback?: string | null }; Returns: undefined }
+      set_announcement_pin: { Args: { p_id: string; p_pinned: boolean }; Returns: undefined }
       am_i_developer: { Args: Record<string, never>; Returns: boolean }
       send_announcement: { Args: { p_title: string; p_message: string; p_url?: string | null; p_more_urls?: string[] }; Returns: string }
       delete_announcement: { Args: { p_id: string }; Returns: undefined }

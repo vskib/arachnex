@@ -12,6 +12,7 @@ vi.mock('@/services/announcements', async (original) => ({
   listAnnouncements: vi.fn(),
   sendAnnouncement: vi.fn(),
   deleteAnnouncement: vi.fn(),
+  setAnnouncementPin: vi.fn(),
   listFeedback: vi.fn(),
 }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'dev' }, status: 'signed_in' }) }))
@@ -31,6 +32,7 @@ beforeEach(() => {
   vi.mocked(service.listAnnouncements).mockReset().mockResolvedValue([sent])
   vi.mocked(service.sendAnnouncement).mockReset().mockResolvedValue('a2')
   vi.mocked(service.deleteAnnouncement).mockReset().mockResolvedValue()
+  vi.mocked(service.setAnnouncementPin).mockReset().mockResolvedValue()
   vi.mocked(service.listFeedback).mockReset().mockResolvedValue([
     { username: 'mira', rating: 4, feedback: 'Add dark tiles', updated_at: '2026-12-16T02:00:00Z' },
   ])
@@ -114,6 +116,20 @@ describe('DeveloperSection', () => {
     const item = (await screen.findByText('New APK')).closest('li')!
     await userEvent.click(within(item).getByRole('button', { name: 'Delete' }))
     expect(service.deleteAnnouncement).toHaveBeenCalledWith('a1')
+  })
+
+  it('pins a sent announcement', async () => {
+    show()
+    const item = (await screen.findByText('New APK')).closest('li')!
+    await userEvent.click(within(item).getByRole('button', { name: 'Pin' }))
+    expect(service.setAnnouncementPin).toHaveBeenCalledWith('a1', true)
+  })
+
+  it('unpins the pinned one', async () => {
+    vi.mocked(service.listAnnouncements).mockResolvedValue([{ ...sent, pinned_at: '2026-12-17T01:00:00Z' }])
+    show()
+    await userEvent.click(await screen.findByRole('button', { name: 'Unpin' }))
+    expect(service.setAnnouncementPin).toHaveBeenCalledWith('a1', false)
   })
 
   it('lists feedback with username, stars and text', async () => {

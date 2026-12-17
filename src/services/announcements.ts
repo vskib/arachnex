@@ -34,6 +34,35 @@ export async function amIDeveloper(): Promise<boolean> {
   return data === true
 }
 
+function toAnnouncement(row: AnnouncementRow): DeveloperAnnouncement {
+  return {
+    id: row.id,
+    title: row.title,
+    message: row.message,
+    links: [row.url, ...(row.more_urls ?? [])].flatMap((u) => safeLink(u) ?? []),
+  }
+}
+
+/** The pinned announcement, however old it is. */
+export async function pinnedAnnouncement(): Promise<DeveloperAnnouncement | null> {
+  const { data, error } = await getSupabase()
+    .from('announcements')
+    .select('*')
+    .not('pinned_at', 'is', null)
+    .order('pinned_at', { ascending: false })
+    .limit(1)
+  // 42703: no such column, because migration 0031 hasn't been run yet.
+  if (error?.code === '42703') return null
+  if (error) throw error
+  const row = data?.[0]
+  return row ? toAnnouncement(row) : null
+}
+
+export async function setAnnouncementPin(id: string, pinned: boolean): Promise<void> {
+  const { error } = await getSupabase().rpc('set_announcement_pin', { p_id: id, p_pinned: pinned })
+  if (error) throw error
+}
+
 /** The newest announcement from the last 30 days, for the bell. */
 export async function latestAnnouncement(): Promise<DeveloperAnnouncement | null> {
   const since = new Date(Date.now() - SHOWN_FOR_DAYS * 86_400_000).toISOString()
@@ -46,13 +75,14 @@ export async function latestAnnouncement(): Promise<DeveloperAnnouncement | null
     .limit(1)
   if (error) throw error
   const row = data?.[0]
-  return row ? { id: row.id, title: row.title, message: row.message, links: [row.url, ...(row.more_urls ?? [])].flatMap((u) => safeLink(u) ?? []) } : null
+  return row ? toAnnouncement(row) : null
 }
 
 export async function listAnnouncements(): Promise<AnnouncementRow[]> {
   const { data, error } = await getSupabase()
     .from('announcements')
-    .select('id,title,message,url,created_at')
+    // All columns, so this keeps working before migration 0031 adds pinned_at.
+    .select('*')
     .order('created_at', { ascending: false })
     .limit(20)
   if (error) throw error

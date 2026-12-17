@@ -10,11 +10,21 @@ import { useNow } from '@/hooks/useLocation'
 import { usePopover } from '@/hooks/usePopover'
 import { describeError } from '@/services/errors'
 import { useAppUpdate } from '@/components/app/AppUpdateProvider'
+import { usePinnedAnnouncement } from '@/hooks/useAnnouncements'
 import { linkLabel } from '@/services/announcements'
 import { useCircleStore } from '@/stores/circleStore'
 import { formatRelativeTime } from '@/utils/formatting'
 
-/** Bell with an unread count; opening it marks everything as seen. */
+type Tab = 'circles' | 'developer'
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'circles', label: 'Circles' },
+  { id: 'developer', label: 'ARACHNEX' },
+]
+
+/**
+ * Bell with an unread count. Circle activity and messages from the developer
+ * have a tab each; looking at a tab marks only that tab as seen.
+ */
 export function NotificationCenter() {
   const { user } = useAuth()
   const { items, isUnread, unread, isError, error, isLoading } = useNotifications()
@@ -32,19 +42,37 @@ export function NotificationCenter() {
     markAnnouncementRead,
   } = useAppUpdate()
 
+  const pinned = usePinnedAnnouncement().data ?? null
+  const [tab, setTab] = useState<Tab>('circles')
+
+  const show = (next: Tab) => {
+    setTab(next)
+    if (next === 'developer') {
+      if (announcementUnread) markAnnouncementRead()
+    } else if (unread > 0 && items[0]) {
+      setNewIds(new Set(items.filter((i) => isUnread(i.createdAt)).map((i) => i.id)))
+      // Use the server's own time, so a wrong device clock can't hide anything.
+      save.mutate({ seenAt: items[0].createdAt })
+    }
+  }
+
   const toggle = () => {
     if (!open) {
-      setNewIds(new Set(items.filter((i) => isUnread(i.createdAt)).map((i) => i.id)))
-      if (announcement) {
-        markAnnouncementRead()
-      }
-      // Use the server's own time, so a wrong device clock can't hide anything.
-      if (unread > 0 && items[0]) save.mutate({ seenAt: items[0].createdAt })
+      setNewIds(new Set())
+      show(unread === 0 && announcementUnread ? 'developer' : 'circles')
     }
     setOpen(!open)
   }
 
-  const totalUnread = unread + (announcementUnread ? 1 : 0) + (nativeUpdate ? 1 : 0)
+  const counts: Record<Tab, number> = {
+    circles: unread,
+    developer: (announcementUnread ? 1 : 0) + (nativeUpdate ? 1 : 0),
+  }
+  const totalUnread = counts.circles + counts.developer
+  const messages = [
+    ...(pinned ? [{ ...pinned, pinned: true }] : []),
+    ...(announcement && announcement.id !== pinned?.id ? [{ ...announcement, pinned: false }] : []),
+  ]
 
   return (
     <div ref={ref} className="relative">
@@ -74,14 +102,54 @@ export function NotificationCenter() {
               Settings
             </Link>
           </div>
-          <div className="overflow-y-auto">
-            {isLoading && <SkeletonRows label="Loading notifications" className="p-4" />}
-            {isError && <p className="p-4 text-sm text-silver">Couldn’t load notifications. {describeError(error)}</p>}
-            {!isLoading && !isError && items.length === 0 && !announcement && !nativeUpdate && (
-              <p className="p-4 text-sm text-silver">Nothing new in the last 7 days.</p>
+          <div role="tablist" aria-label="Kind of notification" className="flex gap-1 border-b border-line p-1.5">
+            {TABS.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                onClick={() => show(id)}
+                className={`flex min-h-10 flex-1 items-center justify-center gap-2 rounded-ctl text-sm font-medium ${
+                  tab === id ? 'bg-panel text-white' : 'text-silver hover:text-white'
+                }`}
+              >
+                {label}
+                {counts[id] > 0 && (
+                  <span className="min-w-4.5 rounded-full bg-cyan px-1 text-center text-[0.6875rem] leading-4.5 font-semibold text-abyss">
+                    {counts[id] > 9 ? '9+' : counts[id]}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          <div role="tabpanel" className="overflow-y-auto">
+            {tab === 'circles' && (
+              <>
+                {isLoading && <SkeletonRows label="Loading notifications" className="p-4" />}
+                {isError && <p className="p-4 text-sm text-silver">Couldn’t load notifications. {describeError(error)}</p>}
+                {!isLoading && !isError && items.length === 0 && (
+                  <p className="p-4 text-sm text-silver">Nothing from your circles in the last 7 days.</p>
+                )}
+              </>
+            )}
+            {tab === 'developer' && messages.length === 0 && !nativeUpdate && (
+              <p className="p-4 text-sm text-silver">Nothing from ARACHNEX right now.</p>
             )}
             <ul className="divide-y divide-line">
-              {nativeUpdate && (
+              {tab === 'developer' && messages.map((m) => (
+                <li key={m.id} className={m.pinned ? 'bg-panel/60' : ''}>
+                  <AnnouncementItem
+                    title={m.title}
+                    message={m.message}
+                    links={m.links}
+                    pinned={m.pinned}
+                    unread={announcementUnread && m.id === announcement?.id}
+                    onOpen={() => setOpen(false)}
+                  />
+                </li>
+              ))}
+              {tab === 'developer' && nativeUpdate && (
                 <li className="flex gap-3 px-4 py-3">
                   <RefreshCw className="mt-0.5 size-4 shrink-0 text-cyan" aria-hidden="true" />
                   <div className="min-w-0 flex-1 text-sm">
@@ -103,21 +171,7 @@ export function NotificationCenter() {
                   </span>
                 </li>
               )}
-              {announcement && (
-                <li>
-                  <AnnouncementItem
-                    title={announcement.title}
-                    message={announcement.message}
-                    links={announcement.links}
-                    unread={announcementUnread}
-                    onOpen={() => {
-                      markAnnouncementRead()
-                      setOpen(false)
-                    }}
-                  />
-                </li>
-              )}
-              {items.map((e) => {
+              {tab === 'circles' && items.map((e) => {
                 const view = describeActivity(e, user?.id)
                 const Icon = view.icon
                 return (
@@ -164,16 +218,18 @@ interface AnnouncementItemProps {
   message: string
   /** Opened in the browser; https only. */
   links: string[]
+  pinned: boolean
   unread: boolean
   onOpen: () => void
 }
 
 /** A message from the ARACHNEX developer to everyone. */
-function AnnouncementItem({ title, message, links, unread, onOpen }: AnnouncementItemProps) {
+function AnnouncementItem({ title, message, links, pinned, unread, onOpen }: AnnouncementItemProps) {
   return (
     <div className="flex gap-3 px-4 py-3">
       <Megaphone className="mt-0.5 size-4 shrink-0 text-cyan" aria-hidden="true" />
       <div className="min-w-0 flex-1 text-sm">
+        {pinned && <p className="text-xs font-medium text-cyan">Pinned</p>}
         <p className="font-medium break-words">{title}</p>
         <SeeMore text={message} />
         {links.map((link, i) => (

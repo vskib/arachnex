@@ -67,7 +67,7 @@ select tests.as_user(:dev);
 select is(public.am_i_developer(), true, 'the developer is recognised');
 select throws_ok($$ select public.send_announcement('Hi', 'x', 'javascript:alert(1)') $$, 'AX422', null, 'a link must be https');
 select throws_ok($$ select public.send_announcement(repeat('t', 81), 'x') $$, 'AX422', null, 'a title over 80 is refused');
-select throws_ok($$ select public.send_announcement('Hi', repeat('m', 501)) $$, 'AX422', null, 'a message over 500 is refused');
+select throws_ok($$ select public.send_announcement('Hi', repeat('m', 5001)) $$, 'AX422', null, 'a message over 5000 is refused');
 select throws_ok($$ select public.send_announcement('   ', 'x') $$, 'AX422', null, 'an empty title is refused');
 select public.send_announcement('  New APK  ', 'Version 1.5 is out.', 'https://github.com/vskib/arachnex/releases/latest') as first \gset
 select is((select title from public.announcements where id = :'first'), 'New APK', 'it is saved trimmed');
@@ -106,6 +106,22 @@ select public.delete_announcement(:'second');
 reset role;
 select is(public.claim_push(), '[]'::jsonb, 'a deleted announcement sends nothing');
 select is((select count(*)::int from public.announcements where id = :'second'), 0, 'and is gone');
+
+-- pinning: developer only, one at a time, no push
+select tests.as_user(:uma);
+select throws_ok($$ select public.set_announcement_pin(gen_random_uuid(), true) $$, 'AX403', null, 'a normal user cannot pin');
+reset role;
+insert into public.announcements (id, title, message, pinned_at)
+  values ('8b000000-0000-4000-8000-0000000000aa', 'Old pin', 'x', now());
+delete from private.push_queue;
+select tests.as_user(:dev);
+select public.set_announcement_pin(:'first', true);
+select is((select array_agg(id) from public.announcements where pinned_at is not null), array[:'first'::uuid], 'pinning one unpins the other');
+select throws_ok($$ select public.set_announcement_pin(gen_random_uuid(), true) $$, 'AX422', null, 'a missing announcement cannot be pinned');
+select public.set_announcement_pin(:'first', false);
+select is((select count(*)::int from public.announcements where pinned_at is not null), 0, 'and it can be unpinned');
+reset role;
+select is((select count(*)::int from private.push_queue), 0, 'pinning sends no push');
 
 -- three an hour
 select tests.as_user(:dev);

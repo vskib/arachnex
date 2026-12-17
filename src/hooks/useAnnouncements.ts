@@ -6,12 +6,15 @@ import {
   latestAnnouncement,
   listAnnouncements,
   listFeedback,
+  pinnedAnnouncement,
   sendAnnouncement,
+  setAnnouncementPin,
 } from '@/services/announcements'
 
 export const announcementKeys = {
   all: ['announcements'] as const,
   latest: (uid: string | undefined) => ['announcements', 'latest', uid] as const,
+  pinned: (uid: string | undefined) => ['announcements', 'pinned', uid] as const,
   developer: (uid: string | undefined) => ['announcements', 'developer', uid] as const,
   sent: (uid: string | undefined) => ['announcements', 'sent', uid] as const,
   feedback: (uid: string | undefined) => ['announcements', 'feedback', uid] as const,
@@ -23,6 +26,17 @@ export function useLatestAnnouncement() {
   return useQuery({
     queryKey: announcementKeys.latest(user?.id),
     queryFn: latestAnnouncement,
+    enabled: Boolean(user),
+    refetchOnWindowFocus: true,
+    refetchInterval: 15 * 60_000,
+  })
+}
+
+export function usePinnedAnnouncement() {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: announcementKeys.pinned(user?.id),
+    queryFn: pinnedAnnouncement,
     enabled: Boolean(user),
     refetchOnWindowFocus: true,
     refetchInterval: 15 * 60_000,
@@ -53,4 +67,6 @@ function useAnnouncementMutation<V, R>(fn: (v: V) => Promise<R>) {
 }
 
 export const useSendAnnouncement = () => useAnnouncementMutation(sendAnnouncement)
+export const useSetAnnouncementPin = () =>
+  useAnnouncementMutation((v: { id: string; pinned: boolean }) => setAnnouncementPin(v.id, v.pinned))
 export const useDeleteAnnouncement = () => useAnnouncementMutation(deleteAnnouncement)
