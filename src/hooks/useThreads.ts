@@ -5,7 +5,9 @@ import { useAuth } from './useAuth'
 import { useMyCircles } from './useCircle'
 import { useNow } from './useLocation'
 import { showDeviceNotification } from '@/services/notification'
-import { checkOnThread, extendThread, listThreads, releaseThread, tieThread } from '@/services/thread'
+import { sweepRidePhotos, type NewRide } from '@/services/ride'
+import { checkOnThread, extendThread, listThreads, releaseThread, tieThread, type NewThread } from '@/services/thread'
+import { useRideUploads } from '@/stores/rideUploads'
 import { confirmedSnapped, formatClock, REMIND_BEFORE_MS } from '@/utils/thread'
 
 export const threadKeys = {
@@ -27,7 +29,7 @@ export function useThreads() {
   })
 }
 
-function useThreadMutation<V>(mutationFn: (v: V) => Promise<void>) {
+function useThreadMutation<V>(mutationFn: (v: V) => Promise<unknown>) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (v: V) => mutationFn(v),
@@ -41,10 +43,19 @@ function useThreadMutation<V>(mutationFn: (v: V) => Promise<void>) {
   })
 }
 
-export const useTieThread = () => useThreadMutation(tieThread)
+async function tieWithRide({ ride, ...thread }: NewThread & { ride?: NewRide }) {
+  const id = await tieThread(thread)
+  // Not waited for: the timer is what protects them, and photos can be slow.
+  if (ride && (ride.plate || ride.files.length > 0)) void useRideUploads.getState().send(id, ride)
+}
+
+export const useTieThread = () => useThreadMutation(tieWithRide)
 export const useExtendThread = () => useThreadMutation(extendThread)
 export const useCheckOnThread = () => useThreadMutation(checkOnThread)
-export const useReleaseThread = () => useThreadMutation(releaseThread)
+export const useReleaseThread = () =>
+  useThreadMutation((v: string | { threadId: string; pin: string }) =>
+    typeof v === 'string' ? releaseThread(v) : releaseThread(v.threadId, v.pin),
+  )
 
 /**
  * Mounted once in the signed-in layout. If the app is in the background and
@@ -53,6 +64,15 @@ export const useReleaseThread = () => useThreadMutation(releaseThread)
  */
 export function useThreadRuntime() {
   const { user } = useAuth()
+
+  // Photos from threads of mine that have ended, however they ended.
+  const open = useThreads().data
+  const mineKey = open?.filter((t) => t.ownerId === user?.id).map((t) => t.id).sort().join()
+  const uid = user?.id
+  useEffect(() => {
+    if (uid && mineKey !== undefined) void sweepRidePhotos(uid).catch(() => {})
+  }, [uid, mineKey])
+
   const { data: threads, dataUpdatedAt } = useThreads()
   const { data: circles } = useMyCircles()
   const now = useNow(15_000)

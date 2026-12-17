@@ -26,6 +26,7 @@ import { DeveloperSection } from '@/components/profile/DeveloperSection'
 import { NotificationPreferences } from '@/components/profile/NotificationPreferences'
 import { PrivacySection } from '@/components/profile/PrivacySection'
 import { ProfileEditor } from '@/components/profile/ProfileEditor'
+import { ThreadPinSettings } from '@/components/profile/ThreadPinSettings'
 import { SharingControls } from '@/components/circle/SharingControls'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
@@ -124,6 +125,7 @@ function SettingsHome() {
           value={sharing.data ? (sharingWith === 0 ? 'Off' : sharingWith === 1 ? '1 circle' : `${sharingWith} circles`) : undefined}
         />
         <Row to="/profile/sos" icon={Siren} label="SOS alerts" value={sound ? 'Sound on' : 'Sound off'} />
+        <Row to="/profile/pin" icon={Lock} label="Safety thread PIN" />
       </Group>
 
       <Group title="App">
@@ -310,6 +312,12 @@ export default function Profile() {
       return (
         <SubPage title="SOS alerts">
           <SosAlertSettings />
+        </SubPage>
+      )
+    case 'pin':
+      return (
+        <SubPage title="Safety thread PIN">
+          <ThreadPinSettings />
         </SubPage>
       )
     case 'notifications':

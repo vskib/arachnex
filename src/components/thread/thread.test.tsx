@@ -5,6 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
 import { queryClient } from '@/services/queryClient'
 import * as service from '@/services/thread'
+import * as rideService from '@/services/ride'
 import type { SafetyThread } from '@/types/activity'
 import { timeFieldIn } from '@/utils/thread'
 import { ThreadBanner } from './ThreadBanner'
@@ -12,6 +13,8 @@ import { ThreadLine } from './ThreadLine'
 import { ThreadPanel } from './ThreadPanel'
 
 vi.mock('@/services/thread')
+vi.mock('@/services/ride')
+vi.mock('@/services/threadPin')
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' }, status: 'signed_in' }) }))
 const app = vi.hoisted(() => ({ sharing: 'on', places: [] as object[] }))
 vi.mock('@/services/circle', () => ({
@@ -47,6 +50,8 @@ const given = (...threads: SafetyThread[]) => vi.mocked(service.listThreads).moc
 beforeEach(() => {
   queryClient.clear()
   vi.resetAllMocks()
+  vi.mocked(rideService.listRides).mockResolvedValue({})
+  vi.mocked(rideService.photoUrls).mockResolvedValue({})
   given()
   app.sharing = 'on'
   app.places = []

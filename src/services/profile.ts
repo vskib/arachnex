@@ -1,5 +1,6 @@
 import { getSupabase } from './supabase'
 import { signOut } from './auth'
+import { sweepRidePhotos } from './ride'
 import type { FrameId } from '@/components/ui/avatarFrames'
 import type { ProfileInput } from '@/utils/validation'
 
@@ -89,5 +90,8 @@ export async function deleteAccount(userId: string, confirmUsername: string): Pr
   await removeAvatar(userId)
   const { error } = await getSupabase().rpc('delete_account', { p_confirm_username: confirmUsername })
   if (error) throw error
+  // Ride photos can only go now that their threads have (a snapped one keeps
+  // its photos). Best effort: nobody else can read them either way.
+  await sweepRidePhotos(userId).catch(() => {})
   await signOut()
 }

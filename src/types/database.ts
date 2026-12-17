@@ -162,6 +162,13 @@ export type SafetyThreadRow = {
   place_id?: string | null
 }
 
+export type ThreadRideRow = {
+  thread_id: string
+  plate: string | null
+  photos: string[]
+  updated_at: string
+}
+
 export type PlaceRow = {
   id: string
   circle_id: string
@@ -258,6 +265,7 @@ export interface Database {
       sos_alerts: Table<SosAlertRow, never, never>
       sos_acknowledgments: Table<SosAcknowledgmentRow, never, never>
       safety_threads: Table<SafetyThreadRow, never, never>
+      thread_rides: Table<ThreadRideRow, never, never>
       places: Table<PlaceRow, never, never>
       place_alerts: Table<PlaceAlertRow, never, never>
       user_settings: Table<UserSettingsRow, Pick<UserSettingsRow, 'user_id'> & Partial<Omit<UserSettingsRow, 'updated_at'>>>
@@ -313,9 +321,18 @@ export interface Database {
         Args: { p_circle: string; p_minutes: number; p_note?: string | null; p_place?: string }
         Returns: string
       }
-      extend_thread: { Args: { p_thread: string; p_minutes: number }; Returns: undefined }
+      set_thread_ride: {
+        Args: { p_thread: string; p_plate?: string | null; p_photos?: string[] | null }
+        Returns: undefined
+      }
+      extend_thread: { Args: { p_thread: string; p_minutes: number; p_pin?: string }; Returns: Json }
+      has_thread_pin: { Args: Record<string, never>; Returns: boolean }
+      set_thread_pin: {
+        Args: { p_new: string | null; p_current?: string | null; p_password?: string | null }
+        Returns: Json
+      }
       check_on_thread: { Args: { p_thread: string }; Returns: undefined }
-      release_thread: { Args: { p_thread: string }; Returns: undefined }
+      release_thread: { Args: { p_thread: string; p_pin?: string }; Returns: Json }
       add_place: {
         Args: { p_circle: string; p_name: string; p_latitude: number; p_longitude: number; p_radius_m?: number }
         Returns: string

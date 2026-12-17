@@ -97,6 +97,22 @@ const SECTIONS: LegalSection[] = [
             </td>
           </tr>
           <tr>
+            <th scope="row">Ride details, if you add them to a safety thread: a plate number and up to three photos</th>
+            <td>
+              So your circle knows what you got into if you don’t arrive. They can see them as soon as you add them. Photos
+              may show other people, such as the driver. While your thread is late, you can add to them but not remove them.
+            </td>
+            <td>
+              Until the thread ends. Your circle loses access at once, and the photo files are deleted the next time you
+              open ARACHNEX.
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">A safety thread PIN, if you set one</th>
+            <td>So only you can let go of a safety thread once it’s late. It’s stored scrambled (hashed), so it can’t be read back.</td>
+            <td>Until you remove it or delete your account.</td>
+          </tr>
+          <tr>
             <th scope="row">A notification address for each device where you turn notifications on</th>
             <td>To tell you about an SOS, a late safety thread or an arrival while ARACHNEX is closed</td>
             <td>
@@ -169,7 +185,7 @@ const SECTIONS: LegalSection[] = [
           There’s no public directory: nobody outside your circles can look you up.
         </p>
         <p>
-          <strong>Photos</strong> have long, random web addresses. Anyone who is given the address can open the photo.
+          <strong>Profile photos</strong> have long, random web addresses. Anyone who is given the address can open the photo. Ride photos are private: your circle opens them with links that expire after an hour.
         </p>
         <p>These companies handle information so that ARACHNEX works:</p>
         <ul>

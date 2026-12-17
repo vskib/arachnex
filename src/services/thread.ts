@@ -1,4 +1,5 @@
 import { getSupabase } from './supabase'
+import { assertPinAccepted } from './threadPin'
 import type { SafetyThread } from '@/types/activity'
 
 /** Open threads in every circle the user is in, soonest due first. RLS limits it to those. */
@@ -42,8 +43,9 @@ export interface NewThread {
   placeId?: string
 }
 
-export async function tieThread(input: NewThread): Promise<void> {
-  const { error } = await getSupabase().rpc('tie_thread', {
+/** Ties the thread and returns its id. */
+export async function tieThread(input: NewThread): Promise<string> {
+  const { data, error } = await getSupabase().rpc('tie_thread', {
     p_circle: input.circleId,
     p_minutes: input.minutes,
     p_note: input.note ?? null,
@@ -51,11 +53,18 @@ export async function tieThread(input: NewThread): Promise<void> {
     ...(input.placeId && { p_place: input.placeId }),
   })
   if (error) throw error
+  return data
 }
 
-export async function extendThread(input: { threadId: string; minutes: number }): Promise<void> {
-  const { error } = await getSupabase().rpc('extend_thread', { p_thread: input.threadId, p_minutes: input.minutes })
+/** A late thread needs `pin`, if its owner has set one: without it this fails with AX423. */
+export async function extendThread(input: { threadId: string; minutes: number; pin?: string }): Promise<void> {
+  const { data, error } = await getSupabase().rpc('extend_thread', {
+    p_thread: input.threadId,
+    p_minutes: input.minutes,
+    ...(input.pin && { p_pin: input.pin }),
+  })
   if (error) throw error
+  assertPinAccepted(data)
 }
 
 export async function checkOnThread(threadId: string): Promise<void> {
@@ -63,7 +72,8 @@ export async function checkOnThread(threadId: string): Promise<void> {
   if (error) throw error
 }
 
-export async function releaseThread(threadId: string): Promise<void> {
-  const { error } = await getSupabase().rpc('release_thread', { p_thread: threadId })
+export async function releaseThread(threadId: string, pin?: string): Promise<void> {
+  const { data, error } = await getSupabase().rpc('release_thread', { p_thread: threadId, ...(pin && { p_pin: pin }) })
   if (error) throw error
+  assertPinAccepted(data)
 }

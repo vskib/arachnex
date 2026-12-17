@@ -2,7 +2,7 @@ import { SkeletonForm } from '@/components/ui/Skeleton'
 import { Cable } from '@/components/ui/icons'
 import { RowButton } from '@/components/ui/grouped'
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
@@ -11,7 +11,9 @@ import { useMySharing } from '@/hooks/useCircle'
 import { useNow } from '@/hooks/useLocation'
 import { usePlaces } from '@/hooks/usePlaces'
 import { useCheckOnThread, useExtendThread, useReleaseThread, useThreads, useTieThread } from '@/hooks/useThreads'
-import { describeError } from '@/services/errors'
+import { useHasThreadPin } from '@/hooks/useThreadPin'
+import { describeError, errorCode } from '@/services/errors'
+import { PinDialog } from './PinDialog'
 import type { SafetyThread } from '@/types/activity'
 import {
   confirmedSnapped,
@@ -25,6 +27,8 @@ import {
   threadTiming,
   timeFieldIn,
 } from '@/utils/thread'
+import type { NewRide } from '@/services/ride'
+import { AddRideButton, MyRide, RideFields, TheirRide } from './Ride'
 import { ThreadLine } from './ThreadLine'
 
 const QUICK = [
@@ -55,6 +59,7 @@ export function ThreadPanel({ circleId, circleName, myUserId, collapsible = fals
   const mine = here.find((t) => t.ownerId === myUserId)
   const others = here.filter((t) => t.ownerId !== myUserId)
   const isLate = (t: SafetyThread) => confirmedSnapped(t, threads.dataUpdatedAt, now)
+  const threadIds = here.map((t) => t.id)
 
   // When my thread leaves the list (let go by hand or on arrival), keep a
   // copy long enough to show it being cut. A failed let-go keeps it listed,
@@ -73,7 +78,7 @@ export function ThreadPanel({ circleId, circleName, myUserId, collapsible = fals
     items.length > 0 && (
       <ul className={`divide-y divide-line ${edge} border-line`}>
         {items.map((t) => (
-          <TheirThread key={t.id} thread={t} myUserId={myUserId} snapped={isLate(t)} now={now} />
+          <TheirThread key={t.id} thread={t} threadIds={threadIds} myUserId={myUserId} snapped={isLate(t)} now={now} />
         ))}
       </ul>
     )
@@ -106,7 +111,7 @@ export function ThreadPanel({ circleId, circleName, myUserId, collapsible = fals
             <Notice tone="error">Couldn’t load safety threads. {describeError(threads.error)}</Notice>
           </div>
         ) : mine ? (
-          <MyThread thread={mine} circleName={circleName} sharing={sharing} now={now} />
+          <MyThread thread={mine} threadIds={threadIds} circleName={circleName} sharing={sharing} now={now} />
         ) : letGo ? (
           <>
             <Line thread={letGo} snapped={false} released now={now} onDone={() => setReleased(null)} />
@@ -138,11 +143,13 @@ interface TieFormProps {
 
 function TieForm({ circleId, circleName, sharing, now }: TieFormProps) {
   const tie = useTieThread()
+  const hasPin = useHasThreadPin().data
   const places = usePlaces(circleId).data ?? []
   const [placeId, setPlaceId] = useState('')
   const [auto, setAuto] = useState(true)
   const [note, setNote] = useState('')
   const [time, setTime] = useState(() => timeFieldIn(60, new Date()))
+  const [ride, setRide] = useState<NewRide | null>(null)
   const due = nextOccurrence(time, now)
   const tooSoon = due !== null && minutesUntil(due, now) < THREAD_MIN_MINUTES
   // Undefined again if someone removes the place meanwhile.
@@ -157,7 +164,12 @@ function TieForm({ circleId, circleName, sharing, now }: TieFormProps) {
     const target = nextOccurrence(time, at)
     if (!target) return
     const where = place ? (letsGo ? { placeId: place.id } : { note: place.name }) : { note: note.trim() || undefined }
-    tie.mutate({ circleId, minutes: minutesUntil(target, at), ...where })
+    tie.mutate({
+      circleId,
+      minutes: minutesUntil(target, at),
+      ...where,
+      ...(ride && { ride: { plate: ride.plate?.trim() || undefined, files: ride.files } }),
+    })
   }
 
   return (
@@ -223,6 +235,11 @@ function TieForm({ circleId, circleName, sharing, now }: TieFormProps) {
           </button>
         ))}
       </div>
+      {ride ? (
+        <RideFields value={ride} onChange={setRide} onClose={() => setRide(null)} circleName={circleName} />
+      ) : (
+        <AddRideButton onClick={() => setRide({ files: [] })} />
+      )}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button type="submit" loading={tie.isPending} disabled={!due || tooSoon}>
           Tie a thread
@@ -236,6 +253,14 @@ function TieForm({ circleId, circleName, sharing, now }: TieFormProps) {
       <p className="mt-4 text-xs text-silver">
         They see it when they have ARACHNEX open, or as a notification if they turned those on. It doesn’t send your location or call for help. In danger, call 911.
       </p>
+      {hasPin === false && (
+        <p className="mt-2 text-xs text-silver">
+          If someone took your phone, they could let go of this for you.{' '}
+          <Link to="/profile/pin" className="text-cyan underline">
+            Set a PIN
+          </Link>
+        </p>
+      )}
       {tie.isError && (
         <div className="mt-3">
           <Notice tone="error">{describeError(tie.error)}</Notice>
@@ -267,17 +292,26 @@ function NoteField({ value, onChange, label }: NoteFieldProps) {
 
 interface MyThreadProps {
   thread: SafetyThread
+  threadIds: string[]
   circleName: string
   sharing: boolean
   now: Date
 }
 
-function MyThread({ thread, circleName, sharing, now }: MyThreadProps) {
+function MyThread({ thread, threadIds, circleName, sharing, now }: MyThreadProps) {
   const release = useReleaseThread()
   const extend = useExtendThread()
   const snapped = hasSnapped(thread, now)
-  const error = release.error ?? extend.error
+  // The server decides when a PIN is needed: try without, and ask if it says so.
+  const [asking, setAsking] = useState<'release' | number | null>(null)
+  const failure = release.error ?? extend.error
+  const error = asking === null && errorCode(failure) !== 'AX423' ? failure : null
   const busy = release.isPending || extend.isPending
+  const ask = (what: 'release' | number) => ({
+    onError: (err: unknown) => {
+      if (errorCode(err) === 'AX423') setAsking(what)
+    },
+  })
 
   return (
     <>
@@ -296,13 +330,14 @@ function MyThread({ thread, circleName, sharing, now }: MyThreadProps) {
             : `You’re not sharing your location with ${circleName}, so let go yourself when you get to ${thread.place}.`}
         </p>
       )}
+      <MyRide thread={thread} threadIds={threadIds} circleName={circleName} snapped={snapped} />
       {error && (
         <div className="mt-3">
           <Notice tone="error">{describeError(error)}</Notice>
         </div>
       )}
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button loading={release.isPending} disabled={busy} onClick={() => release.mutate(thread.id)}>
+        <Button loading={release.isPending} disabled={busy} onClick={() => release.mutate(thread.id, ask('release'))}>
           I’m safe, let go
         </Button>
         {[15, 60].map((minutes) => (
@@ -310,24 +345,40 @@ function MyThread({ thread, circleName, sharing, now }: MyThreadProps) {
             key={minutes}
             variant="secondary"
             disabled={busy}
-            onClick={() => extend.mutate({ threadId: thread.id, minutes })}
+            onClick={() => extend.mutate({ threadId: thread.id, minutes }, ask(minutes))}
           >
             {minutes === 60 ? '1 more hour' : `${minutes} more min`}
           </Button>
         ))}
       </div>
+      {asking !== null && (
+        <PinDialog
+          action={asking === 'release' ? 'Let go' : asking === 60 ? 'Add 1 hour' : `Add ${asking} min`}
+          onClose={() => {
+            setAsking(null)
+            release.reset()
+            extend.reset()
+          }}
+          onSubmit={(pin) =>
+            asking === 'release'
+              ? release.mutateAsync({ threadId: thread.id, pin })
+              : extend.mutateAsync({ threadId: thread.id, minutes: asking, pin })
+          }
+        />
+      )}
     </>
   )
 }
 
 interface TheirThreadProps {
   thread: SafetyThread
+  threadIds: string[]
   myUserId: string
   snapped: boolean
   now: Date
 }
 
-function TheirThread({ thread, myUserId, snapped, now }: TheirThreadProps) {
+function TheirThread({ thread, threadIds, myUserId, snapped, now }: TheirThreadProps) {
   const navigate = useNavigate()
   const check = useCheckOnThread()
   const release = useReleaseThread()
@@ -344,6 +395,7 @@ function TheirThread({ thread, myUserId, snapped, now }: TheirThreadProps) {
         </h3>
       </div>
       <Line thread={thread} snapped={snapped} now={now} />
+      <TheirRide thread={thread} threadIds={threadIds} />
       {snapped && (
         <>
           <p className="mt-4 text-sm" aria-live="polite">
