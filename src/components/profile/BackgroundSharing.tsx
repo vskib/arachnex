@@ -8,10 +8,16 @@ import { useAuth } from '@/hooks/useAuth'
 import { backgroundLocationAvailable, openAppSettings } from '@/services/backgroundLocation'
 import { useBackgroundSharing } from '@/stores/backgroundSharing'
 
-async function notificationsAllowed(): Promise<boolean> {
-  let { display } = await LocalNotifications.checkPermissions()
-  if (display !== 'granted') display = (await LocalNotifications.requestPermissions()).display
-  return display === 'granted'
+/**
+ * Android can be asked two ways: whether the permission was granted, and
+ * whether the app's notifications are switched on. Some phones (vivo) say no
+ * to the first while they're on, so a yes to either counts.
+ */
+async function notificationsAllowed(ask: boolean): Promise<boolean> {
+  const yes = (answer: () => Promise<boolean>) => answer().catch(() => false)
+  if (await yes(async () => (await LocalNotifications.areEnabled()).value)) return true
+  if (await yes(async () => (await LocalNotifications.checkPermissions()).display === 'granted')) return true
+  return ask && (await yes(async () => (await LocalNotifications.requestPermissions()).display === 'granted'))
 }
 
 /** The opt-in for sharing while the Android app isn't on screen. Renders nothing elsewhere. */
@@ -27,14 +33,11 @@ export function BackgroundSharing() {
     if (!refused || !userId) return
     const recheck = () => {
       if (document.visibilityState !== 'visible') return
-      void LocalNotifications.checkPermissions().then(
-        ({ display }) => {
-          if (display !== 'granted') return
-          setRefused(false)
-          set(userId, true)
-        },
-        () => {},
-      )
+      void notificationsAllowed(false).then((ok) => {
+        if (!ok) return
+        setRefused(false)
+        set(userId, true)
+      })
     }
     document.addEventListener('visibilitychange', recheck)
     return () => document.removeEventListener('visibilitychange', recheck)
@@ -44,7 +47,7 @@ export function BackgroundSharing() {
 
   const turnOn = async () => {
     setAsking(false)
-    const ok = await notificationsAllowed().catch(() => false)
+    const ok = await notificationsAllowed(true)
     setRefused(!ok)
     if (ok) set(userId, true)
   }
@@ -67,9 +70,20 @@ export function BackgroundSharing() {
             Allow notifications for ARACHNEX in your phone’s settings, then try again. The notification is how you know your
             location is being shared.
           </Notice>
-          <Button variant="secondary" className="mt-3" onClick={openAppSettings}>
-            Open settings
-          </Button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={openAppSettings}>
+              Open settings
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setRefused(false)
+                set(userId, true)
+              }}
+            >
+              They’re on, turn it on anyway
+            </Button>
+          </div>
         </div>
       )}
       <Dialog open={asking} onClose={() => setAsking(false)} title="Keep sharing when the app is closed?">
