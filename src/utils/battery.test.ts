@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { readBattery } from './battery'
 
 describe('readBattery', () => {
@@ -24,5 +24,18 @@ describe('readBattery', () => {
   it('is null for a level that isn’t a number', async () => {
     const nav = { getBattery: async () => ({ level: NaN, charging: false }) }
     await expect(readBattery(nav)).resolves.toBeNull()
+  })
+})
+
+describe('readBattery off screen', () => {
+  it('doesn’t ask: the answer may never come', async () => {
+    const getBattery = vi.fn(() => new Promise<never>(() => {}))
+    const spy = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    try {
+      expect(await readBattery({ getBattery })).toBeNull()
+      expect(getBattery).not.toHaveBeenCalled()
+    } finally {
+      spy.mockRestore()
+    }
   })
 })

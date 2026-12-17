@@ -4,6 +4,7 @@ import { readBattery } from '@/utils/battery'
 import type { Fix, MemberLocation, SubmitResult, TrackingStatus } from '@/types/location'
 import { DEFAULT_SUBMIT_POLICY, sanitizePosition, shouldSubmit, type SubmitPolicy } from '@/utils/geo'
 import { useTrackingStore } from '@/stores/trackingStore'
+import { createBackgroundGeolocation, mustSendNatively, postWhileHidden } from './backgroundLocation'
 
 // ---------------------------------------------------------------------------
 // Server calls
@@ -11,7 +12,7 @@ import { useTrackingStore } from '@/stores/trackingStore'
 
 export async function submitLocation(fix: Fix): Promise<SubmitResult> {
   const battery = await readBattery()
-  const { data, error } = await getSupabase().rpc('submit_location', {
+  const args = {
     p_latitude: fix.latitude,
     p_longitude: fix.longitude,
     p_accuracy_m: fix.accuracy,
@@ -19,8 +20,15 @@ export async function submitLocation(fix: Fix): Promise<SubmitResult> {
     p_speed_mps: fix.speed,
     p_heading: fix.heading,
     ...(battery && { p_battery: battery.pct, p_charging: battery.charging }),
-  })
-  if (error) throw error
+  }
+  let data: unknown
+  if (mustSendNatively()) {
+    data = await postWhileHidden('submit_location', args)
+  } else {
+    const res = await getSupabase().rpc('submit_location', args)
+    if (res.error) throw res.error
+    data = res.data
+  }
   const r = data as { accepted: boolean; circles?: number; reason?: string; retry_after_ms?: number }
   if (r.accepted) return { accepted: true, circles: r.circles ?? 0 }
   if (r.reason === 'too_soon') return { accepted: false, reason: 'too_soon', retryAfterMs: r.retry_after_ms ?? 5000 }
@@ -95,8 +103,13 @@ export interface TrackerState {
   message: string | null
 }
 
+/** The part of navigator.geolocation the tracker uses. */
+export type TrackerGeolocation = Pick<Geolocation, 'watchPosition' | 'clearWatch' | 'getCurrentPosition'>
+
 export interface TrackerDeps {
-  geolocation: Geolocation | undefined
+  geolocation: TrackerGeolocation | undefined
+  /** True if fixes keep coming while the app is off screen. */
+  runsHidden?: boolean
   submit: (fix: Fix) => Promise<SubmitResult>
   onChange: (state: TrackerState) => void
   now?: () => number
@@ -116,6 +129,7 @@ export class LocationTracker {
   private pending: Fix | null = null
   private inFlight = false
   private retryTimer: ReturnType<typeof setTimeout> | null = null
+  private retryAt = 0
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null
   private running = false
   private readonly now: () => number
@@ -155,10 +169,14 @@ export class LocationTracker {
     target.addEventListener('online', this.onOnline)
     target.addEventListener('offline', this.onOffline)
     doc.addEventListener('visibilitychange', this.onVisibility)
-    if (!this.isVisible()) this.set({ status: 'background' })
+    if (!this.isLive()) this.set({ status: 'background' })
     // watchPosition may stay silent while the device is still, so ask for a
     // fresh fix once per heartbeat. Old fixes are never re-sent.
     this.heartbeatTimer = setInterval(this.onHeartbeat, this.policy.heartbeatMs)
+  }
+
+  private isLive() {
+    return this.isVisible() || Boolean(this.deps.runsHidden)
   }
 
   private readonly onHeartbeat = () => {
@@ -193,7 +211,7 @@ export class LocationTracker {
     if (!fix) return
     this.set({ lastFix: fix, message: null })
     if (this.state.status === 'acquiring' || this.state.status === 'unavailable') {
-      this.set({ status: this.isVisible() ? 'active' : 'background' })
+      this.set({ status: this.isLive() ? 'active' : 'background' })
     }
     this.consider(fix)
   }
@@ -209,6 +227,14 @@ export class LocationTracker {
       return
     }
     if (this.retryTimer) {
+      // Off screen, timers can stop running altogether; a fix that arrives
+      // after the retry was due does the retrying itself.
+      if (this.now() >= this.retryAt) {
+        clearTimeout(this.retryTimer)
+        this.retryTimer = null
+        void this.send(fix)
+        return
+      }
       this.pending = fix
       return
     }
@@ -248,7 +274,7 @@ export class LocationTracker {
     }
     this.inFlight = true
     this.pending = null
-    const visibleStatus = this.isVisible() ? 'active' : 'background'
+    const visibleStatus = this.isLive() ? 'active' : 'background'
     this.set({ status: 'updating' })
     try {
       const result = await this.deps.submit(fix)
@@ -288,6 +314,7 @@ export class LocationTracker {
 
   private scheduleRetry(ms: number) {
     if (this.retryTimer) clearTimeout(this.retryTimer)
+    this.retryAt = this.now() + Math.max(250, ms)
     this.retryTimer = setTimeout(() => {
       this.retryTimer = null
       if (this.pending && this.running) {
@@ -300,7 +327,7 @@ export class LocationTracker {
 
   private readonly onOnline = () => {
     if (!this.running) return
-    this.set({ status: this.isVisible() ? 'active' : 'background' })
+    this.set({ status: this.isLive() ? 'active' : 'background' })
     // Send only the latest fix; positions recorded while offline are not replayed.
     if (this.pending) {
       const next = this.pending
@@ -316,7 +343,7 @@ export class LocationTracker {
   private readonly onVisibility = () => {
     if (!this.running) return
     if (!this.isVisible()) {
-      this.set({ status: 'background' })
+      if (!this.deps.runsHidden) this.set({ status: 'background' })
       return
     }
     this.set({ status: this.isOnline() ? 'active' : 'offline' })
@@ -345,10 +372,13 @@ export async function queryLocationPermission(): Promise<PermissionState | 'unkn
 // One tracker per tab, created lazily (no navigator access at import time).
 // ---------------------------------------------------------------------------
 let tracker: LocationTracker | null = null
+let background = false
 
 function getTracker(): LocationTracker {
+  const browser = typeof navigator !== 'undefined' ? navigator.geolocation : undefined
   tracker ??= new LocationTracker({
-    geolocation: typeof navigator !== 'undefined' ? navigator.geolocation : undefined,
+    geolocation: background && browser ? createBackgroundGeolocation(browser) : browser,
+    runsHidden: background,
     submit: submitLocation,
     onChange: (state) => useTrackingStore.getState().setState(state),
   })
@@ -358,6 +388,16 @@ function getTracker(): LocationTracker {
 /** Start watching this device (after an explicit "share" or "allow" tap, or when already granted). */
 export function startTracking() {
   getTracker().start()
+}
+
+/** Android app only: keep sending while the app is off screen. Takes effect at once. */
+export function setBackgroundTracking(on: boolean) {
+  if (on === background) return
+  background = on
+  const wasRunning = isTracking()
+  if (wasRunning) stopTracking()
+  tracker = null
+  if (wasRunning) startTracking()
 }
 
 export function isTracking(): boolean {

@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useMySharing } from './useCircle'
+import { useAuth } from './useAuth'
+import { useBackgroundSharing } from '@/stores/backgroundSharing'
+import { backgroundLocationAvailable, reloadAfterLongBackground } from '@/services/backgroundLocation'
 import {
   getCircleLocations,
   isTracking,
   queryLocationPermission,
+  setBackgroundTracking,
   startTracking,
   stopTracking,
 } from '@/services/location'
@@ -20,6 +24,12 @@ export function useLocationRuntime() {
   const { data: sharing } = useMySharing()
   const sharingAnywhere = sharing ? Object.values(sharing).includes('on') : false
   const setState = useTrackingStore((s) => s.setState)
+  const userId = useAuth().user?.id
+  const background = useBackgroundSharing((s) => Boolean(userId && s.enabled[userId])) && backgroundLocationAvailable()
+
+  // Before the effect below, so tracking starts with the right source.
+  useEffect(() => setBackgroundTracking(background), [background])
+  useEffect(() => (background ? reloadAfterLongBackground() : undefined), [background])
 
   useEffect(() => {
     if (!sharingAnywhere) {
@@ -27,6 +37,11 @@ export function useLocationRuntime() {
       return
     }
     if (isTracking()) return
+    // The native service asks Android itself; the WebView's answer is "prompt" after every launch.
+    if (background) {
+      startTracking()
+      return
+    }
     let cancelled = false
     void queryLocationPermission().then((perm) => {
       if (cancelled) return
@@ -37,7 +52,7 @@ export function useLocationRuntime() {
     return () => {
       cancelled = true
     }
-  }, [sharingAnywhere, setState])
+  }, [sharingAnywhere, background, setState])
 
   useEffect(() => () => stopTracking(), [])
 }

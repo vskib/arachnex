@@ -291,3 +291,42 @@ describe('mergeLocation', () => {
     expect(mergeLocation(list, loc('a', '2026-12-11T10:00:00Z', 9))).toBe(list)
   })
 })
+
+describe('LocationTracker when timers have stopped (Android, off screen)', () => {
+  it('retries from the next fix once the retry is overdue', async () => {
+    vi.useFakeTimers()
+    let now = Date.now()
+    const submit = vi
+      .fn()
+      .mockResolvedValueOnce({ accepted: false, reason: 'too_soon', retryAfterMs: 5000 })
+      .mockResolvedValue({ accepted: true, circles: 1 })
+    const tracker = new LocationTracker({
+      geolocation: { watchPosition: () => 1, clearWatch: () => {}, getCurrentPosition: () => {} },
+      runsHidden: true,
+      submit,
+      onChange: () => {},
+      now: () => now,
+      isOnline: () => true,
+      isVisible: () => false,
+    })
+    const fix = () =>
+      tracker.onPosition({
+        timestamp: now,
+        coords: { latitude: 13.6, longitude: 123.2, accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null },
+      } as GeolocationPosition)
+    try {
+      tracker.start()
+      fix()
+      await Promise.resolve()
+      await Promise.resolve()
+      expect(submit).toHaveBeenCalledTimes(1)
+      // Wall-clock time passes, but no timer ever fires.
+      now += 20_000
+      fix()
+      expect(submit).toHaveBeenCalledTimes(2)
+    } finally {
+      tracker.stop()
+      vi.useRealTimers()
+    }
+  })
+})

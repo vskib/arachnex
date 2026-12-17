@@ -8,11 +8,13 @@ type BatteryNavigator = { getBattery?: () => Promise<{ level: number; charging: 
 
 /**
  * This device's battery, or null where the browser won't say (Safari,
- * Firefox). Never throws or hangs: a location send waits on it.
+ * Firefox), and while the app is off screen: there getBattery() can stay
+ * unanswered and timers stop running, so not even the timeout would fire.
+ * Never throws or hangs: a location send waits on it.
  */
 export async function readBattery(nav: unknown = navigator, timeoutMs = 1000): Promise<BatteryReading | null> {
   const n = nav as BatteryNavigator
-  if (typeof n.getBattery !== 'function') return null
+  if (typeof n.getBattery !== 'function' || document.visibilityState === 'hidden') return null
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     const b = await Promise.race([

@@ -39,6 +39,15 @@ export function readStoredSession(): Session | null {
   }
 }
 
+/** Replaces the saved session, for the one place that renews it without supabase-js (backgroundLocation). */
+export function writeStoredSession(session: Session) {
+  localStorage.setItem(storageKey, JSON.stringify(session))
+}
+
+export function supabaseConnection() {
+  return { url: url!, anonKey: anonKey! }
+}
+
 /**
  * supabase-js's own check, except for password reset links: those must not
  * sign anyone in until the new password is saved (see ResetPassword).

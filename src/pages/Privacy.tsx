@@ -181,6 +181,11 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
+          <strong>In the Android app</strong> you can also turn on sharing while the app isn’t on screen. It’s off unless you
+          turn it on, Android shows a notification the whole time it runs, and it stops when you pause sharing, sign out or
+          swipe the app away.
+        </p>
+        <p>
           <strong>Your circles</strong> see your name, username, photo and activity, and, while you share it, your location and your phone’s battery level.
           There’s no public directory: nobody outside your circles can look you up.
         </p>

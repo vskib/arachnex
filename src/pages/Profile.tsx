@@ -28,6 +28,7 @@ import { PrivacySection } from '@/components/profile/PrivacySection'
 import { ProfileEditor } from '@/components/profile/ProfileEditor'
 import { ThreadPinSettings } from '@/components/profile/ThreadPinSettings'
 import { SharingControls } from '@/components/circle/SharingControls'
+import { BackgroundSharing } from '@/components/profile/BackgroundSharing'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
@@ -241,6 +242,7 @@ function Sharing() {
           ))}
         </div>
       )}
+      <BackgroundSharing />
     </SubPage>
   )
 }

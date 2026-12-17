@@ -6,5 +6,8 @@
     "PushNotifications": {
       "presentationOptions": []
     }
+  },
+  "android": {
+    "useLegacyBridge": true
   }
 }
