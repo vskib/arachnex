@@ -194,7 +194,9 @@ function Me() {
       )}
       {profile && (
         <div className="mt-6">
-          <ProfileEditor key={profile.id} profile={profile} />
+          <div data-tour="profile-edit">
+            <ProfileEditor key={profile.id} profile={profile} />
+          </div>
           <div className="border-b border-line py-8">
             <BorderSection profile={profile} />
           </div>

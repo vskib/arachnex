@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { useOpenAlerts } from '@/hooks/useAlerts'
 import { useAuth } from '@/hooks/useAuth'
 import { useTourStore } from '@/stores/tourStore'
+import { TourArtwork } from './TourArtwork'
 import { TOUR_STEPS } from './tourSteps'
 
 const TUTORIAL_KEY = 'arx-first-time-tutorial-complete'
@@ -172,9 +173,10 @@ export function FirstTimeTutorial() {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="fixed rounded-panel border border-line-strong bg-deep p-4 text-white shadow-xl outline-none"
+        className="fixed max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-panel border border-line-strong bg-deep p-4 text-white shadow-xl outline-none"
         style={cardPosition(box, cardHeight)}
       >
+        {step.art && <TourArtwork art={step.art} />}
         {index > 0 && !last && (
           <p className="text-xs text-cyan">{`${index} of ${TOUR_STEPS.length - 2}`}</p>
         )}

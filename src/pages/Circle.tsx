@@ -114,6 +114,7 @@ export default function Circle() {
       </header>
 
       {me && (
+        <div data-tour="sharing">
         <Group title="Safety">
           <Disclosure
             key={selected.id}
@@ -133,6 +134,7 @@ export default function Circle() {
             <SharingControls circleId={selected.id} circleName={selected.name} mode={me.sharing} bare />
           </Disclosure>
         </Group>
+        </div>
       )}
 
       {members.isLoading && <SkeletonRows label="Loading members" className="mt-5" />}
@@ -151,9 +153,11 @@ export default function Circle() {
           liveIds={liveIds}
         >
           {isAdmin ? (
-            <Disclosure key={selected.id} icon={UserPlus} label="Invite someone">
-              <InvitePanel circleId={selected.id} circleName={selected.name} />
-            </Disclosure>
+            <div data-tour="invite">
+              <Disclosure key={selected.id} icon={UserPlus} label="Invite someone">
+                <InvitePanel circleId={selected.id} circleName={selected.name} />
+              </Disclosure>
+            </div>
           ) : (
             <p className="px-3.5 py-3 text-sm text-silver">Only the circle owner or an admin can invite new people.</p>
           )}

@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { useTourStore } from '@/stores/tourStore'
 import { FirstTimeTutorial } from './FirstTimeTutorial'
+import { TOUR_STEPS } from './tourSteps'
 
 const data = vi.hoisted(() => ({ alerts: [] as object[] }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }))
@@ -26,6 +27,13 @@ const ui = () => (
 const show = () => render(ui(), { container: root })
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 const title = () => screen.getByRole('dialog').querySelector('h2')?.textContent
+/** Press Next until the step with this title is showing. */
+const goTo = (wanted: string) => {
+  for (let i = 0; title() !== wanted; i++) {
+    if (i > TOUR_STEPS.length) throw new Error(`never reached “${wanted}”`)
+    fireEvent.click(screen.getByRole('button', { name: /^(Next|Show me around)$/ }))
+  }
+}
 
 beforeEach(() => {
   localStorage.clear()
@@ -68,19 +76,14 @@ describe('FirstTimeTutorial', () => {
 
   it('still shows the step when its button is not on screen', () => {
     show()
-    click('Show me around')
-    click('Next')
-    click('Next')
-    expect(title()).toBe('Tap Tracker')
+    goTo('Tap Tracker')
     expect(screen.queryByTestId('tour-spotlight')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument()
   })
 
   it('goes back, including to the right page', () => {
     show()
-    click('Show me around')
-    click('Next')
-    click('Next')
+    goTo('Invite your people')
     click('Back')
     expect(title()).toBe('Create or join a circle')
     expect(screen.getByTestId('path')).toHaveTextContent('/circle')
@@ -88,20 +91,48 @@ describe('FirstTimeTutorial', () => {
 
   it('never offers to open SOS', () => {
     show()
-    click('Show me around')
-    for (let i = 0; i < 6; i++) click('Next')
-    expect(title()).toBe('This is SOS')
+    goTo('This is SOS')
     expect(screen.queryByRole('button', { name: /Tap here/ })).not.toBeInTheDocument()
   })
 
   it('finishes after the last step', () => {
     show()
-    click('Show me around')
-    for (let i = 0; i < 9; i++) click('Next')
-    expect(title()).toBe('You’re all set')
+    goTo('You’re all set')
     click('Done')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(localStorage.getItem(KEY)).toBe('true')
+  })
+
+  it.each([
+    ['Know when they get home', '/circle', 'places'],
+    ['Meet up in one spot', '/', 'meetup'],
+    ['One tap to say you’re okay', '/activity', 'checkin'],
+  ])('animates “%s” on %s', (step, path, art) => {
+    show()
+    goTo(step)
+    expect(screen.getByTestId('path').textContent).toBe(path)
+    expect(screen.getByTestId(`tour-art-${art}`).querySelector('circle, rect, path')).not.toBeNull()
+  })
+
+  it('shows a still picture when motion is reduced', () => {
+    const frames = vi.spyOn(window, 'requestAnimationFrame')
+    document.documentElement.dataset.motion = 'reduce'
+    try {
+      show()
+      goTo('One tap to say you’re okay')
+      expect(screen.getByTestId('tour-art-checkin')).toHaveTextContent('Sent')
+      expect(frames).not.toHaveBeenCalled()
+    } finally {
+      delete document.documentElement.dataset.motion
+    }
+  })
+
+  it('has no step that makes SOS tappable', () => {
+    for (const s of TOUR_STEPS) if (s.target?.includes('/sos')) expect(s.tap).toBeUndefined()
+  })
+
+  it('never puts an animated card over a spotlighted control', () => {
+    for (const s of TOUR_STEPS) if (s.art) expect(s.target).toBeUndefined()
   })
 
   it('closes on Escape', () => {
