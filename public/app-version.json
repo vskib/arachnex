@@ -1,4 +1,5 @@
 {
-  "version": "1.9",
-  "downloadUrl": "https://drive.google.com/drive/folders/1ZXpzHHfDMiS9nMgag88VlknEfSy2pjzO?usp=sharing"
+  "version": "2.0",
+  "downloadUrl": "https://drive.google.com/drive/folders/1ZXpzHHfDMiS9nMgag88VlknEfSy2pjzO?usp=sharing",
+  "notes": "• Announcements can have more than one link\n• Announcements are easier to read\n• Long notifications have a See more button"
 }
