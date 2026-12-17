@@ -30,7 +30,7 @@ export function LeaveCircle({ circleId, circleName, myRole, memberCount }: Leave
   if (ownerBlocked) {
     return (
       <p className="px-3.5 py-3 text-sm text-silver">
-        As the owner, you can leave {circleName} once you’re its only member. Remove the other members first.
+        As the owner, you can leave {circleName} once you’re its only member. Make someone else the owner first, or remove the other members.
       </p>
     )
   }

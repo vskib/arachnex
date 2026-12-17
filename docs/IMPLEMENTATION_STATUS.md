@@ -158,7 +158,6 @@ _Last updated: 2026-12-14 · Phases 1–5 implemented. **Not yet deployed**, and
 
 - **Notifying someone that they were invited.** Invitations are links, so the app doesn't know who will receive one.
 - **Password reset.** Not in the spec, but there is currently no "forgot password" page.
-- **Transferring ownership or promoting admins** by hand. Ownership only moves when an owner deletes their account.
 
 ## Known issues
 

@@ -11,6 +11,7 @@ import type { CircleMember } from '@/types/circle'
 import type { CircleRole } from '@/types/database'
 import { canRemoveMember } from '@/utils/permissions'
 import { formatRelativeTime } from '@/utils/formatting'
+import { MemberActions } from './MemberActions'
 import { SharingBadge } from './SharingBadge'
 
 const ROLE_LABEL: Record<CircleRole, string> = { owner: 'Owner', admin: 'Admin', member: 'Member' }
@@ -70,7 +71,9 @@ export function MemberList({ circleId, circleName, members, myUserId, myRole, li
                   </span>
                 )}
               </div>
-              {!isMe && canRemoveMember(myRole, m.role) && (
+              {!isMe && myRole === 'owner' && m.role !== 'owner' ? (
+                <MemberActions circleId={circleId} circleName={circleName} member={m} onRemove={() => setToRemove(m)} />
+              ) : !isMe && canRemoveMember(myRole, m.role) && (
                 <button
                   type="button"
                   onClick={() => setToRemove(m)}

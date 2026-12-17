@@ -127,6 +127,16 @@ export async function removeMember(circleId: string, userId: string): Promise<vo
   if (error) throw error
 }
 
+export async function setMemberRole(circleId: string, userId: string, role: 'admin' | 'member'): Promise<void> {
+  const { error } = await getSupabase().rpc('set_member_role', { p_circle: circleId, p_user: userId, p_role: role })
+  if (error) throw error
+}
+
+export async function transferOwnership(circleId: string, userId: string): Promise<void> {
+  const { error } = await getSupabase().rpc('transfer_ownership', { p_circle: circleId, p_user: userId })
+  if (error) throw error
+}
+
 export async function setSharing(circleId: string, mode: SharingMode): Promise<SharingMode> {
   const { data, error } = await getSupabase().rpc('set_location_sharing', { p_circle: circleId, p_mode: mode })
   if (error) throw error

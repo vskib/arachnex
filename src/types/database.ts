@@ -285,6 +285,8 @@ export interface Database {
       accept_invitation: { Args: { p_token: string }; Returns: Json }
       revoke_invitation: { Args: { p_invitation: string }; Returns: undefined }
       remove_member: { Args: { p_circle: string; p_user: string }; Returns: undefined }
+      set_member_role: { Args: { p_circle: string; p_user: string; p_role: 'admin' | 'member' }; Returns: undefined }
+      transfer_ownership: { Args: { p_circle: string; p_user: string }; Returns: undefined }
       leave_circle: { Args: { p_circle: string }; Returns: Json }
       set_location_sharing: { Args: { p_circle: string; p_mode: SharingMode }; Returns: string }
       submit_location: {

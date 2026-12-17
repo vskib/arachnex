@@ -9,6 +9,8 @@ import {
   leaveCircle,
   listMyCircles,
   removeMember,
+  setMemberRole,
+  transferOwnership,
   renameCircle,
   setSharing,
 } from '@/services/circle'
@@ -126,6 +128,23 @@ export function useRemoveMember() {
   const invalidate = useInvalidateCircles()
   return useMutation({
     mutationFn: ({ circleId, userId }: { circleId: string; userId: string }) => removeMember(circleId, userId),
+    onSuccess: invalidate,
+  })
+}
+
+export function useSetMemberRole() {
+  const invalidate = useInvalidateCircles()
+  return useMutation({
+    mutationFn: ({ circleId, userId, role }: { circleId: string; userId: string; role: 'admin' | 'member' }) =>
+      setMemberRole(circleId, userId, role),
+    onSuccess: invalidate,
+  })
+}
+
+export function useTransferOwnership() {
+  const invalidate = useInvalidateCircles()
+  return useMutation({
+    mutationFn: ({ circleId, userId }: { circleId: string; userId: string }) => transferOwnership(circleId, userId),
     onSuccess: invalidate,
   })
 }
