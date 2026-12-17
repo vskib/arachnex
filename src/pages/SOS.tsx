@@ -1,3 +1,4 @@
+import { SkeletonForm } from '@/components/ui/Skeleton'
 import { Link } from 'react-router'
 import { Phone } from 'lucide-react'
 import { CARD, Group } from '@/components/ui/grouped'
@@ -60,7 +61,7 @@ export default function SOS() {
       )}
 
       <div>
-        {isLoading && <p className="mt-5 text-silver">Loading…</p>}
+        {isLoading && <SkeletonForm label="Loading your circles" className="mt-5" />}
         {!isLoading && !error && !circle && (
           <p className="mt-5 text-silver">
             You need a circle before you can send an alert.{' '}

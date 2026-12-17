@@ -1,3 +1,4 @@
+import { SkeletonMap } from '@/components/ui/Skeleton'
 import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { LocateFixed } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -98,7 +99,7 @@ export function PlaceForm({ circleId, start, onDone }: PlaceFormProps) {
       <div>
         <p className="mb-1.5 text-sm font-medium">Where</p>
         <div className="h-64 overflow-hidden rounded-ctl border border-line-strong bg-abyss [@media(max-height:700px)]:h-48">
-          <Suspense fallback={<p className="p-4 text-sm text-silver">Loading map…</p>}>
+          <Suspense fallback={<SkeletonMap label="Loading map" />}>
             <PlacePicker target={target} radiusM={radiusM} onMove={setSpot} />
           </Suspense>
         </div>

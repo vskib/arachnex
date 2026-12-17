@@ -1,3 +1,4 @@
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Bell, Megaphone, RefreshCw } from 'lucide-react'
@@ -74,7 +75,7 @@ export function NotificationCenter() {
             </Link>
           </div>
           <div className="overflow-y-auto">
-            {isLoading && <p className="p-4 text-sm text-silver">Loading…</p>}
+            {isLoading && <SkeletonRows label="Loading notifications" className="p-4" />}
             {isError && <p className="p-4 text-sm text-silver">Couldn’t load notifications. {describeError(error)}</p>}
             {!isLoading && !isError && items.length === 0 && !announcement && !nativeUpdate && (
               <p className="p-4 text-sm text-silver">Nothing new in the last 7 days.</p>

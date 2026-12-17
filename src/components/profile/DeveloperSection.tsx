@@ -1,3 +1,4 @@
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState, type FormEvent } from 'react'
 import { Megaphone, Star } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -151,6 +152,7 @@ function Sent() {
           <Notice tone="error">Couldn’t load them. {describeError(sent.error)}</Notice>
         </div>
       )}
+      {sent.isLoading && <SkeletonRows label="Loading sent announcements" rows={2} className="mt-3" />}
       {sent.data?.length === 0 && <p className="mt-2 text-sm text-silver">Nothing sent yet.</p>}
       {remove.isError && (
         <div className="mt-2">
@@ -190,6 +192,7 @@ function Feedback() {
           <Notice tone="error">Couldn’t load feedback. {describeError(feedback.error)}</Notice>
         </div>
       )}
+      {feedback.isLoading && <SkeletonRows label="Loading feedback" rows={2} className="mt-3" />}
       {feedback.data?.length === 0 && <p className="mt-2 text-sm text-silver">No feedback yet.</p>}
       <ul className="mt-2 divide-y divide-line">
         {feedback.data?.map((f) => (

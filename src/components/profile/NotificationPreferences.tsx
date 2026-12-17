@@ -1,3 +1,4 @@
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useEffect, useState } from 'react'
 import { Notice } from '@/components/ui/Notice'
 import { Toggle } from '@/components/ui/Toggle'
@@ -54,6 +55,7 @@ export function NotificationPreferences() {
           <Notice tone="error">Couldn’t load your preferences. {describeError(settings.error)}</Notice>
         </div>
       )}
+      {settings.isLoading && <SkeletonRows label="Loading your preferences" rows={4} className="mt-4" />}
       {s && (
         <div className="mt-2 divide-y divide-line border-y border-line">
           <Toggle label="People joining or leaving" checked={s.members} disabled={busy} onChange={(members) => save.mutate({ members })} />

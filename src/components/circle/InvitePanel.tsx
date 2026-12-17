@@ -1,3 +1,4 @@
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useId, useState } from 'react'
 import { Check, Copy, Link2, Share2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -214,6 +215,7 @@ export function InvitePanel({ circleId, circleName }: { circleId: string; circle
           </ul>
         </div>
       )}
+      {invitations.isLoading && <SkeletonRows label="Loading invitations" rows={2} className="mt-6" />}
       {invitations.isError && (
         <div className="mt-3">
           <Notice tone="error">{describeError(invitations.error)}</Notice>

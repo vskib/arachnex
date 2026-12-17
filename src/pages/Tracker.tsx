@@ -1,3 +1,4 @@
+import { SkeletonMap, SkeletonRows } from '@/components/ui/Skeleton'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ChevronUp, Radar } from 'lucide-react'
@@ -100,7 +101,7 @@ export default function Tracker() {
     return sortPresence(list)
   }, [user, circle, members.data, locations.data, mySharing.data, lastFix, openAlerts, now])
 
-  if (circlesLoading) return <p className="px-5 py-10 text-silver">Loading…</p>
+  if (circlesLoading) return <SkeletonMap label="Loading your circles" />
   if (!circle && circlesError) {
     return (
       <div className="max-w-xl px-5 py-10 md:px-8">
@@ -126,7 +127,9 @@ export default function Tracker() {
     if (id && !wide) setSheetOpen(true)
   }
 
-  const panel = (
+  const panel = members.isLoading ? (
+    <SkeletonRows label="Loading members" className="p-4" />
+  ) : (
     <MemberPanel
       presences={presences}
       selected={selected}

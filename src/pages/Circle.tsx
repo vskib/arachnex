@@ -1,3 +1,4 @@
+import { SkeletonPage, SkeletonRows } from '@/components/ui/Skeleton'
 import { useOnline } from '@/hooks/useOnline'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -69,7 +70,7 @@ export default function Circle() {
   const joined = (location.state as CirclePageState | null)?.joined
 
   if (isLoading) {
-    return <p className="px-5 py-10 text-silver md:px-8">Loading your circles…</p>
+    return <SkeletonPage label="Loading your circles" />
   }
   if (error) {
     return (
@@ -134,7 +135,7 @@ export default function Circle() {
         </Group>
       )}
 
-      {members.isLoading && <p className="mt-5 text-silver">Loading members…</p>}
+      {members.isLoading && <SkeletonRows label="Loading members" className="mt-5" />}
       {members.isError && (online || !members.data) && (
         <div className="mt-5">
           <Notice tone="error">Couldn’t load members. {describeError(members.error)}</Notice>

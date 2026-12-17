@@ -1,3 +1,4 @@
+import { SkeletonForm } from '@/components/ui/Skeleton'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Star } from 'lucide-react'
 import { fetchOwnAppRating, saveOwnAppRating } from '@/services/appRating'
@@ -73,7 +74,7 @@ export function AppRatingEditor({ userId }: { userId: string }) {
         developer.
       </p>
       {loading ? (
-        <p className="mt-4 text-sm text-silver">Loading your rating…</p>
+        <SkeletonForm label="Loading your rating" className="mt-4" />
       ) : (
         <>
           <div className="mt-4 flex items-center gap-1" role="group" aria-label="App rating">

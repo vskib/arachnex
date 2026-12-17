@@ -1,3 +1,4 @@
+import { Bone } from '@/components/ui/Skeleton'
 import { NavLink } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { Avatar } from '@/components/ui/Avatar'
@@ -58,7 +59,7 @@ export function Sidebar() {
       >
         <Avatar name={profile?.display_name ?? '?'} url={profile?.avatar_url} frame={profile?.avatar_frame} size={34} />
         <span className="min-w-0">
-          <span className="block truncate text-sm text-white">{profile?.display_name ?? 'Loading…'}</span>
+          <span className="block truncate text-sm text-white">{profile?.display_name ?? <Bone className="my-0.5 h-4 w-24" />}</span>
           <span className="block truncate text-xs text-silver">
             {profile ? `@${profile.username}` : ' '}
           </span>

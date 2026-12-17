@@ -1,6 +1,7 @@
+import { SkeletonMap } from '@/components/ui/Skeleton'
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useAccessibilityStore } from '@/stores/accessibilityStore'
-import { LoaderCircle, MapPinned } from 'lucide-react'
+import { MapPinned } from 'lucide-react'
 import type { Place } from '@/types/place'
 import type { MemberPresence } from '@/utils/presence'
 import { GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker } from './maplibre'
@@ -230,11 +231,8 @@ export const MapView = forwardRef<MapViewHandle, MapViewProps>(function MapView(
           would otherwise override Tailwind's layered utilities and collapse the height. */}
       <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} aria-label="Map of circle members" role="region" />
       {phase === 'loading' && (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center" role="status">
-          <span className="inline-flex items-center gap-2 text-sm text-silver">
-            <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-            Loading map…
-          </span>
+        <div className="pointer-events-none absolute inset-0">
+          <SkeletonMap label="Loading map" />
         </div>
       )}
       {phase === 'error' && (

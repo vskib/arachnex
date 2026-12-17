@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Search } from 'lucide-react'
 import { Avatar } from '@/components/ui/Avatar'
 import { useCircleMembers, useSelectedCircle } from '@/hooks/useCircle'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { usePopover } from '@/hooks/usePopover'
 import type { CircleMember } from '@/types/circle'
 
@@ -15,13 +16,17 @@ export function MemberSearch() {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const listId = useId()
+  const typed = query.trim().replace(/^@/, '')
+  const settled = useDebouncedValue(typed)
 
   if (!circle) return <span />
 
-  const q = query.trim().toLowerCase().replace(/^@/, '')
-  const results = q
-    ? (members ?? []).filter((m) => m.displayName.toLowerCase().includes(q) || m.username.includes(q)).slice(0, 8)
-    : []
+  const find = (text: string) => {
+    const t = text.toLowerCase()
+    return t ? (members ?? []).filter((m) => m.displayName.toLowerCase().includes(t) || m.username.includes(t)).slice(0, 8) : []
+  }
+  const q = typed && settled
+  const results = find(q)
   const showing = open && q !== ''
 
   const pick = (m: CircleMember | undefined) => {
@@ -53,10 +58,11 @@ export function MemberSearch() {
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault()
+            if (typed !== settled) return
             const step = e.key === 'ArrowDown' ? 1 : -1
             if (results.length > 0) setActive((i) => (i + step + results.length) % results.length)
           } else if (e.key === 'Enter') {
-            pick(results[active])
+            pick(typed === settled ? results[active] : find(typed)[0])
           }
         }}
         className="h-10 w-full rounded-ctl border border-line-strong bg-abyss pr-3 pl-9 text-sm text-white placeholder:text-silver/80 focus:border-cyan focus:outline-none"
@@ -70,7 +76,7 @@ export function MemberSearch() {
         >
           {results.length === 0 && (
             <li role="presentation" className="px-3 py-2.5 text-sm text-silver">
-              No one here matches “{query.trim()}”.
+              No one here matches “{q}”.
             </li>
           )}
           {results.map((m, i) => (

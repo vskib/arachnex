@@ -1,3 +1,4 @@
+import { Bone } from '@/components/ui/Skeleton'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Star } from 'lucide-react'
@@ -78,7 +79,10 @@ export default function Landing() {
           <div>
             <h2 id="app-ratings-title">Rated by the people using ARACHNEX</h2>
             {ratingsLoading ? (
-              <p className="ratings-summary">Loading ratings…</p>
+              <div className="ratings-summary" role="status">
+                <span className="sr-only">Loading ratings</span>
+                <Bone className="h-10 w-48" />
+              </div>
             ) : ratingCount > 0 ? (
               <p className="ratings-summary">
                 <strong>{average.toFixed(1)}</strong>

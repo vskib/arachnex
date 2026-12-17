@@ -1,3 +1,4 @@
+import { SkeletonForm } from '@/components/ui/Skeleton'
 import { Cable } from 'lucide-react'
 import { RowButton } from '@/components/ui/grouped'
 import { useState, type FormEvent } from 'react'
@@ -114,7 +115,12 @@ export function ThreadPanel({ circleId, circleName, myUserId, collapsible = fals
             </p>
           </>
         ) : (
-          open && threads.data && <TieForm circleId={circleId} circleName={circleName} sharing={sharing} now={now} />
+          open &&
+          (threads.data ? (
+            <TieForm circleId={circleId} circleName={circleName} sharing={sharing} now={now} />
+          ) : (
+            threads.isLoading && <SkeletonForm label="Loading safety threads" className="mt-3" />
+          ))
         )}
       </div>
       {list(others.filter((t) => !isLate(t)), 'border-t')}

@@ -1,3 +1,4 @@
+import { SkeletonMap } from '@/components/ui/Skeleton'
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { MapPinned, Navigation } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -83,7 +84,7 @@ function MeetupForm({ circleId, start, onDone }: { circleId: string; start: { la
       <div>
         <p className="mb-1.5 text-sm font-medium">Tap the spot, or drag the map under the pin</p>
         <div className="h-56 overflow-hidden rounded-ctl border border-line-strong bg-abyss [@media(max-height:700px)]:h-40">
-          <Suspense fallback={<p className="p-4 text-sm text-silver">Loading map…</p>}>
+          <Suspense fallback={<SkeletonMap label="Loading map" />}>
             <PlacePicker target={target} radiusM={150} onMove={setSpot} />
           </Suspense>
         </div>

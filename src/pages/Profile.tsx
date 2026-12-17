@@ -1,3 +1,4 @@
+import { SkeletonForm, SkeletonRows } from '@/components/ui/Skeleton'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import {
@@ -185,7 +186,7 @@ function Me() {
 
   return (
     <SubPage title="Edit profile">
-      {isLoading && <p className="mt-6 text-silver">Loading…</p>}
+      {isLoading && <SkeletonForm label="Loading your profile" className="mt-6" />}
       {error && (
         <div className="mt-6">
           <Notice tone="error">Couldn’t load your profile: {describeError(error)}</Notice>
@@ -276,7 +277,7 @@ function Accounts() {
 
 function Developer() {
   const { data, isLoading } = useIsDeveloper()
-  if (isLoading) return <SubPage>{null}</SubPage>
+  if (isLoading) return <SubPage><SkeletonRows label="Loading" className="mt-6" /></SubPage>
   if (data !== true) return <Navigate to="/profile" replace />
   return (
     <SubPage>

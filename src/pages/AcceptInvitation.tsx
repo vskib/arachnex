@@ -1,3 +1,4 @@
+import { SkeletonForm } from '@/components/ui/Skeleton'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -93,7 +94,7 @@ export default function AcceptInvitation() {
         </>
       )}
 
-      {token && preview.isLoading && <p className="mt-5 text-silver">Checking your invitation…</p>}
+      {token && preview.isLoading && <SkeletonForm label="Checking your invitation" className="mt-5" />}
 
       {token && preview.isError && (
         <>

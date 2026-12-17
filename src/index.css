@@ -218,6 +218,75 @@ html[data-motion='reduce'] .ax-sos-flash {
   }
 }
 
+/* Splash: the logo's pieces fly in and snap together, then the radar starts.
+ * --ax-elapsed is negative when an earlier splash already played part of it. */
+.ax-assemble {
+  overflow: visible;
+}
+.ax-assemble .ax-piece {
+  transform-origin: 32px 32px;
+  animation:
+    ax-fly 1.6s cubic-bezier(0.33, 1, 0.68, 1) calc(var(--ax-elapsed, 0ms) + 0.1s) backwards,
+    ax-fade 0.6s linear var(--ax-elapsed, 0ms) backwards;
+}
+.ax-assemble .ax-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ax-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--ax-elapsed, 0ms) + var(--ax-at)) backwards;
+}
+.ax-assemble .ax-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  vector-effect: non-scaling-stroke;
+  animation: ax-pulse 0.95s cubic-bezier(0.33, 1, 0.68, 1) calc(var(--ax-elapsed, 0ms) + 1.75s);
+}
+.ax-assemble .ax-sweep {
+  transform-origin: 32px 32px;
+  animation:
+    ax-sweep 2.4s linear var(--ax-elapsed, 0ms) infinite,
+    ax-fade 0.4s linear calc(var(--ax-elapsed, 0ms) + 2.3s) backwards;
+}
+.ax-label {
+  animation: ax-fade 0.6s linear calc(var(--ax-elapsed, 0ms) + 2s) backwards;
+}
+@keyframes ax-fly {
+  from {
+    transform: translate(var(--ax-x), var(--ax-y)) rotate(var(--ax-turn));
+  }
+}
+@keyframes ax-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ax-pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes ax-pulse {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(14);
+  }
+}
+/* Less motion: the finished logo, still. The blanket rules above shorten
+ * durations but keep delays, which would leave it in pieces. */
+@media (prefers-reduced-motion: reduce) {
+  .ax-assemble *,
+  .ax-label {
+    animation: none !important;
+  }
+}
+html[data-motion='reduce'] .ax-assemble *,
+html[data-motion='reduce'] .ax-label {
+  animation: none !important;
+}
+
 /* ---------------------------------------------------------------------------
  * Map markers (MapLibre DOM markers)
  * live   green ring with one slow pulse   stale  dashed silver ring, dimmed

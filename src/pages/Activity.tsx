@@ -1,3 +1,4 @@
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { Link } from 'react-router'
 import { MessageSquare } from 'lucide-react'
 import { Disclosure, Group } from '@/components/ui/grouped'
@@ -22,7 +23,7 @@ export default function Activity() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-6 md:px-8 md:py-10">
       <h1 className="text-3xl">Activity</h1>
-      {isLoading && <p className="mt-4 text-silver">Loading…</p>}
+      {isLoading && <SkeletonRows label="Loading activity" className="mt-6" />}
       {error && (
         <div className="mt-6">
           <Notice tone="error">Couldn’t load your circles. {describeError(error)}</Notice>
@@ -47,7 +48,7 @@ export default function Activity() {
             </Group>
           </div>
           <div className="mt-5">
-            {activity.isLoading && <p className="text-silver">Loading activity…</p>}
+            {activity.isLoading && <SkeletonRows label="Loading activity" rows={5} />}
             {activity.isError && (
               <Notice tone="error">Couldn’t load the activity. {describeError(activity.error)}</Notice>
             )}

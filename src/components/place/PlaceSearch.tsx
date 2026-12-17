@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { SkeletonRows } from '@/components/ui/Skeleton'
+import { useEffect, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
 import { searchPlaces, type PlaceResult } from '@/services/placeSearch'
 
@@ -13,6 +14,8 @@ export function PlaceSearch({ near, onPick }: PlaceSearchProps) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<PlaceResult[] | null>(null)
   const [failed, setFailed] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const lat = near?.latitude
   const lng = near?.longitude
 
@@ -20,18 +23,26 @@ export function PlaceSearch({ near, onPick }: PlaceSearchProps) {
     const q = query.trim()
     if (q.length < 2) return
     let stale = false
-    searchPlaces(q, lat !== undefined && lng !== undefined ? { latitude: lat, longitude: lng } : null).then(
-      (found) => {
-        if (stale) return
-        setFailed(false)
-        setResults(found)
-      },
-      () => {
-        if (!stale) setFailed(true)
-      },
-    )
+    timer.current = setTimeout(() => {
+      setSearching(true)
+      searchPlaces(q, lat !== undefined && lng !== undefined ? { latitude: lat, longitude: lng } : null).then(
+        (found) => {
+          if (stale) return
+          setSearching(false)
+          setFailed(false)
+          setResults(found)
+        },
+        () => {
+          if (stale) return
+          setSearching(false)
+          setFailed(true)
+        },
+      )
+    }, 300)
     return () => {
+      clearTimeout(timer.current)
       stale = true
+      setSearching(false)
     }
     // Only typing searches: the map moving shouldn't bring a closed list back.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
@@ -61,6 +72,7 @@ export function PlaceSearch({ near, onPick }: PlaceSearchProps) {
           className="min-h-11 w-full rounded-ctl border border-line-strong bg-deep pr-3 pl-10 text-base text-white placeholder:text-silver/70"
         />
       </label>
+      {searching && !results && !failed && <SkeletonRows label="Searching" className="mt-3" />}
       {failed && (
         <p role="alert" className="mt-2 text-sm text-silver">
           Search couldn’t load. Check your connection, or move the map instead.
@@ -78,6 +90,7 @@ export function PlaceSearch({ near, onPick }: PlaceSearchProps) {
               <button
                 type="button"
                 onClick={() => {
+                  clearTimeout(timer.current)
                   setResults(null)
                   onPick(r)
                 }}

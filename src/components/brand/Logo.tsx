@@ -11,13 +11,11 @@ import {
 
 interface LogoMarkProps {
   size?: number
-  /** Animate the radar sweep (loading screen only). */
-  scanning?: boolean
   className?: string
 }
 
 /** The ARACHNEX web mark. Uses the simplified geometry below 28px. */
-export function LogoMark({ size = 32, scanning = false, className }: LogoMarkProps) {
+export function LogoMark({ size = 32, className }: LogoMarkProps) {
   const gid = useId()
   const opts = size < 28 ? SMALL_LOGO : FULL_LOGO
   const c = 32
@@ -41,11 +39,7 @@ export function LogoMark({ size = 32, scanning = false, className }: LogoMarkPro
               <stop offset="1" stopColor={BRAND_COLORS.sweep} stopOpacity="0.45" />
             </radialGradient>
           </defs>
-          <path
-            d={sweepPath(c, c, outer)}
-            fill={`url(#${gid})`}
-            style={scanning ? { transformOrigin: '32px 32px', animation: 'ax-sweep 2.4s linear infinite' } : undefined}
-          />
+          <path d={sweepPath(c, c, outer)} fill={`url(#${gid})`} />
         </>
       )}
       <g

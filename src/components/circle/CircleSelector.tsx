@@ -1,3 +1,4 @@
+import { Bone } from '@/components/ui/Skeleton'
 import { useId } from 'react'
 import { ChevronsUpDown } from 'lucide-react'
 import { useSelectedCircle } from '@/hooks/useCircle'
@@ -10,7 +11,12 @@ export function CircleSelector({ compact = false }: { compact?: boolean }) {
   const id = useId()
   const { circles, selected, selectCircle, isLoading, error } = useSelectedCircle()
 
-  if (isLoading) return <p className="text-sm text-silver">Loading circles…</p>
+  if (isLoading) return (
+      <div role="status">
+        <span className="sr-only">Loading circles</span>
+        <Bone className={compact ? 'h-9 w-32' : 'h-10 w-full'} />
+      </div>
+    )
   if (error && circles.length === 0) {
     return compact ? null : <p className="text-sm text-silver">Couldn’t load your circles.</p>
   }

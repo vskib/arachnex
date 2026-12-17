@@ -1,3 +1,4 @@
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useState } from 'react'
 import { MapPinHouse, Plus, Trash2 } from 'lucide-react'
 import { CARD, GROUP_TITLE, RowButton } from '@/components/ui/grouped'
@@ -56,6 +57,7 @@ export function PlacesSection({ circleId, circleName, members, myUserId, myRole 
         </div>
       )}
       <div className={`mt-2 ${CARD}`}>
+        {places.isLoading && <SkeletonRows label="Loading places" rows={2} className="p-3.5" />}
         {places.data && places.data.length > 0 && (
           <ul className="divide-y divide-line">
             {places.data.map((p) => {

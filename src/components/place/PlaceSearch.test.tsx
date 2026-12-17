@@ -33,6 +33,7 @@ describe('PlaceSearch', () => {
   it('doesn’t search for a single letter', async () => {
     show()
     await userEvent.type(box(), 's')
+    await new Promise((r) => setTimeout(r, 400))
     expect(search).not.toHaveBeenCalled()
   })
 
@@ -47,6 +48,24 @@ describe('PlaceSearch', () => {
     await userEvent.type(box(), 'SM Naga')
     await userEvent.click(await screen.findByRole('button', { name: /SM Naga/ }))
     expect(onPick).toHaveBeenCalledWith(sm)
+    expect(screen.queryByRole('list')).toBeNull()
+  })
+
+  it('searches once, after typing pauses', async () => {
+    show()
+    await userEvent.type(box(), 'SM Naga')
+    await screen.findByRole('button', { name: /SM Naga/ })
+    expect(search).toHaveBeenCalledTimes(1)
+    expect(search).toHaveBeenCalledWith('SM Naga', null)
+  })
+
+  it('stays closed when a result is tapped before the next search runs', async () => {
+    show()
+    await userEvent.type(box(), 'SM')
+    const result = await screen.findByRole('button', { name: /SM Naga/ })
+    await userEvent.type(box(), ' N')
+    await userEvent.click(result)
+    await new Promise((r) => setTimeout(r, 400))
     expect(screen.queryByRole('list')).toBeNull()
   })
 
