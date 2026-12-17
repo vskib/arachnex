@@ -117,7 +117,7 @@ Optional. Without it everything works, but alerts only show while ARACHNEX is op
 
 Browser push doesn't work inside the app, so it uses Firebase. Do the steps above first, except that the app doesn't need the VAPID keys itself.
 
-1. In the [Firebase console](https://console.firebase.google.com), create a project and add an Android app with the package name `com.arachnex.app`. Put the `google-services.json` it gives you in `android/app/`. Git ignores it. A build without this file works, but has no notifications.
+1. In the [Firebase console](https://console.firebase.google.com), create a project and add an Android app with the package name `com.arachnex.app`. Put the `google-services.json` it gives you in `android/app/`. Git ignores it. A build without this file works, but has no notifications. For the APKs that GitHub builds, also add the file's contents as a repository secret named `GOOGLE_SERVICES_JSON` (*Settings → Secrets and variables → Actions*).
 2. *Project settings → Service accounts → Generate new private key*. **This file is a secret:** keep it out of this folder. In Supabase, under *Edge Functions → Secrets*, add its whole content as `FIREBASE_SERVICE_ACCOUNT`.
 3. Deploy the `push` function again (step 3 above), and only then apply migration `20261214000016_android_push.sql`.
 4. `npm run build`, `npx cap sync android`, and build the app again.

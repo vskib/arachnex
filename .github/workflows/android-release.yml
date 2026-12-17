@@ -47,6 +47,15 @@ jobs:
           test -n "$VITE_SUPABASE_URL" || { echo "::error::Missing GitHub secret VITE_SUPABASE_URL"; exit 1; }
           test -n "$VITE_SUPABASE_ANON_KEY" || { echo "::error::Missing GitHub secret VITE_SUPABASE_ANON_KEY"; exit 1; }
 
+      # Before the web build: vite.config.ts turns push on only if this file exists.
+      - name: Add Firebase settings (push notifications)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          test -n "$GOOGLE_SERVICES_JSON" || { echo "::error::Missing GitHub secret GOOGLE_SERVICES_JSON (the contents of android/app/google-services.json). Without it the app has no push notifications."; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          node -e 'try { const j = JSON.parse(require("fs").readFileSync("android/app/google-services.json", "utf8")); if (!j.client.some((c) => c.client_info.android_client_info.package_name === "com.arachnex.app")) throw 0 } catch { console.log("::error::GOOGLE_SERVICES_JSON is not the google-services.json for com.arachnex.app"); process.exit(1) }'
+
       - name: Build web app
         run: npm run build
         env:
@@ -81,6 +90,12 @@ jobs:
             -PreleaseStorePassword="$ANDROID_RELEASE_STORE_PASSWORD" \
             -PreleaseKeyAlias="$ANDROID_RELEASE_KEY_ALIAS" \
             -PreleaseKeyPassword="$ANDROID_RELEASE_KEY_PASSWORD"
+
+      - name: Check that push notifications are in the APK
+        run: |
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt2" dump resources android/app/build/outputs/apk/release/ARACHNEX-release.apk > resources.txt
+          grep -q "string/google_app_id" resources.txt || { echo "::error::The APK was built without Firebase's settings, so it would have no push notifications"; exit 1; }
 
       - name: Prepare release asset
         run: |
