@@ -94,9 +94,9 @@ export function NotificationCenter() {
       {open && (
         <section
           aria-label="Notifications"
-          className="fixed inset-x-3 top-[calc(max(env(safe-area-inset-top),var(--native-safe-top,0px))+3.5rem)] z-50 flex max-h-[70dvh] flex-col rounded-panel border border-line-strong bg-deep shadow-xl md:absolute md:inset-x-auto md:top-12 md:right-0 md:w-96"
+          className="fixed inset-x-3 top-[calc(max(env(safe-area-inset-top),var(--native-safe-top,0px))+3.5rem)] z-50 flex max-h-[min(60dvh,26rem)] flex-col rounded-panel border border-line-strong bg-deep shadow-xl md:absolute md:inset-x-auto md:top-12 md:right-0 md:w-96"
         >
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <div className="flex items-center justify-between border-b border-line px-3 py-2">
             <h2 className="font-sans text-base font-semibold">Notifications</h2>
             <Link to="/profile/notifications" onClick={() => setOpen(false)} className="text-sm text-cyan hover:underline">
               Settings
@@ -110,7 +110,7 @@ export function NotificationCenter() {
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => show(id)}
-                className={`flex min-h-10 flex-1 items-center justify-center gap-2 rounded-ctl text-sm font-medium ${
+                className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-ctl text-sm font-medium ${
                   tab === id ? 'bg-panel text-white' : 'text-silver hover:text-white'
                 }`}
               >
@@ -150,7 +150,7 @@ export function NotificationCenter() {
                 </li>
               ))}
               {tab === 'developer' && nativeUpdate && (
-                <li className="flex gap-3 px-4 py-3">
+                <li className="flex gap-2.5 px-3 py-2">
                   <RefreshCw className="mt-0.5 size-4 shrink-0 text-cyan" aria-hidden="true" />
                   <div className="min-w-0 flex-1 text-sm">
                     <p className="font-medium">ARACHNEX {nativeUpdate.version} is available</p>
@@ -161,7 +161,7 @@ export function NotificationCenter() {
                     <a
                       href={nativeUpdate.downloadUrl}
                       onClick={() => setOpen(false)}
-                      className="flex min-h-9 items-center text-cyan hover:underline"
+                      className="flex min-h-8 items-center text-cyan hover:underline"
                     >
                       Download update
                     </a>
@@ -182,7 +182,7 @@ export function NotificationCenter() {
                         selectCircle(e.circleId)
                         setOpen(false)
                       }}
-                      className="flex gap-3 px-4 py-3 hover:bg-panel/60"
+                      className="flex gap-2.5 px-3 py-2 hover:bg-panel/60"
                     >
                       <Icon
                         className={`mt-0.5 size-4 shrink-0 ${view.tone === 'alert' ? 'text-alert' : 'text-cyan'}`}
@@ -226,7 +226,7 @@ interface AnnouncementItemProps {
 /** A message from the ARACHNEX developer to everyone. */
 function AnnouncementItem({ title, message, links, pinned, unread, onOpen }: AnnouncementItemProps) {
   return (
-    <div className="flex gap-3 px-4 py-3">
+    <div className="flex gap-2.5 px-3 py-2">
       <Megaphone className="mt-0.5 size-4 shrink-0 text-cyan" aria-hidden="true" />
       <div className="min-w-0 flex-1 text-sm">
         {pinned && <p className="text-xs font-medium text-cyan">Pinned</p>}
@@ -239,7 +239,7 @@ function AnnouncementItem({ title, message, links, pinned, unread, onOpen }: Ann
             target="_blank"
             rel="noreferrer"
             onClick={onOpen}
-            className="flex min-h-9 items-center text-cyan hover:underline"
+            className="flex min-h-8 items-center text-cyan hover:underline"
           >
             Open {linkLabel(link)}
           </a>
@@ -268,7 +268,7 @@ function SeeMore({ text, hidden = false }: { text: string; hidden?: boolean }) {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="flex min-h-9 items-center text-cyan hover:underline"
+          className="flex min-h-8 items-center text-cyan hover:underline"
         >
           {open ? 'See less' : 'See more'}
         </button>

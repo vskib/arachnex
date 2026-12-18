@@ -36,10 +36,11 @@ describe('safety threads', () => {
   })
 
   it('says how much time is left or how late it is', () => {
-    expect(threadTiming(thread, at(20, 18))).toBe('42 min left')
-    expect(threadTiming(thread, at(20, 59, 50))).toBe('1 min left')
-    expect(threadTiming(thread, at(22, 5))).toBe('1 h 5 min late')
-    expect(threadTiming(thread, at(23, 0))).toBe('2 h late')
+    expect(threadTiming(thread, at(20, 18))).toBe('42:00 left')
+    expect(threadTiming(thread, at(20, 57, 15))).toBe('2:45 left')
+    expect(threadTiming(thread, at(20, 59, 50))).toBe('0:10 left')
+    expect(threadTiming(thread, at(22, 5))).toBe('1:05:00 late')
+    expect(threadTiming(thread, at(23, 0))).toBe('2:00:00 late')
   })
 
   it('keeps progress between 0 and 1', () => {

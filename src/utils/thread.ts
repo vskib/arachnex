@@ -25,16 +25,19 @@ export function threadProgress(t: Pick<SafetyThread, 'tiedAt' | 'dueAt'>, now: D
   return span <= 0 ? 1 : Math.min(1, Math.max(0, (now.getTime() - start) / span))
 }
 
-function duration(ms: number): string {
-  const min = Math.max(1, Math.ceil(ms / MIN))
-  const h = Math.floor(min / 60)
-  return [h > 0 && `${h} h`, (min % 60 > 0 || h === 0) && `${min % 60} min`].filter(Boolean).join(' ')
+/** Whole seconds as "2:45", or "1:05:09" from an hour up. */
+function clockFace(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000))
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const sec = String(total % 60).padStart(2, '0')
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`
 }
 
-/** "42 min left" or "12 min late". */
+/** "2:45 left" or "0:12 late", to the second. */
 export function threadTiming(t: SafetyThread, now: Date): string {
   const left = new Date(t.dueAt).getTime() - now.getTime()
-  return left > 0 ? `${duration(left)} left` : `${duration(-left)} late`
+  return left > 0 ? `${clockFace(Math.ceil(left / 1000) * 1000)} left` : `${clockFace(-left)} late`
 }
 
 /** "HH:MM" for a time field, rounded up to the next 5 minutes. */

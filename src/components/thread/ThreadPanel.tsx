@@ -457,10 +457,15 @@ function Line({ thread, snapped, now, released, onDone }: LineProps) {
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-silver">Tied {formatClock(thread.tiedAt)}</span>
         <strong className={`font-semibold ${snapped ? 'text-alert' : ''}`}>
-          {waiting ? 'Due now' : threadTiming(thread, now)}
+          {waiting ? 'Due now' : <Countdown thread={thread} />}
         </strong>
         <span className="text-silver">Due {formatClock(thread.dueAt)}</span>
       </div>
     </div>
   )
+}
+
+/** Its own one-second tick, so the rest of the panel doesn't redraw every second. */
+function Countdown({ thread }: { thread: SafetyThread }) {
+  return <>{threadTiming(thread, useNow(1000))}</>
 }
