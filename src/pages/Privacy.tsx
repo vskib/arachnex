@@ -197,6 +197,11 @@ const SECTIONS: LegalSection[] = [
           <li>Supabase runs the database, sign-in, photo storage and account emails.</li>
           <li>Vercel delivers the app to your browser, and sees your IP address when it does.</li>
           <li>
+            If the app crashes, Sentry receives a report: what failed, where in the app’s code, the page’s address and your
+            type of browser or phone. It also sees your IP address when the report arrives. Before a report is sent, we remove
+            email addresses, coordinates and invitation links from it, and leave out what you tapped or typed.
+          </li>
+          <li>
             OpenFreeMap delivers the map. It sees your IP address and which part of the map you’re looking at, but not your
             name or who is in your circle.
           </li>

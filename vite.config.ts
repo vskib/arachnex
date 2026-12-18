@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -28,8 +28,17 @@ const refuseSecrets: Plugin = {
 // build without them leaves it off.
 const androidPush = existsSync(new URL('./android/app/google-services.json', import.meta.url))
 
+// Tells crash reports apart by release.
+const appVersion =
+  /versionName "([^"]+)"/.exec(readFileSync(new URL('./android/app/build.gradle', import.meta.url), 'utf8'))?.[1] ?? 'unknown'
+
 export default defineConfig({
-  define: process.env.VITEST ? {} : { 'import.meta.env.VITE_ANDROID_PUSH': JSON.stringify(androidPush ? 'on' : 'off') },
+  define: process.env.VITEST
+    ? {}
+    : {
+        'import.meta.env.VITE_ANDROID_PUSH': JSON.stringify(androidPush ? 'on' : 'off'),
+        'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion),
+      },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { reportError } from '@/services/errorReporting'
 import { Button } from './Button'
 
 /** Last resort for a crash, or a page whose code couldn't be downloaded. */
@@ -11,6 +12,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
 
   override componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('[app] crashed', error, info.componentStack)
+    reportError(error)
   }
 
   override render() {
