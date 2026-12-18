@@ -1,5 +1,5 @@
 {
-  "version": "2.4",
+  "version": "2.5",
   "downloadUrl": "https://drive.google.com/drive/folders/1ZXpzHHfDMiS9nMgag88VlknEfSy2pjzO?usp=sharing",
-  "notes": "• The safety thread timer now counts down to the second\n• The notifications panel is more compact"
+  "notes": "• Fixed vibration on Android, so SOS alerts buzz again\n• The safety thread timer counts down to the second"
 }
