@@ -25,6 +25,18 @@ export const FRAMES = [
   { id: 'venom', label: 'Venom' },
   { id: 'signal', label: 'Signal' },
   { id: 'halftone', label: 'Halftone' },
+  { id: 'brand_new_day', label: 'Brand New Day' },
+  { id: 'anti_venom', label: 'Anti-Venom' },
+  { id: 'mr_negative', label: 'Mr. Negative' },
+  { id: 'jackpot', label: 'Jackpot' },
+  { id: 'menace', label: 'Menace' },
+  { id: 'overdrive', label: 'Overdrive' },
+  { id: 'screwball', label: 'Screwball' },
+  { id: 'spider_tracer', label: 'Spider-Tracer' },
+  { id: 'daily_bugle', label: 'Daily Bugle' },
+  { id: 'freak', label: 'Freak' },
+  { id: 'paper_doll', label: 'Paper Doll' },
+  { id: 'inner_demon', label: 'Inner Demon' },
 ] as const
 
 export type FrameId = (typeof FRAMES)[number]['id']
@@ -61,6 +73,19 @@ const arc = (r: number, from: number, to: number) =>
   `M${at(r, from).join(' ')}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${at(r, to).join(' ')}`
 const star = (points: number, outer: number, inner: number, offset = 0) =>
   `${line(...every(points, offset).flatMap((a) => [at(outer, a), at(inner, a + 180 / points)]))}Z`
+const starAt = (r: number, a: number, outer: number, inner: number, points: number) => {
+  const [x, y] = at(r, a)
+  return `${line(
+    ...every(points).flatMap((angle) => {
+      const [ox, oy] = at(outer, angle)
+      const [ix, iy] = at(inner, angle + 180 / points)
+      return [
+        [n(x + ox), n(y + oy)] as [number, number],
+        [n(x + ix), n(y + iy)] as [number, number],
+      ]
+    }),
+  )}Z`
+}
 /** Filled circles `r` from the middle, each given as [degrees, size]. */
 const dots = (r: number, items: Array<[number, number]>) =>
   items
@@ -69,6 +94,14 @@ const dots = (r: number, items: Array<[number, number]>) =>
       return `${ring(n(size), x, y)}Z`
     })
     .join('')
+const boxAt = (r: number, a: number, size: number) => {
+  const [x, y] = at(r, a)
+  return `${line([x - size, y - size], [x + size, y - size], [x + size, y + size], [x - size, y + size])}Z`
+}
+const triangleAt = (r: number, a: number, size: number) => {
+  const [x, y] = at(r, a)
+  return `${line([x - size, y - size], [x + size, y], [x - size, y + size])}Z`
+}
 /** A web thread round the circle, sagging inwards between its anchors. */
 const sagging = (r: number, sag: number, angles: number[]) =>
   angles
@@ -184,6 +217,142 @@ const SHAPES: Record<FrameId, FrameShape[]> = {
       d: dots(41, every(18).map((a): [number, number] => [a, 1.3 + (3.4 * (1 + Math.cos((a * Math.PI) / 90))) / 2])),
       fill: '#FF4156',
     },
+  ],
+  brand_new_day: [
+    { d: ring(41), stroke: RED, width: 14 },
+    { d: ring(47.5), stroke: BLUE, width: 2.2 },
+    { d: ring(34.5), stroke: BLUE, width: 1.8 },
+    { d: SPOKES.map((a) => line(at(34, a), at(48, a))).join(''), stroke: INK, width: 1.25 },
+    { d: sagging(40.5, 3.2, SPOKES) + sagging(47, 3.5, SPOKES), stroke: INK, width: 1.2 },
+  ],
+  anti_venom: [
+    { d: ring(41), stroke: '#AEB6BD', width: 11 },
+    {
+      d: every(16)
+        .map((a) => `${line(at(48, a - 5), at(36, a), at(48, a + 5))}Z`)
+        .join(''),
+      fill: WHITE,
+      stroke: '#AEB6BD',
+      width: 1,
+    },
+    { d: every(12).map((a) => line(at(39, a), at(46, a + 7), at(43, a + 16))).join(''), stroke: WHITE, width: 2.2 },
+    { d: ring(35.5), stroke: WHITE, width: 1.5 },
+  ],
+  mr_negative: [
+    { d: ring(41), stroke: '#080A0F', width: 13 },
+    { d: ring(48), stroke: '#DDE2E5', width: 1.5 },
+    { d: sagging(47, 9, every(12)), stroke: '#DDE2E5', width: 1.3 },
+    { d: every(12).map((a) => line(at(37, a), at(47, a + 9))).join(''), stroke: '#89929A', width: 1.2 },
+    { d: every(8, 22.5).map((a) => line(at(46, a), at(49, a + 4))).join(''), stroke: WHITE, width: 1.5 },
+  ],
+  jackpot: [
+    { d: ring(41), stroke: '#126346', width: 13 },
+    { d: ring(48), stroke: '#F6C84B', width: 2 },
+    { d: ring(34.5), stroke: '#E8C65E', width: 1.8 },
+    { d: every(12).map((a) => arc(41, a - 8, a + 8)).join(''), stroke: '#D93643', width: 5 },
+    {
+      d: dots(45, every(12).map((a): [number, number] => [a, 2.4])) +
+        every(8).map((a) => starAt(45, a, 3, 1.2, 5)).join(''),
+      fill: '#F8D56A',
+    },
+  ],
+  menace: [
+    { d: ring(41), stroke: '#4B455D', width: 10 },
+    {
+      d: every(12)
+        .map((a) => `${line(at(48, a - 7), at(42, a), at(49, a + 7), at(45, a + 12))}Z`)
+        .join(''),
+      fill: '#858095',
+      stroke: '#393344',
+      width: 1.5,
+    },
+    { d: dots(41, every(8).map((a): [number, number] => [a, 2.4])), fill: '#E4A946' },
+    { d: every(8).map((a) => triangleAt(46, a + 22.5, 2.4)).join(''), fill: '#B9A4E8' },
+  ],
+  overdrive: [
+    { d: ring(41), stroke: '#182A33', width: 14 },
+    { d: ring(41), stroke: '#27D9F5', width: 4 },
+    { d: ring(47.5), stroke: '#758B93', width: 2 },
+    { d: every(12).map((a) => arc(41, a - 8, a + 8)).join(''), stroke: '#8AF1FF', width: 1.4 },
+    {
+      d: every(8).map((a) => `${line(at(46, a - 3), at(49, a), at(46, a + 3))}Z`).join(''),
+      fill: '#B8F7FF',
+    },
+  ],
+  screwball: [
+    { d: arc(38, 12, 168) + arc(38, 192, 348), stroke: '#FFE94F', width: 3.5 },
+    { d: arc(44, 28, 152) + arc(44, 208, 332), stroke: '#FF4FCB', width: 3 },
+    { d: arc(48, 42, 138) + arc(48, 222, 318), stroke: '#49E9F5', width: 2.5 },
+    { d: every(10, 4).map((a) => arc(41, a, a + 12)).join(''), stroke: '#FF4FCB', width: 1.7 },
+    {
+      d: [45, 135, 225, 315].map((a) => boxAt(43, a, 3.3)).join(''),
+      fill: '#11131A',
+      stroke: '#49E9F5',
+      width: 1.7,
+    },
+    { d: [45, 225].map((a) => triangleAt(43, a, 2.2)).join(''), fill: '#FFE94F' },
+    { d: [135, 315].map((a) => ring(1.7, ...at(43, a))).join(''), stroke: '#FF4FCB', width: 1.4 },
+  ],
+  spider_tracer: [
+    { d: ring(41), stroke: '#811C24', width: 14 },
+    { d: ring(41), stroke: '#EE3D43', width: 8 },
+    { d: ring(48), stroke: '#68181F', width: 2 },
+    { d: every(16).map((a) => arc(41, a - 6, a + 6)).join(''), stroke: '#FF8583', width: 1.5 },
+    {
+      d: every(8).map((a) => `${line(at(47, a - 4), at(50, a), at(47, a + 4))}Z`).join(''),
+      fill: '#D32D36',
+      stroke: '#64191F',
+      width: 1,
+    },
+    { d: dots(41, every(8).map((a): [number, number] => [a, 1.2])), fill: '#FFB0A8' },
+  ],
+  daily_bugle: [
+    { d: ring(41), stroke: '#D9D3BD', width: 14 },
+    { d: ring(48), stroke: '#5D594E', width: 1.5 },
+    { d: ring(34), stroke: '#5D594E', width: 1.5 },
+    { d: every(24).map((a) => line(at(36, a), at(47, a))).join(''), stroke: '#8A8372', width: 1 },
+    {
+      d: every(16)
+        .map((a, i) => line(at(42, a), at(45, a + (i % 2 ? 3 : -3))))
+        .join(''),
+      stroke: '#39382F',
+      width: 2.2,
+    },
+    { d: dots(44, every(8).map((a): [number, number] => [a, 1.1])), fill: '#4F4A3F' },
+  ],
+  freak: [
+    { d: ring(41), stroke: '#746E4E', width: 12 },
+    {
+      d: every(16)
+        .map((a) => `${line(at(49, a - 5), at(38, a), at(48, a + 6))}Z`)
+        .join(''),
+      fill: '#A9A16C',
+      stroke: '#56533E',
+      width: 1.4,
+    },
+    { d: every(10).map((a) => line(at(37, a), at(46, a + 11), at(41, a + 21))).join(''), stroke: '#C4B986', width: 2 },
+    { d: dots(44, every(8).map((a): [number, number] => [a, 1.7])), fill: '#B7A44A' },
+  ],
+  paper_doll: [
+    { d: star(12, 49, 39), fill: '#F1F1EF', stroke: '#929597', width: 1.2 },
+    { d: star(12, 44, 36, 15), fill: '#BFC2C3', stroke: '#F8F8F6', width: 1.3 },
+    { d: ring(34.5), stroke: '#F8F8F6', width: 2 },
+    { d: every(12).map((a) => line(at(36, a), at(46, a + 15))).join(''), stroke: '#777D80', width: 1.2 },
+  ],
+  inner_demon: [
+    { d: ring(41), stroke: '#17171B', width: 12 },
+    { d: ring(47.5), stroke: '#D9D9DC', width: 1.5 },
+    { d: 'M-17 -35C-28 -39 -37 -48 -45 -45C-48 -38 -43 -27 -34 -20M17 -35C28 -39 37 -48 45 -45C48 -38 43 -27 34 -20', stroke: WHITE, width: 3.2 },
+    {
+      d: every(12)
+        .map((a) => `${line(at(48, a - 4), at(37, a), at(48, a + 4))}Z`)
+        .join(''),
+      fill: '#ECECEF',
+      stroke: '#77777D',
+      width: 1,
+    },
+    { d: 'M-16 31Q-9 44 0 46Q9 44 16 31L8 35L0 41L-8 35Z', fill: WHITE, stroke: '#77777D', width: 1 },
+    { d: every(8).map((a) => line(at(42, a), at(48, a + 8))).join(''), stroke: '#A8A8AD', width: 1.3 },
   ],
 }
 

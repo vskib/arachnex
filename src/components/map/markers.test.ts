@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { FRAMES, frameShapes, toFrameId } from '@/components/ui/avatarFrames'
+import type { FrameId } from '@/components/ui/avatarFrames'
 import type { MemberPresence } from '@/utils/presence'
-import sql from '../../../supabase/migrations/20261216000023_more_avatar_frames.sql?raw'
+import sql from '../../../supabase/migrations/20261223000033_twelve_avatar_borders.sql?raw'
 import { createMarkerElement, updateMarkerElement } from './markers'
 
 const person = (avatarFrame: string | null, sos = false) =>
@@ -17,6 +18,25 @@ describe('borders', () => {
   it('match the ones the database accepts', () => {
     const allowed = [...sql.split('avatar_frame in (')[1]!.split(')')[0]!.matchAll(/'(\w+)'/g)].map((m) => m[1])
     expect(FRAMES.map((f) => f.id)).toEqual(allowed)
+  })
+
+  it('includes all twelve borders from the collection', () => {
+    const collection = [
+      'brand_new_day',
+      'anti_venom',
+      'mr_negative',
+      'jackpot',
+      'menace',
+      'overdrive',
+      'screwball',
+      'spider_tracer',
+      'daily_bugle',
+      'freak',
+      'paper_doll',
+      'inner_demon',
+    ] as const satisfies readonly FrameId[]
+    expect(FRAMES.slice(-collection.length).map((frame) => frame.id)).toEqual(collection)
+    expect(collection.every((frame) => frameShapes(frame).length > 0)).toBe(true)
   })
 
   it('fall back to plain when unknown or missing', () => {
